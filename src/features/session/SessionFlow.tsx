@@ -185,6 +185,7 @@ export function SessionFlow({ source }: { source: SessionSource }) {
             dispatch({ type: 'recorded', silent: false });
           }}
           onSaySlow={(text) => void say(text, 'slow')}
+          voice={voice}
         />
       </div>
       <BottomBar

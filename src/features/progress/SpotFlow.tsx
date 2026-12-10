@@ -72,8 +72,7 @@ export function SpotFlow({ id }: { id: string }) {
               return h ? (
                 <button key={p} type="button" className={styles.pairPill} onClick={() => void speak(h, { voice, rate: 'slow' })}>
                   <Icon name="play" size={14} />
-                  {p}
-                  <CloneTag kind={voice} />
+                  {p} <CloneTag kind={voice} />
                 </button>
               ) : (
                 <span key={p} className={styles.pairText}>

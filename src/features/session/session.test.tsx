@@ -229,14 +229,33 @@ test('minimal pair pills speak hanzi in the right tone, never pinyin', async () 
   await flush();
   act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
   speech.speak.mockClear();
-  click('háng');
+  // Jede Pille trägt das Label «клон» im Namen.
+  click(/^háng клон$/);
   await flush();
-  click('hàng');
+  click(/^hàng клон$/);
   await flush();
   expect(speech.speak.mock.calls).toEqual([
     ['航', { voice: 'clone', rate: 'slow' }],
     ['沆', { voice: 'clone', rate: 'slow' }],
   ]);
+});
+
+test('correction audio is labelled «клон»: «▶ медленно» and both pair pills', async () => {
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
+  expect(btn(`${t.session.playSlow}: háng · ${t.trainer.clone}`)).toBeInTheDocument();
+  expect(screen.getAllByText(t.trainer.clone).length).toBe(4); // Leiste + медленно + zwei Pillen des Paars
+});
+
+test('without a clone the correction audio is labelled «образец»', async () => {
+  runScenario('cloneNone');
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
+  expect(btn(`${t.session.playSlow}: háng · ${t.trainer.sample}`)).toBeInTheDocument();
+  expect(btn(`háng ${t.trainer.sample}`)).toBeInTheDocument();
+  expect(screen.queryByText(t.trainer.clone)).toBeNull();
 });
 
 test('a pair side without hanzi (sandhi) is plain text, the other side plays', async () => {
@@ -245,9 +264,9 @@ test('a pair side without hanzi (sandhi) is plain text, the other side plays', a
   expect(useSessionItem.getState().item?.phraseId).toBe('greet-hello');
   act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
   expect(screen.getByText('nǐ hǎo')).toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'nǐ hǎo' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /^nǐ hǎo/ })).toBeNull();
   speech.speak.mockClear();
-  click('ní hǎo');
+  click(/^ní hǎo клон$/);
   await flush();
   expect(speech.speak).toHaveBeenCalledWith('你好', { voice: 'clone', rate: 'slow' });
 });

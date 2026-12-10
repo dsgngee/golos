@@ -1,6 +1,7 @@
 import { t } from '../../content/ru';
 import type { Grade, Phrase } from '../../data/types';
 import { isCjk } from '../../i18n/pinyin';
+import { CloneTag } from '../../ui/CloneTag';
 import { GradeChip } from '../../ui/GradeChip';
 import { Icon } from '../../ui/icons';
 import { CORRECTION_TRIES } from './machine';
@@ -10,6 +11,8 @@ interface Props {
   phrase: Phrase;
   tries: number;
   lastGrade?: Grade;
+  /** Wer spricht: «клон» oder, solange es keinen Klon gibt, «образец». */
+  voice: 'clone' | 'sample';
   /** Die Korrektur spricht immer langsam. */
   onSay(text: string): void;
 }
@@ -20,7 +23,7 @@ export function focusSyllable(phrase: Phrase): number {
 }
 
 /** Schritt `correction`: nur die Fehlerstelle, langsam vorsprechen, Minimalpaar, 2–3 Versuche. */
-export function CorrectionPanel({ phrase, tries, lastGrade, onSay }: Props) {
+export function CorrectionPanel({ phrase, tries, lastGrade, voice, onSay }: Props) {
   const idx = focusSyllable(phrase);
   const syl = phrase.syllables[idx];
   const hanzi = [...phrase.hanzi].filter(isCjk)[idx] ?? phrase.hanzi;
@@ -39,9 +42,15 @@ export function CorrectionPanel({ phrase, tries, lastGrade, onSay }: Props) {
             {hanzi}
           </span>
         </span>
-        <button type="button" className={styles.pill} onClick={() => onSay(hanzi)} aria-label={`${t.session.playSlow}: ${syl.py}`}>
+        <button
+          type="button"
+          className={styles.pill}
+          onClick={() => onSay(hanzi)}
+          aria-label={`${t.session.playSlow}: ${syl.py} · ${t.trainer[voice]}`}
+        >
           <Icon name="play" size={14} />
           {t.session.slow}
+          <CloneTag kind={voice} />
         </button>
       </div>
       {pair && (
@@ -53,7 +62,8 @@ export function CorrectionPanel({ phrase, tries, lastGrade, onSay }: Props) {
             return h ? (
               <button key={p} type="button" className={styles.pill} onClick={() => onSay(h)}>
                 <Icon name="play" size={14} />
-                {p}
+                {/* Leerzeichen vor dem Label: der Name lautet «háng клон», nicht «hángклон». */}
+                {p} <CloneTag kind={voice} />
               </button>
             ) : (
               <span key={p} className={styles.pairText}>

@@ -31,12 +31,14 @@ interface Props {
   onComplete(): void;
   onSkipRecording(): void;
   onSaySlow(text: string): void;
+  /** Stimme der Korrektur-Audios: «клон» oder «образец». */
+  voice: 'clone' | 'sample';
 }
 
 const RECORDING_STEPS: ItemState['step'][] = ['speak', 'correction', 'final'];
 
 /** Bühne: Situation, Phrase je nach Schritt verdeckt, darunter das Wechselfeld. */
-export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt, micBlocked, onNext, onComplete, onSkipRecording, onSaySlow }: Props) {
+export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt, micBlocked, onNext, onComplete, onSkipRecording, onSaySlow, voice }: Props) {
   const reveal = revealFor(item);
   const prev = useStudy((s) => s.review[item.phraseId]);
   const showFocus = item.firstGrade === 'work' && (item.step === 'analysis' || item.step === 'correction');
@@ -91,7 +93,7 @@ export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt
     case 'correction':
       swap = (
         <>
-          <CorrectionPanel phrase={phrase} tries={item.correctionTries} lastGrade={item.lastGrade} onSay={onSaySlow} />
+          <CorrectionPanel phrase={phrase} tries={item.correctionTries} lastGrade={item.lastGrade} voice={voice} onSay={onSaySlow} />
           {next(item.correctionTries > 0)}
         </>
       );
