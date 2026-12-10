@@ -108,3 +108,106 @@ button.row:active {
   flex-direction: column;
   gap: 12px;
 }
+
+.screen {
+  display: flex;
+  flex-direction: column;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 4px 20px 24px;
+}
+
+.titleL {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.rowMain {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowSub {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.statusCard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.statusLine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.listenLine {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.note {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.sample {
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.timeInput {
+  min-height: 44px;
+  min-width: 88px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: 15px;
+}
+
+.timeInput:disabled {
+  opacity: 0.5;
+}
+
+.choice {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+  text-align: left;
+  color: var(--ink);
+}
+
+.chosen {
+  font-weight: 700;
+}
+
+.check {
+  width: 18px;
+  flex: none;
+  display: flex;
+}

@@ -20,8 +20,8 @@ test('switching tabs shows the matching screen', async () => {
   expect(screen.getByRole('heading', { name: 'Прогресс' })).toBeVisible();
 });
 
-test('screens without an implementation show an empty placeholder', () => {
+test('a pushed profile screen replaces the root screen', () => {
   render(<MainShell />);
   act(() => useNav.getState().push({ name: 'profile.voice' }));
-  expect(screen.getByTestId('screen-placeholder')).toBeInTheDocument();
+  expect(screen.queryByTestId('screen-placeholder')).toBeNull();
 });

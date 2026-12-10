@@ -1,6 +1,6 @@
 import { t } from '../content/ru';
 import { useClips } from '../store/clips';
-import { useClock, today } from '../store/clock';
+import { useClock, today, todayDate } from '../store/clock';
 import { useFlow } from '../store/flow';
 import { useMaterials } from '../store/materials';
 import { useProto, type ForcedKey } from '../store/proto';
@@ -49,7 +49,7 @@ function ready() {
   useMaterials.getState().reset();
   useProto.getState().clearForced();
   useVoice.getState().reset();
-  useVoice.setState({ onboardingDone: true, clone: 'ready', consent: true, step: 'ready', createdAt: new Date().toISOString() });
+  useVoice.setState({ onboardingDone: true, clone: 'ready', consent: true, step: 'ready', createdAt: todayDate().toISOString() });
   useStudy.getState().reset();
   useStudy.getState().seedExperienced(today());
 }

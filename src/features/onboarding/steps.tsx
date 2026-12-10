@@ -10,8 +10,8 @@ import styles from './onboarding.module.css';
 
 export const CREATING_MS = 3000;
 
-const GOALS: GoalId[] = ['hsk', 'move', 'work', 'daily'];
-const LEVELS: HskLevel[] = [1, 2, 3];
+export const GOALS: GoalId[] = ['hsk', 'move', 'work', 'daily'];
+export const LEVELS: HskLevel[] = [1, 2, 3];
 
 interface NavProps {
   onNext(): void;

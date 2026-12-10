@@ -1,4 +1,4 @@
-import { today } from '../../store/clock';
+import { today, todayDate } from '../../store/clock';
 import { useStudy } from '../../store/study';
 import { useVoice, type OnboardingStep } from '../../store/voice';
 import { StepBar } from '../../ui/StepBar';
@@ -29,7 +29,7 @@ export function OnboardingFlow() {
   };
   const finishCreating = () => {
     const wasRerecord = useVoice.getState().rerecord;
-    useVoice.getState().finishCreating();
+    useVoice.getState().finishCreating(todayDate());
     // Beim Neuaufnehmen geht es ohne «ready» zurück in die App.
     if (!wasRerecord) go('ready');
   };

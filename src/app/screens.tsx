@@ -3,7 +3,9 @@ import { CourseHome } from '../features/course/CourseHome';
 import { LessonsScreen } from '../features/course/LessonsScreen';
 import { MaterialScreen } from '../features/course/MaterialScreen';
 import { ScenarioScreen } from '../features/course/ScenarioScreen';
+import { GoalScreen } from '../features/profile/GoalScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
+import { VoicePrivacyScreen } from '../features/profile/VoicePrivacyScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { TodayScreen } from '../features/today/TodayScreen';
 import type { ScreenName } from './navigation';
@@ -23,6 +25,8 @@ const implemented: Partial<Record<ScreenName, ComponentType<ScreenProps>>> = {
   'course.material': MaterialScreen,
   'progress.home': ProgressScreen,
   'profile.home': ProfileScreen,
+  'profile.voice': VoicePrivacyScreen,
+  'profile.goal': GoalScreen,
 };
 
 export const screenFor = (name: ScreenName): ComponentType<ScreenProps> => implemented[name] ?? Placeholder;

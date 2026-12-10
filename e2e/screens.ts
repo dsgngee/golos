@@ -80,6 +80,20 @@ const progressMap =
     if (after) await after(page);
   };
 
+/** Öffnet den Tab «Профиль» im gewählten Szenario, optional direkt einen Unterscreen. */
+const profile =
+  (opts: { scenario?: string; screen?: string; after?: (page: Page) => Promise<void> } = {}) =>
+  async (page: Page) => {
+    await scenario(opts.scenario ?? 'ready')(page);
+    await page.evaluate((sc) => {
+      const nav = window.__golos!.stores.nav.getState();
+      nav.switchTab('profile');
+      if (sc) nav.push({ name: sc } as never);
+    }, opts.screen);
+    await page.locator('main:not([hidden]) h1').first().waitFor();
+    if (opts.after) await opts.after(page);
+  };
+
 const bank = { type: 'scenario', id: 'bank' };
 const work = { firstGrade: 'work', lastGrade: 'work' };
 
@@ -247,5 +261,19 @@ export const screensToCheck: ScreenCheck[] = [
       });
       await page.getByRole('heading', { name: 'Дневник пуст' }).waitFor();
     },
+  },
+  { name: 'profile', reach: profile() },
+  { name: 'profile-voice', reach: profile({ screen: 'profile.voice' }) },
+  { name: 'profile-voice-none', reach: profile({ scenario: 'cloneNone', screen: 'profile.voice' }) },
+  { name: 'profile-goal', reach: profile({ screen: 'profile.goal' }) },
+  {
+    name: 'profile-delete-confirm',
+    reach: profile({
+      screen: 'profile.voice',
+      after: async (page) => {
+        await page.getByRole('button', { name: 'Удалить голос' }).click();
+        await page.getByRole('dialog').waitFor();
+      },
+    }),
   },
 ];
