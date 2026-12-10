@@ -22,6 +22,17 @@ export function focusSyllable(phrase: Phrase): number {
   return phrase.attempts?.[0].focus?.syllable ?? 0;
 }
 
+/**
+ * Text für «▶ медленно»: Ist die Zielform des Minimalpaars ein einzelnes Zeichen, spricht die TTS dieses Homophon
+ * (z. B. 航 statt 行, das sie oft als xíng liest). Sonst das Zeichen der Fehlersilbe aus der Phrase.
+ */
+export function slowText(phrase: Phrase): string {
+  const idx = focusSyllable(phrase);
+  const target = phrase.attempts?.[0].focus?.pairHanzi?.[0];
+  if (target && [...target].length === 1 && isCjk(target)) return target;
+  return [...phrase.hanzi].filter(isCjk)[idx] ?? phrase.hanzi;
+}
+
 /** Schritt `correction`: nur die Fehlerstelle, langsam vorsprechen, Minimalpaar, 2–3 Versuche. */
 export function CorrectionPanel({ phrase, tries, lastGrade, voice, onSay }: Props) {
   const idx = focusSyllable(phrase);
@@ -45,7 +56,7 @@ export function CorrectionPanel({ phrase, tries, lastGrade, voice, onSay }: Prop
         <button
           type="button"
           className={styles.pill}
-          onClick={() => onSay(hanzi)}
+          onClick={() => onSay(slowText(phrase))}
           aria-label={`${t.session.playSlow}: ${syl.py} · ${t.trainer[voice]}`}
         >
           <Icon name="play" size={14} />

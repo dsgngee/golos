@@ -248,6 +248,16 @@ test('correction audio is labelled «клон»: «▶ медленно» and bo
   expect(screen.getAllByText(t.trainer.clone).length).toBe(4); // Leiste + медленно + zwei Pillen des Paars
 });
 
+test('«▶ медленно» speaks the single-hanzi target form (航), not 行 that TTS often reads as xíng', async () => {
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
+  speech.speak.mockClear();
+  click(new RegExp(t.session.slow));
+  await flush();
+  expect(speech.speak.mock.calls).toEqual([['航', { voice: 'clone', rate: 'slow' }]]);
+});
+
 test('without a clone the correction audio is labelled «образец»', async () => {
   runScenario('cloneNone');
   open({ type: 'scenario', id: 'bank' });
@@ -269,6 +279,11 @@ test('a pair side without hanzi (sandhi) is plain text, the other side plays', a
   click(/^ní hǎo клон$/);
   await flush();
   expect(speech.speak).toHaveBeenCalledWith('你好', { voice: 'clone', rate: 'slow' });
+  // Zielform aus zwei Zeichen: «▶ медленно» bleibt bei der Silbe der Phrase.
+  speech.speak.mockClear();
+  click(new RegExp(t.session.slow));
+  await flush();
+  expect(speech.speak).toHaveBeenCalledWith('你', { voice: 'clone', rate: 'slow' });
 });
 
 test('the live region is always present and re-announces the same hint after each attempt', async () => {
