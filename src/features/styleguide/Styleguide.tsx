@@ -29,6 +29,7 @@ import { StepBar } from '../../ui/StepBar';
 import { ToneCurve } from '../../ui/ToneCurve';
 import { VariantSwitch } from '../../ui/VariantSwitch';
 import { BANK_PHRASE_ID, phrases } from '../../data/phrases';
+import { BottomBar } from '../session/BottomBar';
 import type { Tone } from '../../data/types';
 
 import styles from './Styleguide.module.css';
@@ -251,6 +252,13 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <Bubble who="user">
             <PhraseText phrase={bank} reveal={{ hanzi: true, pinyin: false, ru: false }} size="bubble" />
           </Bubble>
+        </div>
+      </Item>
+      <Item label="BottomBar (Sitzung, Dialog): Klon · Hinweis in der Wiederholung · Muster ohne Klon">
+        <div className={styles.stack}>
+          <BottomBar voice="clone" onClone={() => {}} mic="idle" onMic={() => {}} level={null} onMe={() => {}} meEnabled cloneHint={false} />
+          <BottomBar voice="clone" onClone={() => {}} mic="recording" onMic={() => {}} level={0.2} onMe={() => {}} meEnabled={false} cloneHint />
+          <BottomBar voice="sample" onClone={() => {}} mic="disabled" onMic={() => {}} level={null} onMe={() => {}} meEnabled={false} cloneHint={false} />
         </div>
       </Item>
       <Item label="Prototyp-Elemente: VariantSwitch · PrototypeHint">

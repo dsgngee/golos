@@ -16,7 +16,9 @@
   border-radius: 10px;
 }
 
-.cellHl {
+/* Die Tönung liegt nur hinter der Kurve (wie im Mockup), die Silbe darunter bleibt auf dem Grund: Kontrast AA. */
+.cellHl .slot {
+  border-radius: 10px;
   background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 

@@ -29,6 +29,7 @@ test('documents every reusable component and state', () => {
     'PhraseText: Bühne offen · verdeckt · Blase · Zeile',
     'MicButton: bereit · Aufnahme (Pegel 0,2) · Verarbeitung · gesperrt',
     'Bubble: Partner · Klon · Nutzer',
+    'BottomBar (Sitzung, Dialog): Klon · Hinweis in der Wiederholung · Muster ohne Klon',
     'Prototyp-Elemente: VariantSwitch · PrototypeHint',
   ])
     expect(screen.getAllByText(label).length).toBeGreaterThan(0);

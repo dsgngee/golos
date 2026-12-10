@@ -25,6 +25,19 @@ const scenario = (id: string) => async (page: Page) => {
   await page.getByRole('heading', { name: 'Сегодня', level: 1 }).waitFor();
 };
 
+/** Öffnet die Sitzung (heute oder Übung «В банке») und setzt optional einen Zwischenzustand des Items. */
+const session =
+  (opts: { scenario?: string; source?: unknown; item?: Record<string, unknown>; after?: (page: Page) => Promise<void> } = {}) =>
+  async (page: Page) => {
+    await scenario(opts.scenario ?? 'ready')(page);
+    await page.evaluate((src) => window.__golos!.stores.flow.getState().open({ kind: 'session', source: src as never }), opts.source ?? { type: 'today' });
+    await page.getByText(/Фраза 1 \/ /).waitFor();
+    if (opts.item) await page.evaluate((it) => window.__golos!.session!.setItem(it as never), opts.item);
+    if (opts.after) await opts.after(page);
+  };
+const bank = { type: 'scenario', id: 'bank' };
+const work = { firstGrade: 'work', lastGrade: 'work' };
+
 export const screensToCheck: ScreenCheck[] = [
   { name: 'onboarding-welcome', reach: setStep('welcome') },
   { name: 'onboarding-goal', reach: setStep('goal') },
@@ -58,4 +71,46 @@ export const screensToCheck: ScreenCheck[] = [
   { name: 'today-missed', reach: scenario('missedDay') },
   { name: 'today-clone-none', reach: scenario('cloneNone') },
   { name: 'today-offline', reach: scenario('offline') },
+  { name: 'session-context', reach: session() },
+  { name: 'session-speak-review', reach: session({ item: { step: 'speak' } }) },
+  { name: 'session-analysis', reach: session({ source: bank, item: { step: 'analysis', ...work } }) },
+  {
+    name: 'session-analysis-details',
+    reach: session({
+      source: bank,
+      item: { step: 'analysis', ...work },
+      after: async (page) => {
+        await page.getByRole('button', { name: 'Подробнее' }).click();
+        await page.getByRole('img', { name: 'неуверенно' }).waitFor();
+      },
+    }),
+  },
+  { name: 'session-correction', reach: session({ source: bank, item: { step: 'correction', ...work, correctionTries: 1 } }) },
+  { name: 'session-next', reach: session({ source: bank, item: { step: 'next', ...work, finalGrade: 'work', correctionTries: 2 } }) },
+  { name: 'session-unrecognized', reach: session({ source: bank, item: { step: 'speak', lastGrade: 'unrecognized' } }) },
+  {
+    name: 'session-mic-denied',
+    reach: session({
+      scenario: 'micDenied',
+      source: bank,
+      item: { step: 'speak' },
+      after: async (page) => {
+        await page.getByRole('button', { name: 'Записать' }).click();
+        await page.getByRole('button', { name: 'Продолжить без записи' }).waitFor();
+      },
+    }),
+  },
+  {
+    name: 'session-summary',
+    reach: session({
+      after: async (page) => {
+        await page.evaluate(() => {
+          window.__golos!.session!.addResult({ phraseId: 'bank-card', firstGrade: 'work', finalGrade: 'good', correctionTries: 2, clipIds: [] });
+          const st = window.__golos!.stores.study.getState();
+          st.session!.queue.forEach((x) => st.completeItem(x.phraseId, x.kind === 'new' ? 'work' : 'good'));
+        });
+        await page.getByRole('heading', { name: 'Сессия завершена' }).waitFor();
+      },
+    }),
+  },
 ];

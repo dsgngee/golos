@@ -1,3 +1,5 @@
+import type { ItemState } from '../features/session/machine';
+import { useSessionItem, type ItemResult } from '../features/session/sessionItem';
 import { useClips } from '../store/clips';
 import { useClock } from '../store/clock';
 import { useFlow } from '../store/flow';
@@ -23,14 +25,20 @@ const stores = {
   flow: useFlow,
 };
 
+/** Zwischenzustände der Sitzung für E2E-Screens, z. B. `setItem({ step: 'analysis', firstGrade: 'work' })`. */
+const session = {
+  setItem: (partial: Partial<ItemState>) => useSessionItem.getState().setItem(partial),
+  addResult: (r: ItemResult) => useSessionItem.getState().addResult(r),
+};
+
 declare global {
   interface Window {
-    __golos?: { stores: typeof stores; runScenario?: (id: ScenarioId) => void };
+    __golos?: { stores: typeof stores; runScenario?: (id: ScenarioId) => void; session?: typeof session };
   }
 }
 
 /** Nur im Dev-Build: Zugriff auf Stores und Szenarien für E2E-Tests. */
 export function installDevHooks() {
   if (!import.meta.env.DEV) return;
-  window.__golos = { stores, runScenario };
+  window.__golos = { stores, runScenario, session };
 }
