@@ -145,8 +145,8 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
       </Item>
       <Item label="LevelMeter: aus · an">
         <div className={styles.row}>
-          <LevelMeter active={false} />
-          <LevelMeter active />
+          <LevelMeter level={null} />
+          <LevelMeter level={0.6} />
         </div>
       </Item>
       <Item label="Icons">

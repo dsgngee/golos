@@ -11,19 +11,15 @@
   width: 3px;
   border-radius: 2px;
   background: var(--line);
-  transition: height 200ms ease-out;
+  transition: height 100ms linear;
 }
 
 .active i {
   background: var(--accent);
-  animation: level 540ms ease-in-out infinite alternate;
 }
 
-@keyframes level {
-  from {
-    transform: scaleY(0.35);
-  }
-  to {
-    transform: scaleY(1);
+@media (prefers-reduced-motion: reduce) {
+  .meter i {
+    transition: none;
   }
 }
