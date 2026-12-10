@@ -42,22 +42,23 @@ export async function startMic(): Promise<MicSession> {
     window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtxCtor }).webkitAudioContext;
   let ctx: AudioContext | null = null;
   let analyser: AnalyserNode | null = null;
+  const closeCtx = () => {
+    void ctx?.close?.().catch(() => {});
+    ctx = null;
+  };
   try {
     if (Ctor) {
       ctx = new Ctor();
+      // Nach dem await liegt der Aufruf außerhalb der Nutzergeste; iOS lässt den Kontext sonst suspendiert.
+      void ctx.resume?.()?.catch(() => {});
       analyser = ctx.createAnalyser();
       analyser.fftSize = 1024;
       ctx.createMediaStreamSource(stream).connect(analyser);
     }
   } catch {
-    ctx = null;
+    closeCtx();
     analyser = null;
   }
-  const closeCtx = () => {
-    void ctx?.close().catch(() => {});
-    ctx = null;
-  };
-
   const buf = analyser ? new Float32Array(analyser.fftSize) : null;
   const level = (): number => {
     if (!analyser || !buf) return 0;

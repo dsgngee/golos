@@ -52,4 +52,32 @@ describe('mic', () => {
     await expect(startMic()).rejects.toMatchObject({ name: 'denied' });
     expect(getUserMedia).not.toHaveBeenCalled();
   });
+
+  it('setzt den AudioContext nach dem Start fort (resume)', async () => {
+    const resume = vi.fn().mockResolvedValue(undefined);
+    const track = { stop: vi.fn() };
+    setMediaDevices({ getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [track] }) });
+    vi.stubGlobal('AudioContext', class {
+      resume = resume;
+      close = vi.fn().mockResolvedValue(undefined);
+      createAnalyser() {
+        return { fftSize: 0, getFloatTimeDomainData: () => {} };
+      }
+      createMediaStreamSource() {
+        return { connect: () => {} };
+      }
+    });
+    vi.stubGlobal('MediaRecorder', class {
+      static isTypeSupported() {
+        return true;
+      }
+      state = 'recording';
+      start() {}
+      stop() {}
+    });
+    const session = await startMic();
+    expect(resume).toHaveBeenCalledTimes(1);
+    session.cancel();
+    expect(track.stop).toHaveBeenCalled();
+  });
 });
