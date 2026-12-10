@@ -17,6 +17,11 @@ export interface Focus {
   kind: 'tone' | 'sound';
   text: string;
   pair?: [string, string];
+  /**
+   * Hanzi je Seite des Minimalpaars, gelesen in genau diesem Ton (Homophon), damit die TTS das Paar hörbar macht.
+   * `null`, wenn sich die Seite nicht aus Hanzi erzeugen lässt (z. B. die falsche Seite eines Sandhi-Paars).
+   */
+  pairHanzi?: [string | null, string | null];
 }
 
 export interface Attempt {

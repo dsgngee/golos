@@ -24,7 +24,8 @@ export function CorrectionPanel({ phrase, tries, lastGrade, onSay }: Props) {
   const idx = focusSyllable(phrase);
   const syl = phrase.syllables[idx];
   const hanzi = [...phrase.hanzi].filter(isCjk)[idx] ?? phrase.hanzi;
-  const pair = phrase.attempts?.[0].focus?.pair;
+  const focus = phrase.attempts?.[0].focus;
+  const pair = focus?.pair;
   return (
     <div className={styles.panel}>
       <div className={styles.panelTop}>
@@ -46,12 +47,20 @@ export function CorrectionPanel({ phrase, tries, lastGrade, onSay }: Props) {
       {pair && (
         <div className={styles.pairRow}>
           <span className={styles.monoMuted}>{t.session.pair}</span>
-          {pair.map((p) => (
-            <button key={p} type="button" className={styles.pill} onClick={() => onSay(p)}>
-              <Icon name="play" size={14} />
-              {p}
-            </button>
-          ))}
+          {pair.map((p, i) => {
+            // Die TTS bekommt immer Hanzi im passenden Ton, nie Pinyin. Ohne Hanzi ist die Seite nur Text.
+            const h = focus?.pairHanzi?.[i];
+            return h ? (
+              <button key={p} type="button" className={styles.pill} onClick={() => onSay(h)}>
+                <Icon name="play" size={14} />
+                {p}
+              </button>
+            ) : (
+              <span key={p} className={styles.pairText}>
+                {p}
+              </span>
+            );
+          })}
         </div>
       )}
       <p className={styles.note}>{t.session.correctionHint}</p>

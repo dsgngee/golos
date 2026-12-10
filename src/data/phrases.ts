@@ -37,7 +37,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 0, kind: 'tone', text: SANDHI('nǐ'), pair: ['ní hǎo', 'nǐ hǎo'] },
+        focus: { syllable: 0, kind: 'tone', text: SANDHI('nǐ'), pair: ['ní hǎo', 'nǐ hǎo'], pairHanzi: ['你好', null] },
         userTones: [3, 3, 3, 1, 4, 4, 5, 2],
         details: { ...ALL_OK, intonation: 'mid' },
       },
@@ -54,7 +54,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 2, kind: 'tone', text: RISE('cóng', 'ровный'), pair: ['cóng', 'cōng'] },
+        focus: { syllable: 2, kind: 'tone', text: RISE('cóng', 'ровный'), pair: ['cóng', 'cōng'], pairHanzi: ['从', '葱'] },
         userTones: [3, 4, 1, 2, 2, 1, 2, 5],
         details: { ...ALL_OK, rhythm: 'mid' },
       },
@@ -85,6 +85,7 @@ export const phrases: Phrase[] = [
           kind: 'tone',
           text: 'bú — перед 4-м тоном 不 произносится во 2-м тоне, а у вас он падает',
           pair: ['bú tài', 'bù tài'],
+          pairHanzi: ['不太', null],
         },
         userTones: [3, 5, 1, 2, 4, 4, 3],
         details: ALL_OK,
@@ -104,7 +105,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 0, kind: 'sound', text: Q('qǐng', 'jǐng'), pair: ['qǐng', 'jǐng'] },
+        focus: { syllable: 0, kind: 'sound', text: Q('qǐng', 'jǐng'), pair: ['qǐng', 'jǐng'], pairHanzi: ['请', '井'] },
         userTones: [3, 1, 4, 4, 3],
         details: { ...ALL_OK, sound: 'hard' },
       },
@@ -135,6 +136,7 @@ export const phrases: Phrase[] = [
           kind: 'tone',
           text: 'dǒng — голос должен опуститься вниз и немного подняться, а у вас он резко падает',
           pair: ['dǒng', 'dòng'],
+          pairHanzi: ['懂', '动'],
         },
         userTones: [4, 5, 3, 3, 1, 5, 4],
         details: { ...ALL_OK, intonation: 'mid' },
@@ -152,13 +154,13 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 6, kind: 'tone', text: SANDHI('nǎ'), pair: ['ná lǐ', 'nǎ lǐ'] },
+        focus: { syllable: 6, kind: 'tone', text: SANDHI('nǎ'), pair: ['ná lǐ', 'nǎ lǐ'], pairHanzi: ['哪里', null] },
         userTones: [3, 4, 2, 3, 1, 4, 3, 3],
         details: { ...ALL_OK, intonation: 'mid' },
       },
       {
         grade: 'work',
-        focus: { syllable: 6, kind: 'tone', text: SANDHI('nǎ'), pair: ['ná lǐ', 'nǎ lǐ'] },
+        focus: { syllable: 6, kind: 'tone', text: SANDHI('nǎ'), pair: ['ná lǐ', 'nǎ lǐ'], pairHanzi: ['哪里', null] },
         userTones: [3, 4, 2, 3, 1, 4, 3, 3],
         details: { ...ALL_OK, intonation: 'mid' },
       },
@@ -176,7 +178,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 3, kind: 'sound', text: Q('qù', 'jù'), pair: ['qù', 'jù'] },
+        focus: { syllable: 3, kind: 'sound', text: Q('qù', 'jù'), pair: ['qù', 'jù'], pairHanzi: ['去', '句'] },
         userTones: [1, 5, 3, 4, 4, 5, 4, 3],
         details: { ...ALL_OK, sound: 'hard' },
       },
@@ -193,7 +195,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 5, kind: 'tone', text: RISE('cháng', 'падает'), pair: ['cháng', 'chàng'] },
+        focus: { syllable: 5, kind: 'tone', text: RISE('cháng', 'падает'), pair: ['cháng', 'chàng'], pairHanzi: ['常', '唱'] },
         userTones: [4, 1, 3, 4, 1, 4, 2, 1],
         details: ALL_OK,
       },
@@ -219,7 +221,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 0, kind: 'tone', text: SANDHI('kě'), pair: ['ké yǐ', 'kě yǐ'] },
+        focus: { syllable: 0, kind: 'tone', text: SANDHI('kě'), pair: ['ké yǐ', 'kě yǐ'], pairHanzi: ['可以', null] },
         userTones: [3, 3, 4, 1, 4, 4, 2, 5],
         details: { ...ALL_OK, fluency: 'mid' },
       },
@@ -238,7 +240,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 6, kind: 'tone', text: RISE('háng', 'падает'), pair: ['háng', 'hàng'] },
+        focus: { syllable: 6, kind: 'tone', text: RISE('háng', 'падает'), pair: ['háng', 'hàng'], pairHanzi: ['航', '沆'] },
         userTones: [2, 3, 4, 4, 1, 2, 4, 3],
         details: { ...ALL_OK, rhythm: 'mid' },
       },
@@ -269,6 +271,7 @@ export const phrases: Phrase[] = [
           kind: 'sound',
           text: 'zhào — кончик языка нужно загнуть назад, а у вас получается z',
           pair: ['zhào', 'zào'],
+          pairHanzi: ['照', '造'],
         },
         userTones: [4, 4, 3, 5, 4, 4],
         details: { ...ALL_OK, sound: 'mid' },
@@ -286,13 +289,13 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 4, kind: 'tone', text: RISE('guó', 'падает'), pair: ['guó', 'guò'] },
+        focus: { syllable: 4, kind: 'tone', text: RISE('guó', 'падает'), pair: ['guó', 'guò'], pairHanzi: ['国', '过'] },
         userTones: [3, 2, 3, 1, 4, 3, 1, 4],
         details: { ...ALL_OK, rhythm: 'mid' },
       },
       {
         grade: 'work',
-        focus: { syllable: 4, kind: 'tone', text: RISE('guó', 'падает'), pair: ['guó', 'guò'] },
+        focus: { syllable: 4, kind: 'tone', text: RISE('guó', 'падает'), pair: ['guó', 'guò'], pairHanzi: ['国', '过'] },
         details: { ...ALL_OK, rhythm: 'mid' },
       },
     ],
@@ -307,7 +310,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 3, kind: 'tone', text: RISE('qián', 'падает'), pair: ['qián', 'qiàn'] },
+        focus: { syllable: 3, kind: 'tone', text: RISE('qián', 'падает'), pair: ['qián', 'qiàn'], pairHanzi: ['钱', '欠'] },
         userTones: [3, 4, 4, 4],
         details: { ...ALL_OK, intonation: 'mid' },
       },
@@ -335,7 +338,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 0, kind: 'tone', text: SANDHI('wǒ'), pair: ['wó xiǎng', 'wǒ xiǎng'] },
+        focus: { syllable: 0, kind: 'tone', text: SANDHI('wǒ'), pair: ['wó xiǎng', 'wǒ xiǎng'], pairHanzi: ['我想', null] },
         userTones: [3, 3, 1, 2, 4, 1, 4],
         details: ALL_OK,
       },
@@ -352,7 +355,7 @@ export const phrases: Phrase[] = [
     attempts: [
       {
         grade: 'work',
-        focus: { syllable: 3, kind: 'tone', text: RISE('fáng', 'падает'), pair: ['fáng', 'fàng'] },
+        focus: { syllable: 3, kind: 'tone', text: RISE('fáng', 'падает'), pair: ['fáng', 'fàng'], pairHanzi: ['房', '放'] },
         userTones: [2, 4, 4, 4, 1, 1, 5, 2],
         details: ALL_OK,
       },
@@ -401,6 +404,7 @@ export const phrases: Phrase[] = [
           kind: 'sound',
           text: 'rù — язык не должен вибрировать: r звучит как звонкий sh, а у вас раскатистое «р»',
           pair: ['rù', 'shù'],
+          pairHanzi: ['入', '树'],
         },
         userTones: [2, 5, 2, 5, 2, 3, 4, 4],
         details: { ...ALL_OK, sound: 'hard' },

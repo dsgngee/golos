@@ -39,6 +39,7 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   const [silentNotice, setSilentNotice] = useState(false);
   const silentSeen = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [attempt, setAttempt] = useState(0);
 
   // Queue einmal beim Öffnen vorbereiten; das Ergebnis der letzten Sitzung beginnt neu.
   useEffect(() => {
@@ -65,8 +66,14 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   }, []);
 
   useEffect(() => {
-    if (rec.result) dispatch({ type: 'recorded', ...rec.result });
+    if (!rec.result) return;
+    setAttempt((a) => a + 1);
+    dispatch({ type: 'recorded', ...rec.result });
   }, [rec.result, dispatch]);
+
+  useEffect(() => {
+    if (rec.state === 'error') setAttempt((a) => a + 1);
+  }, [rec.state]);
 
   const say = useCallback(
     (text: string, rate: 'slow' | 'normal' = sampleRate) =>
@@ -169,10 +176,14 @@ export function SessionFlow({ source }: { source: SessionSource }) {
           busy={busy}
           outputDone={outputDone}
           notices={notices}
+          attempt={attempt}
           micBlocked={rec.state === 'denied' || rec.state === 'unavailable'}
           onNext={() => dispatch({ type: 'next' })}
           onComplete={complete}
-          onSkipRecording={() => dispatch({ type: 'recorded', silent: false })}
+          onSkipRecording={() => {
+            setAttempt((a) => a + 1);
+            dispatch({ type: 'recorded', silent: false });
+          }}
           onSaySlow={(text) => void say(text, 'slow')}
         />
       </div>

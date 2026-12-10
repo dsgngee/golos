@@ -224,6 +224,51 @@ test('the microphone is disabled in «correction» after the try limit', async (
   expect(btn(t.session.record)).toBeDisabled();
 });
 
+test('minimal pair pills speak hanzi in the right tone, never pinyin', async () => {
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
+  speech.speak.mockClear();
+  click('háng');
+  await flush();
+  click('hàng');
+  await flush();
+  expect(speech.speak.mock.calls).toEqual([
+    ['航', { voice: 'clone', rate: 'slow' }],
+    ['沆', { voice: 'clone', rate: 'slow' }],
+  ]);
+});
+
+test('a pair side without hanzi (sandhi) is plain text, the other side plays', async () => {
+  open({ type: 'lesson', index: 0 });
+  await flush();
+  expect(useSessionItem.getState().item?.phraseId).toBe('greet-hello');
+  act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
+  expect(screen.getByText('nǐ hǎo')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'nǐ hǎo' })).toBeNull();
+  speech.speak.mockClear();
+  click('ní hǎo');
+  await flush();
+  expect(speech.speak).toHaveBeenCalledWith('你好', { voice: 'clone', rate: 'slow' });
+});
+
+test('the live region is always present and re-announces the same hint after each attempt', async () => {
+  mic.startMic.mockImplementation(async () => micSession(0.01));
+  open();
+  await flush();
+  const region = document.querySelector('[role="status"][aria-live="polite"]');
+  expect(region).not.toBeNull();
+  expect(region).toBeEmptyDOMElement();
+  click(t.session.next);
+  await flush();
+  await record();
+  const first = screen.getByText(t.session.unrecognized);
+  await record();
+  const second = screen.getByText(t.session.unrecognized);
+  expect(second).not.toBe(first);
+  expect(second.closest('[aria-live]')).toBe(document.querySelector('[role="status"][aria-live="polite"]'));
+});
+
 /** Klickt sich mit verweigertem Mikrofon und Prototyp-Hinweis durch die ganze Sitzung. */
 async function playThrough() {
   for (let guard = 0; guard < 300; guard++) {

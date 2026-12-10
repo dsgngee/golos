@@ -121,6 +121,23 @@ describe('phrases', () => {
     });
   });
 
+  test('every minimal pair carries hanzi per side (null or a non-empty Han string), at least one playable', () => {
+    const focuses = withAttempts.flatMap((p) => p.attempts.flatMap((a) => (a.focus?.pair ? [[p.id, a.focus] as const] : [])));
+    expect(focuses.length).toBeGreaterThan(0);
+    for (const [id, f] of focuses) {
+      expect(f.pairHanzi, id).toBeDefined();
+      expect(f.pairHanzi!.length, id).toBe(2);
+      for (const h of f.pairHanzi!) {
+        if (h === null) continue;
+        expect(h.length, id).toBeGreaterThan(0);
+        expect([...h].every(isCjk), id).toBe(true);
+      }
+      expect(f.pairHanzi!.some((h) => h !== null), id).toBe(true);
+      // Einsilbige Paare: je Seite genau ein Zeichen, beide Seiten hörbar.
+      if (!f.pair![0].includes(' ')) expect(f.pairHanzi!.map((h) => h?.length), id).toEqual([1, 1]);
+    }
+  });
+
   test('phraseById', () => {
     expect(phraseById('bank-card').attempts?.[0].focus?.syllable).toBe(6);
     expect(() => phraseById('nope')).toThrow();

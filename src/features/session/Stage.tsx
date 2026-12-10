@@ -23,6 +23,8 @@ interface Props {
   /** Im Schritt `listen` erst nach Ende der Ausgabe. */
   outputDone: boolean;
   notices: string[];
+  /** Zähler der Versuche: Gleicher Hinweis zweimal hintereinander wird neu gerendert und damit neu angesagt. */
+  attempt: number;
   /** Mikrofon verweigert oder nicht vorhanden: Erklärung und Prototyp-Abkürzung. */
   micBlocked: boolean;
   onNext(): void;
@@ -34,7 +36,7 @@ interface Props {
 const RECORDING_STEPS: ItemState['step'][] = ['speak', 'correction', 'final'];
 
 /** Bühne: Situation, Phrase je nach Schritt verdeckt, darunter das Wechselfeld. */
-export function Stage({ item, phrase, isLast, busy, outputDone, notices, micBlocked, onNext, onComplete, onSkipRecording, onSaySlow }: Props) {
+export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt, micBlocked, onNext, onComplete, onSkipRecording, onSaySlow }: Props) {
   const reveal = revealFor(item);
   const prev = useStudy((s) => s.review[item.phraseId]);
   const showFocus = item.firstGrade === 'work' && (item.step === 'analysis' || item.step === 'correction');
@@ -144,7 +146,7 @@ export function Stage({ item, phrase, isLast, busy, outputDone, notices, micBloc
       )}
       <div role="status" aria-live="polite" className={styles.status}>
         {notices.map((n) => (
-          <p key={n}>{n}</p>
+          <p key={`${attempt}:${n}`}>{n}</p>
         ))}
       </div>
     </div>
