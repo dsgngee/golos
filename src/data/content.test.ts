@@ -180,8 +180,10 @@ describe('scenarios', () => {
     expect(byId.apartment.phraseIds).toEqual(courses.move.lessons[4].phraseIds);
     expect(byId.bank.dialogId).toBe('bank');
     for (const id of ['doctor', 'interview', 'hsk3']) expect(byId[id].phraseIds).toEqual([]);
-    expect(byId.hsk1.phraseIds).toEqual(phrases.filter((p) => p.hsk === 1).map((p) => p.id));
-    expect(byId.hsk2.phraseIds).toEqual(phrases.filter((p) => p.hsk === 2).map((p) => p.id));
+    const coursePhrases = courses.move.lessons.flatMap((l) => l.phraseIds);
+    expect(byId.hsk1.phraseIds).toEqual(coursePhrases.filter((id) => phraseById(id).hsk === 1));
+    expect(byId.hsk2.phraseIds).toEqual(coursePhrases.filter((id) => phraseById(id).hsk === 2));
+    for (const s of scenarios) for (const pid of s.phraseIds) expect(pid).not.toMatch(/^(num|zh|ru)-/);
     expect(byId.hsk1.phraseIds.length).toBeGreaterThan(0);
     for (const s of scenarios) for (const pid of s.phraseIds) phraseById(pid);
   });

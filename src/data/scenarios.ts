@@ -1,8 +1,10 @@
-import { APARTMENT_PHRASES, BANK_PHRASES } from './courses';
-import { phrases } from './phrases';
+import { APARTMENT_PHRASES, BANK_PHRASES, courses } from './courses';
+import { phraseById } from './phrases';
 import type { Scenario } from './types';
 
-const byHsk = (level: 1 | 2) => phrases.filter((p) => p.hsk === level).map((p) => p.id);
+/** Course phrases only: material and sample phrases never appear in curated scenarios. */
+const coursePhraseIds = courses.move.lessons.flatMap((l) => l.phraseIds);
+const byHsk = (level: 1 | 2) => coursePhraseIds.filter((id) => phraseById(id).hsk === level);
 
 export const scenarios: Scenario[] = [
   {
@@ -33,13 +35,13 @@ export const scenarios: Scenario[] = [
   {
     id: 'hsk1',
     title: 'HSK 1',
-    description: 'Простые фразы из словаря HSK 1: знакомство, вопросы, время.',
+    description: 'Простые фразы уровня HSK 1: знакомство, вопросы в городе, такси.',
     phraseIds: byHsk(1),
   },
   {
     id: 'hsk2',
     title: 'HSK 2',
-    description: 'Фразы из словаря HSK 2: просьбы, дорога, покупки.',
+    description: 'Фразы уровня HSK 2: просьбы, такси, банк и аренда жилья.',
     phraseIds: byHsk(2),
   },
   {
