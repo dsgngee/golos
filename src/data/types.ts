@@ -99,6 +99,8 @@ export interface Spot {
   attempts: number;
   phraseIds: string[];
   pair: [string, string];
+  /** Hanzi je Seite von `pair` (Homophon im passenden Ton) für die TTS; `null`, wenn sich die Seite nicht aus Hanzi erzeugen lässt. */
+  pairHanzi?: [string | null, string | null];
   explanation: string;
 }
 

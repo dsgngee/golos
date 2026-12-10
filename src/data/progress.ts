@@ -37,6 +37,7 @@ export const spots: Spot[] = [
     attempts: 14,
     phraseIds: ['bank-card', 'bank-phone', 'bank-exchange', 'taxi-airport', 'flat-price', 'greet-from'],
     pair: ['háng', 'hàng'],
+    pairHanzi: ['航', '沆'],
     explanation: '2-й тон поднимается от середины вверх, как в переспросе «да?». В конце слога голос не должен падать.',
   },
   {
@@ -50,6 +51,7 @@ export const spots: Spot[] = [
     attempts: 9,
     phraseIds: ['flat-when', 'greet-hello'],
     pair: ['rù', 'shù'],
+    pairHanzi: ['入', '树'],
     explanation:
       'r — звонкая пара к sh: кончик языка загнут назад и не вибрирует. Звучит ближе к «ж», чем к русскому «р».',
   },
@@ -64,6 +66,7 @@ export const spots: Spot[] = [
     attempts: 7,
     phraseIds: ['taxi-address', 'ask-slow', 'bank-exchange', 'flat-price'],
     pair: ['qù', 'jù'],
+    pairHanzi: ['去', '句'],
     explanation:
       'Кончик языка у нижних зубов, после q — сильный выдох. Без выдоха q превращается в j: вместо qù слышно jù.',
   },
@@ -78,6 +81,7 @@ export const spots: Spot[] = [
     attempts: 5,
     phraseIds: ['greet-hello', 'ask-toilet', 'taxi-wechat', 'flat-rent'],
     pair: ['ní hǎo', 'nǐ hǎo'],
+    pairHanzi: ['你好', null],
     explanation: 'Перед 3-м тоном 3-й звучит как 2-й: nǐ hǎo произносится как ní hǎo. На письме тон не меняется.',
   },
 ];

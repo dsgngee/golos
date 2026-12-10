@@ -67,6 +67,19 @@ const course =
     await page.locator('main:not([hidden]) h1').first().waitFor();
   };
 
+/** Öffnet «Прогресс» mit der gewählten Kartenvariante; `after` führt weitere Schritte aus. */
+const progressMap =
+  (variant: 'A' | 'B' | 'C', after?: (page: Page) => Promise<void>) =>
+  async (page: Page) => {
+    await scenario('ready')(page);
+    await page.evaluate((v) => {
+      window.__golos!.stores.proto.getState().setVariant('progressMap', v);
+      window.__golos!.stores.nav.getState().switchTab('progress');
+    }, variant);
+    await page.locator('main:not([hidden]) h1').first().waitFor();
+    if (after) await after(page);
+  };
+
 const bank = { type: 'scenario', id: 'bank' };
 const work = { firstGrade: 'work', lastGrade: 'work' };
 
@@ -201,4 +214,16 @@ export const screensToCheck: ScreenCheck[] = [
   { name: 'dialog-after-clone', reach: dialogTo(0, true) },
   { name: 'dialog-analysis-sheet', reach: dialogTo(3, false, 2) },
   { name: 'dialog-end', reach: dialogTo(5, false) },
+  { name: 'progress-map-a', reach: progressMap('A') },
+  { name: 'progress-map-b', reach: progressMap('B') },
+  { name: 'progress-map-c', reach: progressMap('C') },
+  { name: 'progress-map-c-all', reach: progressMap('C', async (page) => void (await page.getByRole('button', { name: /Все звуки/ }).click())) },
+  {
+    name: 'spot',
+    reach: async (page) => {
+      await progressMap('C')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'spot', id: 'tone2' }));
+      await page.getByRole('heading', { name: '2-й тон' }).waitFor();
+    },
+  },
 ];

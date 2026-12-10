@@ -3,6 +3,7 @@ import { t } from '../content/ru';
 import { AddMaterialFlow } from '../features/course/AddMaterialFlow';
 import { DialogFlow } from '../features/dialog/DialogFlow';
 import { ListenFlow } from '../features/listen/ListenFlow';
+import { SpotFlow } from '../features/progress/SpotFlow';
 import { SessionFlow } from '../features/session/SessionFlow';
 import { useFlow, type Flow } from '../store/flow';
 import { Icon } from '../ui/icons';
@@ -36,6 +37,8 @@ export function FlowHost() {
         <ListenFlow />
       ) : flow.kind === 'dialog' ? (
         <DialogFlow key={flow.id} id={flow.id} />
+      ) : flow.kind === 'spot' ? (
+        <SpotFlow key={flow.id} id={flow.id} />
       ) : flow.kind === 'addMaterial' ? (
         <AddMaterialFlow />
       ) : (
