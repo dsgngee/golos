@@ -88,6 +88,7 @@ test('quick links show lesson number and hard-spot count', () => {
   render(<TodayScreen />);
   const st = useStudy.getState();
   const total = courses[st.goal].lessons.length;
+  expect(screen.getByText(courses[st.goal].title)).toBeInTheDocument();
   expect(screen.getByText(t.today.lessonOf(st.lessonIndex + 1, total))).toBeInTheDocument();
   const hard = spots.filter((s) => s.level === 'hard').length;
   expect(hard).toBeGreaterThan(0);

@@ -103,7 +103,10 @@ export function TodayScreen() {
       <section aria-label={t.today.quickLinks} className={styles.list}>
         <button className={styles.row} onClick={goCourse}>
           <span className={styles.rowLabel}>{t.today.course}</span>
-          <span className={styles.rowValue}>{t.today.lessonOf(study.lessonIndex + 1, courses[study.goal].lessons.length)}</span>
+          <span className={`${styles.rowValue} ${styles.rowValueStack}`}>
+            <span>{courses[study.goal].title}</span>
+            <span>{t.today.lessonOf(study.lessonIndex + 1, courses[study.goal].lessons.length)}</span>
+          </span>
           <Icon name="chevronRight" size={18} />
         </button>
         <button className={styles.row} onClick={() => goProgress('diary')}>

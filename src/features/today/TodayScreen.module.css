@@ -127,6 +127,14 @@ button.row:active {
   text-align: right;
 }
 
+/* Zweizeiliger Wert: Kurstitel und Lektion untereinander */
+.rowValueStack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 6px 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cta {
     transition: none;
