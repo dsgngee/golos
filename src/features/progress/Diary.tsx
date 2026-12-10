@@ -2,7 +2,7 @@ import { t } from '../../content/ru';
 import { diarySeed } from '../../data/progress';
 import type { DiarySeed } from '../../data/types';
 import { phraseById } from '../../data/phrases';
-import { formatDayLabel } from '../../i18n/format';
+import { formatDayLabel, formatSince } from '../../i18n/format';
 import { useClips, type Clip } from '../../store/clips';
 import { addDays, today as todayDay, todayDate } from '../../store/clock';
 import { useStudy } from '../../store/study';
@@ -90,7 +90,7 @@ export function Diary() {
                       {p.hanzi}
                     </span>
                     <span className={styles.ru}>{p.ru}</span>
-                    <span className={styles.since}>{t.diary.since(formatDayLabel(i.firstDay, todayDate()).toLowerCase())}</span>
+                    <span className={styles.since}>{formatSince(i.firstDay, todayDate())}</span>
                   </div>
                   <ClipPills
                     sample={i.sample}

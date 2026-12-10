@@ -162,7 +162,6 @@ export const t = {
     sample: 'пример',
   },
   diary: {
-    since: (day: string) => `с ${day}`,
     first: '▶ первая',
     last: '▶ последняя',
     playFirst: (hanzi: string, ru: string) => `Первая запись: ${hanzi}, ${ru}`,

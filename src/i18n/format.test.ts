@@ -8,6 +8,7 @@ import {
   formatEstimate,
   formatRate,
   formatRemaining,
+  formatSince,
   formatWeekdayDate,
   normalizeSearch,
   plural,
@@ -83,3 +84,10 @@ test('formatDay', () => {
 });
 
 test('normalizeSearch', () => expect(normalizeSearch('  ЁЖИК   и звёзды ')).toBe('ежик и звезды'));
+
+test('formatSince: grammatisch für heute, gestern und Datum', () => {
+  const now = new Date('2026-12-10T12:00:00');
+  expect(formatSince('2026-12-10', now)).toBe('с сегодняшнего дня');
+  expect(formatSince('2026-12-09', now)).toBe('со вчерашнего дня');
+  expect(formatSince('2026-12-08', now)).toBe('с 8 декабря');
+});

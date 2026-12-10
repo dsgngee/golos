@@ -70,6 +70,15 @@ export function formatDayLabel(day: string, now: Date): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
+/** «с сегодняшнего дня», «со вчерашнего дня» oder «с 8 декабря»: Beginn einer Reihe ab einem ISO-Tag der Prototyp-Uhr. */
+export function formatSince(day: string, now: Date): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const text = formatDay(new Date(y, m - 1, d), now);
+  if (text === 'сегодня') return 'с сегодняшнего дня';
+  if (text === 'вчера') return 'со вчерашнего дня';
+  return `с ${text}`;
+}
+
 const DUE_NAMED: Record<number, string> = {
   0: 'сегодня',
   1: 'завтра',
