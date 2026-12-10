@@ -1,0 +1,39 @@
+.curve {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.band {
+  fill: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+
+.model {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.user {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.py {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  fill: var(--ink);
+}
+
+.pyHl {
+  fill: var(--accent-text);
+  font-weight: 700;
+}

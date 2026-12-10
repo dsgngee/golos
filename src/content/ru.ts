@@ -27,6 +27,7 @@ export const t = {
     title: 'Профиль',
   },
   prototype: {
+    variant: 'Вариант',
     title: 'Прототип',
     note: 'Этого раздела не будет в приложении',
     mapVariant: 'Карта произношения',
@@ -44,6 +45,49 @@ export const t = {
       dataDeleted: 'Данные удалены',
       sessionDone: 'Сессия завершена',
     },
+  },
+  trainer: {
+    toneShould: {
+      1: 'быть ровным и высоким',
+      2: 'подниматься',
+      3: 'опускаться и подниматься',
+      4: 'падать',
+      5: 'быть лёгким',
+    } as Record<1 | 2 | 3 | 4 | 5, string>,
+    toneIs: {
+      1: 'ровный и высокий',
+      2: 'поднимается',
+      3: 'опускается и поднимается',
+      4: 'падает',
+      5: 'лёгкий',
+    } as Record<1 | 2 | 3 | 4 | 5, string>,
+    curveLabel: (py: string, expected: 1 | 2 | 3 | 4 | 5, actual?: 1 | 2 | 3 | 4 | 5) =>
+      actual === undefined || actual === expected
+        ? `Слог ${py}: тон должен ${t.trainer.toneShould[expected]}`
+        : `Слог ${py}: тон должен ${t.trainer.toneShould[expected]}, у вас он ${t.trainer.toneIs[actual]}`,
+    curveLabelAll: 'Тоны фразы',
+    clone: 'клон',
+    sample: 'образец',
+    partner: 'собеседник',
+    variantSwitch: 'ВАР',
+  },
+  grade: {
+    good: 'Отлично',
+    work: 'Доработать',
+    unrecognized: 'Не расслышали',
+  },
+  level: {
+    ok: 'уверенно',
+    mid: 'неуверенно',
+    hard: 'трудно',
+  },
+  session: {
+    revealLater: 'Покажем после попытки',
+    record: 'Записать',
+    stop: 'Остановить запись',
+    processing: 'Обрабатываем запись',
+    stepOf: (n: number, total: number) => `Шаг ${n} из ${total}`,
+    ringLabel: (done: number, total: number) => `Выполнено ${done} из ${total}`,
   },
   styleguide: {
     titleXL: 'Сегодня',

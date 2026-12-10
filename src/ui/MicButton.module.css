@@ -1,0 +1,45 @@
+.wrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+
+.btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+}
+
+.btn[aria-busy='true'] {
+  opacity: 0.7;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1.5px solid var(--accent);
+  transition: transform 90ms linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring {
+    transition: none;
+  }
+}

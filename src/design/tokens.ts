@@ -17,6 +17,7 @@ export const colorTokenNames = [
   'accentText',
   'accentTextOnInverse',
   'onAccent',
+  'surfaceMuted',
 ] as const;
 
 export type ColorToken = (typeof colorTokenNames)[number];
@@ -36,6 +37,7 @@ export const colors: Record<ThemeName, Record<ColorToken, string>> = {
     accentText: '#BF360E',
     accentTextOnInverse: '#E2461F',
     onAccent: '#FFFFFF',
+    surfaceMuted: '#E4E1DA',
   },
   dark: {
     bg: '#131313',
@@ -51,6 +53,7 @@ export const colors: Record<ThemeName, Record<ColorToken, string>> = {
     accentText: '#FF5B2E',
     accentTextOnInverse: '#BF360E',
     onAccent: '#FFFFFF',
+    surfaceMuted: '#262624',
   },
   night: {
     bg: '#0B0B0B',
@@ -66,11 +69,13 @@ export const colors: Record<ThemeName, Record<ColorToken, string>> = {
     accentText: '#D9592F',
     accentTextOnInverse: '#D9592F',
     onAccent: '#F1EFEA',
+    surfaceMuted: '#1A1A1A',
   },
 };
 
 export const contrastRules: ReadonlyArray<{ fg: ColorToken; bg: ColorToken; min: 4.5 | 3 }> = [
   { fg: 'ink', bg: 'bg', min: 4.5 },
+  { fg: 'ink', bg: 'surfaceMuted', min: 4.5 },
   { fg: 'muted', bg: 'bg', min: 4.5 },
   { fg: 'onInverse', bg: 'surfaceInverse', min: 4.5 },
   { fg: 'mutedOnInverse', bg: 'surfaceInverse', min: 4.5 },
@@ -104,6 +109,7 @@ export const typeScale: Record<TypeStyleName, TypeStyle> = {
 export const fontFamilies = {
   sans: "'Onest', system-ui, -apple-system, sans-serif",
   mono: "'JetBrains Mono', ui-monospace, monospace",
+  cjk: "'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', sans-serif",
 } as const;
 
 export const radius = { card: 22, control: 16, round: 999 } as const;

@@ -239,3 +239,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+.inverseBox {
+  display: inline-grid;
+  place-items: center;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  background: var(--surface-inverse);
+}
+
+.pinyinSample {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}

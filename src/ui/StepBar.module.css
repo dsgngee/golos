@@ -1,0 +1,22 @@
+.bar {
+  display: flex;
+  gap: 4px;
+}
+
+.bar i {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-round);
+}
+
+.done {
+  background: var(--ink);
+}
+
+.current {
+  background: var(--accent);
+}
+
+.open {
+  background: var(--line);
+}

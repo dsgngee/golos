@@ -13,6 +13,7 @@ export function tokensToCss(): string {
   const rootVars = [
     `--font-sans: ${fontFamilies.sans};`,
     `--font-mono: ${fontFamilies.mono};`,
+    `--font-cjk: ${fontFamilies.cjk};`,
     ...Object.entries(radius).map(([k, v]) => `--radius-${k}: ${v}px;`),
     ...Object.entries(frameChrome).map(([k, v]) => `--frame-${k}: ${v};`),
     ...Object.entries(typeScale).flatMap(([name, s]) => {

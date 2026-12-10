@@ -18,12 +18,31 @@ import { BannerView } from '../../ui/Banner';
 import { ICON_NAMES, Icon } from '../../ui/icons';
 import { LevelMeter } from '../../ui/LevelMeter';
 import { Sheet } from '../../ui/Sheet';
+import { Bubble } from '../../ui/Bubble';
+import { CloneTag } from '../../ui/CloneTag';
+import { GradeChip } from '../../ui/GradeChip';
+import { LevelMark } from '../../ui/LevelMark';
+import { MicButton } from '../../ui/MicButton';
+import { PhraseText } from '../../ui/PhraseText';
+import { ProgressRing } from '../../ui/ProgressRing';
+import { StepBar } from '../../ui/StepBar';
+import { ToneCurve } from '../../ui/ToneCurve';
+import { VariantSwitch } from '../../ui/VariantSwitch';
+import { BANK_PHRASE_ID, phrases } from '../../data/phrases';
+import type { Tone } from '../../data/types';
 
 import styles from './Styleguide.module.css';
 
 // Beschriftungen auf Deutsch (für Designer und Entwickler), Beispielinhalte russisch.
 
 const themeNames: Record<ThemeName, string> = { light: 'Hell', dark: 'Dunkel', night: 'Nacht (Gute-Nacht-Player)' };
+const bank = phrases.find((p) => p.id === BANK_PHRASE_ID)!;
+const bankUser: Tone[] = bank.syllables.map((y, i) => (i === 6 ? 4 : (y.spoken ?? y.tone)));
+const ALL_REVEALED = { hanzi: true, pinyin: true, ru: true };
+
+// Alle Pinyin-Silben mit Tonzeichen aus Spec 4.1 (Musterblock für den Schrifttest).
+const PINYIN_SAMPLE = ['ā á ǎ à', 'ē é ě è', 'ī í ǐ ì', 'ō ó ǒ ò', 'ū ú ǔ ù', 'ǖ ǘ ǚ ǜ ü'];
+
 const THEMES: ThemeName[] = ['light', 'dark', 'night'];
 const comma = (n: number) => n.toFixed(2).replace('.', ',');
 
@@ -159,6 +178,86 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           ))}
         </div>
       </Item>
+      <Item label="Sprechtrainer: ToneCurve (normal · kompakt · ohne Hervorhebung)">
+        <div className={styles.stack}>
+          <ToneCurve syllables={bank.syllables} userTones={bankUser} highlight={6} />
+          <ToneCurve syllables={bank.syllables} userTones={bankUser} highlight={6} compact />
+          <ToneCurve syllables={bank.syllables.slice(0, 4)} />
+        </div>
+      </Item>
+      <Item label="GradeChip: gut · üben · nicht erkannt">
+        <div className={styles.row}>
+          <GradeChip grade="good" />
+          <GradeChip grade="work" />
+          <GradeChip grade="unrecognized" />
+        </div>
+      </Item>
+      <Item label="LevelMark: ok · mid · hard (mit und ohne Text)">
+        <div className={styles.row}>
+          <LevelMark level="ok" withLabel />
+          <LevelMark level="mid" withLabel />
+          <LevelMark level="hard" withLabel />
+          <LevelMark level="ok" />
+          <LevelMark level="mid" />
+          <LevelMark level="hard" />
+        </div>
+      </Item>
+      <Item label="CloneTag: Klon · Muster · Partner">
+        <div className={styles.row}>
+          <CloneTag kind="clone" />
+          <CloneTag kind="sample" />
+          <CloneTag kind="partner" />
+        </div>
+      </Item>
+      <Item label="StepBar (Schritt 1, 4, 7) · ProgressRing (auf Hintergrund, invertiert)">
+        <div className={styles.stack}>
+          <StepBar index={0} />
+          <StepBar index={3} />
+          <StepBar index={6} />
+          <div className={styles.row}>
+            <ProgressRing done={3} total={5} tone="onBg" />
+            <span className={styles.inverseBox}>
+              <ProgressRing done={3} total={5} tone="onInverse" />
+            </span>
+          </div>
+        </div>
+      </Item>
+      <Item label="PhraseText: Bühne offen · verdeckt · Blase · Zeile">
+        <div className={styles.stack}>
+          <PhraseText phrase={bank} reveal={ALL_REVEALED} highlight={6} size="stage" />
+          <PhraseText phrase={bank} reveal={{ hanzi: true, pinyin: false, ru: false }} size="stage" />
+          <PhraseText phrase={bank} reveal={ALL_REVEALED} size="bubble" />
+          <PhraseText phrase={bank} reveal={ALL_REVEALED} size="row" />
+        </div>
+      </Item>
+      <Item label="MicButton: bereit · Aufnahme (Pegel 0,2) · Verarbeitung · gesperrt">
+        <div className={styles.row}>
+          <MicButton state="idle" onPress={() => {}} level={null} />
+          <MicButton state="recording" onPress={() => {}} level={0.2} />
+          <MicButton state="processing" onPress={() => {}} level={null} />
+          <MicButton state="disabled" onPress={() => {}} level={null} />
+        </div>
+      </Item>
+      <Item label="Bubble: Partner · Klon · Nutzer">
+        <div className={styles.stack}>
+          <Bubble who="partner">
+            <CloneTag kind="partner" />
+            <PhraseText phrase={bank} reveal={ALL_REVEALED} size="bubble" />
+          </Bubble>
+          <Bubble who="clone">
+            <CloneTag kind="clone" />
+            <PhraseText phrase={bank} reveal={ALL_REVEALED} highlight={6} size="bubble" />
+          </Bubble>
+          <Bubble who="user">
+            <PhraseText phrase={bank} reveal={{ hanzi: true, pinyin: false, ru: false }} size="bubble" />
+          </Bubble>
+        </div>
+      </Item>
+      <Item label="Prototyp-Elemente: VariantSwitch · PrototypeHint">
+        <div className={styles.row}>
+          <VariantSwitch variantKey="progressMap" />
+        </div>
+      </Item>
       <Item label="TabBar (Dock)">
         <div className={styles.dockBox}>
           <TabBar />
@@ -271,6 +370,20 @@ export function Styleguide() {
               </code>
             </div>
           ))}
+        </div>
+      </section>
+
+      <section className={styles.section}>
+        <h2 className={styles.h2}>Pinyin-Musterblock</h2>
+        <p className={styles.lead}>
+          Schrifttest nach Spec 4.1: Onest, groß, alle Tonzeichen. Prüfung im Browser (Chromium, 2026-12-10): Onest zeigt alle
+          Zeichen und die Tonzeichen sitzen sauber, Pinyin bleibt deshalb in Onest. Keine Ausweichschrift nötig.
+        </p>
+        <div data-testid="pinyin-sample" className={styles.pinyinSample} lang="zh-Latn-pinyin">
+          {PINYIN_SAMPLE.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+          <p>{bank.syllables.map((y) => y.py).join(' ')}</p>
         </div>
       </section>
 

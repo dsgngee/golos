@@ -28,3 +28,13 @@ test('tokensToCss emits every theme and token', () => {
 test('light tokens also apply on bare :root before any theme is set', () => {
   expect(tokensToCss()).toMatch(/:root,\s*\[data-theme="light"\]\s*\{/);
 });
+
+test('ink on surfaceMuted is a contrast rule and holds in every theme', () => {
+  expect(contrastRules).toContainEqual({ fg: 'ink', bg: 'surfaceMuted', min: 4.5 });
+  for (const th of ['light', 'dark', 'night'] as const)
+    expect(contrastRatio(colors[th].ink, colors[th].surfaceMuted)).toBeGreaterThanOrEqual(4.5);
+});
+
+test('CJK font family token is emitted', () => {
+  expect(tokensToCss()).toContain("--font-cjk: 'Noto Sans SC'");
+});

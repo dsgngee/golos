@@ -1,0 +1,53 @@
+.ring {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+}
+
+.ring svg {
+  position: absolute;
+  inset: 0;
+}
+
+.track,
+.arc {
+  fill: none;
+  stroke-width: 4;
+}
+
+.arc {
+  stroke-linecap: round;
+}
+
+.text {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.onBg {
+  color: var(--ink);
+}
+
+.onBg .track {
+  stroke: var(--line);
+}
+
+.onBg .arc {
+  stroke: var(--accent);
+}
+
+.onInverse {
+  color: var(--on-inverse);
+}
+
+.onInverse .track {
+  stroke: var(--track-on-inverse);
+}
+
+.onInverse .arc {
+  stroke: var(--accent-text-on-inverse);
+}

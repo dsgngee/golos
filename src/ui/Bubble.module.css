@@ -1,0 +1,23 @@
+.bubble {
+  max-width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.partner {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.clone {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  --hl-color: var(--accent-text-on-inverse);
+}
+
+.user {
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
