@@ -9,12 +9,19 @@
 .partner {
   background: var(--surface-muted);
   color: var(--ink);
+  /* Auf surfaceMuted ist nur ink sicher lesbar: Platzhalter und Hervorhebung bleiben ink, die Fläche trägt das Signal. */
+  --ph-color: var(--ink);
+  --ph-border: color-mix(in srgb, var(--ink) 35%, transparent);
+  --hl-color: var(--ink);
+  --hl-bg: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .clone {
   background: var(--surface-inverse);
   color: var(--on-inverse);
   --hl-color: var(--accent-text-on-inverse);
+  --ph-color: var(--on-inverse);
+  --ph-border: color-mix(in srgb, var(--on-inverse) 35%, transparent);
 }
 
 .user {

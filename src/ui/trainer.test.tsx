@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { phrases, BANK_PHRASE_ID } from '../data/phrases';
@@ -35,4 +36,21 @@ test('VariantSwitch offers three radios and writes the variant', async () => {
 test('LevelMark exposes its level as label', () => {
   render(<LevelMark level="hard" />);
   expect(screen.getByLabelText('трудно')).toBeInTheDocument();
+});
+
+test('ToneCurve renders one fixed-size label cell per syllable (compact: neighbours only)', () => {
+  const { unmount } = render(<ToneCurve syllables={bank.syllables} highlight={6} />);
+  expect(screen.getAllByTestId('tone-cell')).toHaveLength(bank.syllables.length);
+  unmount();
+  render(<ToneCurve syllables={bank.syllables} highlight={6} compact />);
+  expect(screen.getAllByTestId('tone-cell')).toHaveLength(3);
+});
+
+test('partner bubble keeps placeholder and highlight in ink (contrast on surfaceMuted)', () => {
+  const css = readFileSync('src/ui/Bubble.module.css', 'utf8');
+  const partner = css.slice(css.indexOf('.partner'), css.indexOf('}', css.indexOf('.partner')));
+  expect(partner).toContain('--ph-color: var(--ink)');
+  expect(partner).toContain('--hl-color: var(--ink)');
+  const clone = css.slice(css.indexOf('.clone'), css.indexOf('}', css.indexOf('.clone')));
+  expect(clone).toContain('--ph-color: var(--on-inverse)');
 });

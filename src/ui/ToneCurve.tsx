@@ -15,7 +15,7 @@ const CELL = 64;
 const PAD = 12;
 const CURVE_H = 60;
 const TOP = 6;
-const H = TOP + CURVE_H + 8 + 20;
+const H = TOP + CURVE_H + 6;
 
 /** Pfad einer Kontur innerhalb der Silbe `i`. Drei Punkte werden als weiche Kurve gezeichnet. */
 function pathFor(tone: Tone, i: number): string {
@@ -41,41 +41,37 @@ export function ToneCurve({ syllables, userTones, highlight, compact }: Props) {
   const from = compact && hasHl ? Math.max(0, highlight - 1) : 0;
   const to = compact && hasHl ? Math.min(syllables.length, highlight + 2) : syllables.length;
   const shown = syllables.slice(from, to);
-  const width = shown.length * CELL;
 
   const label = hasHl
     ? t.trainer.curveLabel(syllables[highlight].py, syllables[highlight].spoken ?? syllables[highlight].tone, userTones?.[highlight])
     : `${t.trainer.curveLabelAll}: ${syllables.map((s) => s.py).join(' ')}`;
 
+  const n = shown.length;
+  // Beschriftung bleibt in fester Größe (HTML); bei vielen Silben nur bis zur Untergrenze 13 px.
+  const small = n > 6;
+
   return (
-    <svg
-      className={styles.curve}
-      role="img"
-      aria-label={label}
-      viewBox={`0 0 ${width} ${H}`}
-      style={{ width }}
-      preserveAspectRatio="xMidYMid meet"
-    >
-      {shown.map((s, k) => {
-        const i = k; // Position im gezeigten Ausschnitt
-        const abs = from + k;
-        const isHl = hasHl && abs === highlight;
-        return (
-          <g key={abs}>
-            {isHl && <rect className={styles.band} x={i * CELL + 2} y={0} width={CELL - 4} height={H} rx={10} />}
-            <path className={styles.model} d={pathFor(s.spoken ?? s.tone, i)} />
-            {userTones?.[abs] !== undefined && <path className={styles.user} d={pathFor(userTones[abs], i)} />}
-            <text
-              className={`${styles.py} ${isHl ? styles.pyHl : ''}`}
-              x={i * CELL + CELL / 2}
-              y={TOP + CURVE_H + 22}
-              textAnchor="middle"
-            >
-              {s.py}
-            </text>
+    <div className={styles.wrap} role="img" aria-label={label} style={{ maxWidth: n * CELL }}>
+      <div className={styles.cells} style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }} aria-hidden="true">
+        {shown.map((s, k) => {
+          const abs = from + k;
+          const isHl = hasHl && abs === highlight;
+          return (
+            <span key={abs} data-testid="tone-cell" className={`${styles.cell} ${isHl ? styles.cellHl : ''}`}>
+              <span className={styles.slot} />
+              <span className={`${styles.py} ${small ? styles.pySmall : ''} ${isHl ? styles.pyHl : ''}`}>{s.py}</span>
+            </span>
+          );
+        })}
+      </div>
+      <svg className={styles.curve} viewBox={`0 0 ${n * CELL} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        {shown.map((s, k) => (
+          <g key={from + k}>
+            <path className={styles.model} d={pathFor(s.spoken ?? s.tone, k)} />
+            {userTones?.[from + k] !== undefined && <path className={styles.user} d={pathFor(userTones[from + k], k)} />}
           </g>
-        );
-      })}
-    </svg>
+        ))}
+      </svg>
+    </div>
   );
 }

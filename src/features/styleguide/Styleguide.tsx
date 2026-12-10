@@ -256,6 +256,7 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
       <Item label="Prototyp-Elemente: VariantSwitch · PrototypeHint">
         <div className={styles.row}>
           <VariantSwitch variantKey="progressMap" />
+          <PrototypeHint onClick={() => {}}>{t.styleguide.hint}</PrototypeHint>
         </div>
       </Item>
       <Item label="TabBar (Dock)">
