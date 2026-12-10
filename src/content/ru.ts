@@ -111,6 +111,22 @@ export const t = {
     readyBody: (n: number) => `Фраз в материале: ${n}`,
     toMaterial: 'К материалу',
   },
+  dialog: {
+    header: (title: string, i: number, n: number) => `Диалог · ${title} · ${i} / ${n}`,
+    yourTurn: 'Ваша очередь',
+    turnHint: 'Послушайте клон, затем скажите сами',
+    done: 'Диалог завершён',
+    hardest: 'Сложнее всего',
+    noHardest: 'Все реплики получились',
+    repeat: 'Повторить диалог',
+    finish: 'Готово',
+    analysisTitle: 'Разбор реплики',
+    analysisOpen: 'Показать разбор реплики',
+    noFocus: 'Заметных ошибок нет.',
+    yourVoice: 'Ваша запись',
+    notFoundTitle: 'Диалог не найден',
+    notFoundBody: 'Выберите другой диалог в курсе.',
+  },
   flow: {
     close: 'Закрыть',
     placeholder: {

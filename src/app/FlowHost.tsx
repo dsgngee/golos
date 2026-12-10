@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { t } from '../content/ru';
 import { AddMaterialFlow } from '../features/course/AddMaterialFlow';
+import { DialogFlow } from '../features/dialog/DialogFlow';
 import { ListenFlow } from '../features/listen/ListenFlow';
 import { SessionFlow } from '../features/session/SessionFlow';
 import { useFlow, type Flow } from '../store/flow';
@@ -33,6 +34,8 @@ export function FlowHost() {
         <SessionFlow key={JSON.stringify(flow.source)} source={flow.source} />
       ) : flow.kind === 'listen' ? (
         <ListenFlow />
+      ) : flow.kind === 'dialog' ? (
+        <DialogFlow key={flow.id} id={flow.id} />
       ) : flow.kind === 'addMaterial' ? (
         <AddMaterialFlow />
       ) : (

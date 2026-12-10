@@ -35,6 +35,25 @@ const session =
     if (opts.item) await page.evaluate((it) => window.__golos!.session!.setItem(it as never), opts.item);
     if (opts.after) await opts.after(page);
   };
+/** Öffnet den Dialog «В банке», führt `turns` Wechsel ohne Mikrofon aus und hört optional den Klon; `chip` öffnet das Analyse-Sheet. */
+const dialogTo =
+  (turns: number, cloneOnly: boolean, chip?: number) =>
+  async (page: Page) => {
+    await scenario('ready')(page);
+    await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'dialog', id: 'bank' }));
+    await page.getByText('Ваша очередь').waitFor();
+    for (let i = 0; i < turns; i++) {
+      await page.getByRole('button', { name: /^Клон/ }).click();
+      await page.getByRole('button', { name: 'Записать' }).and(page.locator(':enabled')).click();
+      // Im Qualitätsprojekt gibt es kein Mikrofon: der Weg «ohne Aufnahme» zählt wie eine Aufnahme.
+      await page.getByRole('button', { name: 'Продолжить без записи' }).click();
+    }
+    if (cloneOnly) {
+      await page.getByRole('button', { name: /^Клон/ }).click();
+      await page.getByRole('button', { name: 'Записать' }).and(page.locator(':enabled')).waitFor();
+    }
+    if (chip !== undefined) await page.getByRole('button', { name: 'Показать разбор реплики' }).nth(chip).click();
+  };
 /** Öffnet den Tab «Курс» im vorbereiteten Zustand, optional direkt einen Unterscreen. */
 const course =
   (screen?: { name: string; params?: Record<string, string> }) =>
@@ -178,4 +197,8 @@ export const screensToCheck: ScreenCheck[] = [
       await page.getByRole('heading', { name: 'Материал готов' }).waitFor();
     },
   },
+  { name: 'dialog-turn', reach: dialogTo(0, false) },
+  { name: 'dialog-after-clone', reach: dialogTo(0, true) },
+  { name: 'dialog-analysis-sheet', reach: dialogTo(3, false, 2) },
+  { name: 'dialog-end', reach: dialogTo(5, false) },
 ];
