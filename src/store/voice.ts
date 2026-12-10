@@ -2,74 +2,56 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { persistOptions } from './persist';
 
-export type SetupStep = 'welcome' | 'expectation' | 'prepare' | 'record' | 'quality' | 'creating' | 'sample';
-export type SessionId = 'story' | 'excerpt' | 'emotion';
+export type OnboardingStep = 'welcome' | 'goal' | 'level' | 'consent' | 'record' | 'creating' | 'ready';
+export type CloneState = 'none' | 'creating' | 'ready';
 
 interface VoiceData {
   onboardingDone: boolean;
-  setupActive: boolean;
-  status: 'none' | 'ready';
-  quality: number;
-  minutes: number;
-  updatedAt: string | null;
-  sessionsDone: SessionId[];
-  setupStep: SetupStep;
-  phraseIndex: number;
-  forceTooQuiet: boolean;
+  step: OnboardingStep;
+  clone: CloneState;
+  consent: boolean;
+  createdAt: string | null;
+  rerecord: boolean;
 }
 
 interface VoiceState extends VoiceData {
-  setSetupStep(s: SetupStep): void;
-  setPhraseIndex(i: number): void;
-  setForceTooQuiet(b: boolean): void;
-  startSetup(): void;
+  setStep(s: OnboardingStep): void;
+  giveConsent(): void;
+  startCreating(): void;
+  finishCreating(now?: Date): void;
   completeOnboarding(): void;
-  finishSetup(now?: Date): void;
-  finishSession(id: SessionId, now?: Date): void;
+  startRerecord(): void;
   deleteVoice(): void;
   reset(): void;
 }
 
 const initial = (): VoiceData => ({
   onboardingDone: false,
-  setupActive: false,
-  status: 'none',
-  quality: 0,
-  minutes: 0,
-  updatedAt: null,
-  sessionsDone: [],
-  setupStep: 'welcome',
-  phraseIndex: 0,
-  forceTooQuiet: false,
+  step: 'welcome',
+  clone: 'none',
+  consent: false,
+  createdAt: null,
+  rerecord: false,
 });
 
 const dataKeys = Object.keys(initial()) as (keyof VoiceData)[];
 
-export const SETUP_QUALITY = 86;
-export const SETUP_MINUTES = 10;
-export const MAX_QUALITY = 97;
+/** Label of the audio source: the clone says «клон», everything else is a sample. */
+export function voiceLabel(clone: CloneState): 'clone' | 'sample' {
+  return clone === 'ready' ? 'clone' : 'sample';
+}
 
 export const useVoice = create<VoiceState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       ...initial(),
-      setSetupStep: (setupStep) => set({ setupStep }),
-      setPhraseIndex: (phraseIndex) => set({ phraseIndex }),
-      setForceTooQuiet: (forceTooQuiet) => set({ forceTooQuiet }),
-      startSetup: () => set({ setupActive: true, setupStep: 'prepare', phraseIndex: 0 }),
-      completeOnboarding: () => set({ onboardingDone: true, setupActive: false, setupStep: 'welcome', forceTooQuiet: false }),
-      finishSetup: (now = new Date()) =>
-        set({ status: 'ready', quality: SETUP_QUALITY, minutes: SETUP_MINUTES, updatedAt: now.toISOString() }),
-      finishSession: (id, now = new Date()) => {
-        const s = get();
-        set({
-          quality: Math.min(MAX_QUALITY, s.quality + 3),
-          minutes: s.minutes + 5,
-          sessionsDone: s.sessionsDone.includes(id) ? s.sessionsDone : [...s.sessionsDone, id],
-          updatedAt: now.toISOString(),
-        });
-      },
-      deleteVoice: () => set({ status: 'none', quality: 0, minutes: 0, sessionsDone: [], updatedAt: null }),
+      setStep: (step) => set({ step }),
+      giveConsent: () => set({ consent: true }),
+      startCreating: () => set({ clone: 'creating' }),
+      finishCreating: (now = new Date()) => set({ clone: 'ready', createdAt: now.toISOString(), rerecord: false }),
+      completeOnboarding: () => set({ onboardingDone: true, rerecord: false }),
+      startRerecord: () => set({ rerecord: true, step: 'record' }),
+      deleteVoice: () => set({ clone: 'none', createdAt: null, consent: false, rerecord: false }),
       reset: () => set(initial()),
     }),
     persistOptions<VoiceState, VoiceData>(

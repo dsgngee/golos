@@ -29,8 +29,20 @@ export const t = {
   prototype: {
     title: 'Прототип',
     note: 'Этого раздела не будет в приложении',
+    mapVariant: 'Карта произношения',
     scenarios: {
       reset: 'Сбросить всё',
+      nextDay: 'Следующий день',
+      ready: 'Всё готово',
+      cloneNone: 'Клон не создан',
+      cloneCreating: 'Клон создаётся',
+      micDenied: 'Микрофон запрещён',
+      recordError: 'Ошибка записи',
+      forceUnrecognized: 'Оценка «не распознано»',
+      offline: 'Нет сети',
+      missedDay: 'Пропущенный день',
+      dataDeleted: 'Данные удалены',
+      sessionDone: 'Сессия завершена',
     },
   },
   styleguide: {

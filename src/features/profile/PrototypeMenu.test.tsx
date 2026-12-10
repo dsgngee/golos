@@ -1,12 +1,21 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useNav } from '../../app/navigation';
+import { SCENARIOS } from '../../app/scenarios';
+import { useClock } from '../../store/clock';
+import { useProto } from '../../store/proto';
 import { PrototypeMenu } from './PrototypeMenu';
 
-test('menu lists the reset scenario', () => {
+beforeEach(() => {
+  useClock.getState().reset();
+  useProto.setState({ variants: { progressMap: 'C' } });
+});
+
+test('menu lists all scenarios and the variant row', () => {
   render(<PrototypeMenu />);
   expect(screen.getByText('Этого раздела не будет в приложении')).toBeInTheDocument();
-  expect(screen.getAllByRole('button')).toHaveLength(1);
+  expect(screen.getAllByRole('button')).toHaveLength(SCENARIOS.length);
+  expect(screen.getByRole('radiogroup', { name: 'Карта произношения' })).toBeInTheDocument();
 });
 
 test('menu button runs its scenario', async () => {
@@ -14,4 +23,16 @@ test('menu button runs its scenario', async () => {
   render(<PrototypeMenu />);
   await userEvent.click(screen.getByRole('button', { name: 'Сбросить всё' }));
   expect(useNav.getState().tab).toBe('today');
+});
+
+test('next day advances the clock', async () => {
+  render(<PrototypeMenu />);
+  await userEvent.click(screen.getByRole('button', { name: 'Следующий день' }));
+  expect(useClock.getState().offsetDays).toBe(1);
+});
+
+test('variant B is selectable', async () => {
+  render(<PrototypeMenu />);
+  await userEvent.click(screen.getByRole('radio', { name: 'B' }));
+  expect(useProto.getState().variants.progressMap).toBe('B');
 });

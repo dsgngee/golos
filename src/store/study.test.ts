@@ -131,3 +131,10 @@ test('lessonIndex advances, done is capped, extraAvailable', () => {
   expect(useStudy.getState().lessonIndex).toBe(4);
   expect(status().extraAvailable).toBe(false);
 });
+
+test('seedExperienced clears practice and completedDay', () => {
+  useStudy.setState({ practice: { day: today(), queue: [], done: 0, extra: false }, completedDay: today() });
+  useStudy.getState().seedExperienced(today());
+  expect(useStudy.getState().practice).toBeNull();
+  expect(useStudy.getState().completedDay).toBeNull();
+});

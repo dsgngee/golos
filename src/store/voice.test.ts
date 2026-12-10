@@ -1,32 +1,40 @@
-import { useVoice } from './voice';
+import { useVoice, voiceLabel } from './voice';
 
 beforeEach(() => useVoice.getState().reset());
 
-test('voice lifecycle', () => {
+test('initial state is first start', () => {
+  expect(useVoice.getState()).toMatchObject({
+    onboardingDone: false,
+    step: 'welcome',
+    clone: 'none',
+    consent: false,
+    createdAt: null,
+    rerecord: false,
+  });
+});
+
+test('clone lifecycle', () => {
   const v = useVoice.getState();
-  v.finishSetup(new Date('2026-10-22'));
-  expect(useVoice.getState()).toMatchObject({ status: 'ready', quality: 86, minutes: 10 });
-  v.finishSession('story');
-  v.finishSession('story');
-  expect(useVoice.getState()).toMatchObject({ quality: 92, minutes: 20, sessionsDone: ['story'] });
-  for (let i = 0; i < 5; i++) v.finishSession('excerpt');
-  expect(useVoice.getState().quality).toBe(97);
+  v.giveConsent();
+  expect(useVoice.getState().consent).toBe(true);
+  v.startCreating();
+  expect(useVoice.getState().clone).toBe('creating');
+  v.finishCreating(new Date('2026-12-10T10:00:00Z'));
+  expect(useVoice.getState()).toMatchObject({ clone: 'ready', createdAt: '2026-12-10T10:00:00.000Z', rerecord: false });
   v.completeOnboarding();
+  expect(useVoice.getState().onboardingDone).toBe(true);
   v.deleteVoice();
-  expect(useVoice.getState()).toMatchObject({ status: 'none', quality: 0, minutes: 0, onboardingDone: true });
+  expect(useVoice.getState()).toMatchObject({ clone: 'none', createdAt: null, consent: false, onboardingDone: true });
 });
 
-test('reset is first start', () => {
-  useVoice.getState().completeOnboarding();
-  useVoice.getState().reset();
-  expect(useVoice.getState()).toMatchObject({ onboardingDone: false, setupStep: 'welcome', status: 'none' });
+test('startRerecord goes to the record step', () => {
+  useVoice.getState().setStep('ready');
+  useVoice.getState().startRerecord();
+  expect(useVoice.getState()).toMatchObject({ rerecord: true, step: 'record' });
 });
 
-test('startSetup from the app begins at prepare', () => {
-  useVoice.getState().completeOnboarding();
-  useVoice.getState().setPhraseIndex(5);
-  useVoice.getState().startSetup();
-  expect(useVoice.getState()).toMatchObject({ setupActive: true, setupStep: 'prepare', phraseIndex: 0 });
-  useVoice.getState().completeOnboarding();
-  expect(useVoice.getState().setupActive).toBe(false);
+test('voiceLabel', () => {
+  expect(voiceLabel('ready')).toBe('clone');
+  expect(voiceLabel('none')).toBe('sample');
+  expect(voiceLabel('creating')).toBe('sample');
 });
