@@ -29,6 +29,8 @@ const stores = {
 const session = {
   setItem: (partial: Partial<ItemState>) => useSessionItem.getState().setItem(partial),
   addResult: (r: ItemResult) => useSessionItem.getState().addResult(r),
+  /** Aktueller Zustand des Items (Schritt, Art), z. B. für die Prinzipienprüfung. */
+  item: (): ItemState | null => useSessionItem.getState().item,
 };
 
 declare global {

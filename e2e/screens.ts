@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 export interface ScreenCheck {
   name: string;
@@ -35,7 +35,34 @@ const session =
     if (opts.item) await page.evaluate((it) => window.__golos!.session!.setItem(it as never), opts.item);
     if (opts.after) await opts.after(page);
   };
-/** Öffnet den Dialog «В банке», führt `turns` Wechsel ohne Mikrofon aus und hört optional den Klon; `chip` öffnet das Analyse-Sheet. */
+/**
+ * Eine Antwort im Dialog, bis der Wechsel gezählt ist (`counted` sichtbar). Mit Mikrofon (Chromium mit Fake-Gerät,
+ * durchgehender Ton) wird echt aufgenommen; eine dennoch stille Aufnahme («Не расслышали») wird wiederholt.
+ * Ohne Mikrofon (WebKit) zählt der Weg «Продолжить без записи» wie eine Aufnahme.
+ */
+async function answerTurn(page: Page, counted: Locator) {
+  const stop = page.getByRole('button', { name: 'Остановить запись' });
+  const skip = page.getByRole('button', { name: 'Продолжить без записи' });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await page.getByRole('button', { name: 'Записать' }).and(page.locator(':enabled')).click();
+    await stop.or(skip).first().waitFor();
+    if (await skip.isVisible()) {
+      await skip.click();
+    } else {
+      await page.waitForTimeout(800);
+      await stop.click();
+    }
+    try {
+      await counted.waitFor({ timeout: 4000 });
+      return;
+    } catch {
+      // Gleicher Wechsel, Aufnahme war still: noch einmal.
+    }
+  }
+  throw new Error('Dialog: Antwort wurde nicht gezählt');
+}
+
+/** Öffnet den Dialog «В банке», führt `turns` Wechsel aus und hört optional den Klon; `chip` öffnet das Analyse-Sheet. */
 const dialogTo =
   (turns: number, cloneOnly: boolean, chip?: number) =>
   async (page: Page) => {
@@ -44,9 +71,10 @@ const dialogTo =
     await page.getByText('Ваша очередь').waitFor();
     for (let i = 0; i < turns; i++) {
       await page.getByRole('button', { name: /^Клон/ }).click();
-      await page.getByRole('button', { name: 'Записать' }).and(page.locator(':enabled')).click();
-      // Im Qualitätsprojekt gibt es kein Mikrofon: der Weg «ohne Aufnahme» zählt wie eine Aufnahme.
-      await page.getByRole('button', { name: 'Продолжить без записи' }).click();
+      // Gezählt ist die Antwort, wenn der Kopf den nächsten Wechsel zeigt bzw. das Ende erscheint.
+      const counted =
+        i < 4 ? page.getByText(new RegExp(`· ${i + 2} / 5$`)) : page.getByRole('heading', { name: 'Диалог завершён' });
+      await answerTurn(page, counted);
     }
     if (cloneOnly) {
       await page.getByRole('button', { name: /^Клон/ }).click();
@@ -131,6 +159,7 @@ export const screensToCheck: ScreenCheck[] = [
   { name: 'today-clone-none', reach: scenario('cloneNone') },
   { name: 'today-offline', reach: scenario('offline') },
   { name: 'session-context', reach: session() },
+  { name: 'session-listen', reach: session({ source: bank, item: { step: 'listen' } }) },
   { name: 'session-speak-review', reach: session({ item: { step: 'speak' } }) },
   { name: 'session-analysis', reach: session({ source: bank, item: { step: 'analysis', ...work } }) },
   {

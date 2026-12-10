@@ -12,7 +12,7 @@ for (const s of screensToCheck) {
     test.skip(info.project.name === 'desktop', 'Prüfung gilt für iPhone-Viewports');
     await s.reach(page);
     await page.waitForTimeout(200);
-    await page.screenshot({ path: `review/screenshots/${info.project.name}/${s.name}.png` });
+    await page.screenshot({ path: `review/screenshots-v2/${info.project.name}/${s.name}.png` });
 
     expect(await noHorizontalOverflow(page), 'horizontaler Überlauf').toBe(true);
 
