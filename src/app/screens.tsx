@@ -1,5 +1,8 @@
 import type { ComponentType } from 'react';
 import { CourseHome } from '../features/course/CourseHome';
+import { LessonsScreen } from '../features/course/LessonsScreen';
+import { MaterialScreen } from '../features/course/MaterialScreen';
+import { ScenarioScreen } from '../features/course/ScenarioScreen';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
 import { ProgressScreen } from '../features/progress/ProgressScreen';
 import { TodayScreen } from '../features/today/TodayScreen';
@@ -15,6 +18,9 @@ function Placeholder() {
 const implemented: Partial<Record<ScreenName, ComponentType<ScreenProps>>> = {
   'today.home': TodayScreen,
   'course.home': CourseHome,
+  'course.lessons': LessonsScreen,
+  'course.scenario': ScenarioScreen,
+  'course.material': MaterialScreen,
   'progress.home': ProgressScreen,
   'profile.home': ProfileScreen,
 };

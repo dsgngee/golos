@@ -35,6 +35,19 @@ const session =
     if (opts.item) await page.evaluate((it) => window.__golos!.session!.setItem(it as never), opts.item);
     if (opts.after) await opts.after(page);
   };
+/** Öffnet den Tab «Курс» im vorbereiteten Zustand, optional direkt einen Unterscreen. */
+const course =
+  (screen?: { name: string; params?: Record<string, string> }) =>
+  async (page: Page) => {
+    await scenario('ready')(page);
+    await page.evaluate((sc) => {
+      const nav = window.__golos!.stores.nav.getState();
+      nav.switchTab('course');
+      if (sc) nav.push(sc as never);
+    }, screen);
+    await page.locator('main:not([hidden]) h1').first().waitFor();
+  };
+
 const bank = { type: 'scenario', id: 'bank' };
 const work = { firstGrade: 'work', lastGrade: 'work' };
 
@@ -130,4 +143,9 @@ export const screensToCheck: ScreenCheck[] = [
       await page.getByRole('button', { name: 'Воспроизвести' }).waitFor();
     },
   },
+  { name: 'course', reach: course() },
+  { name: 'course-lessons', reach: course({ name: 'course.lessons' }) },
+  { name: 'course-scenario', reach: course({ name: 'course.scenario', params: { id: 'bank' } }) },
+  { name: 'course-scenario-empty', reach: course({ name: 'course.scenario', params: { id: 'doctor' } }) },
+  { name: 'course-material', reach: course({ name: 'course.material', params: { id: 'numbers' } }) },
 ];

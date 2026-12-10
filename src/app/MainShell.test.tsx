@@ -22,6 +22,6 @@ test('switching tabs shows the matching screen', async () => {
 
 test('screens without an implementation show an empty placeholder', () => {
   render(<MainShell />);
-  act(() => useNav.getState().push({ name: 'course.lessons' }));
+  act(() => useNav.getState().push({ name: 'profile.voice' }));
   expect(screen.getByTestId('screen-placeholder')).toBeInTheDocument();
 });
