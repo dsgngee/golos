@@ -4,7 +4,9 @@ import { cancelSpeech, speak } from '../../audio/speech';
 import { t } from '../../content/ru';
 import { phraseById } from '../../data/phrases';
 import { spots } from '../../data/progress';
+import { formatDay } from '../../i18n/format';
 import { useClips } from '../../store/clips';
+import { todayDate } from '../../store/clock';
 import { useFlow } from '../../store/flow';
 import { useSettings } from '../../store/settings';
 import { useVoice, voiceLabel } from '../../store/voice';
@@ -15,6 +17,13 @@ import { Icon } from '../../ui/icons';
 import { PlayButton } from '../../ui/PlayButton';
 import { ToneCurve } from '../../ui/ToneCurve';
 import styles from './spot.module.css';
+
+/** Tag der Aufnahme (heute, gestern oder Datum, groß geschrieben); `day` ist ein ISO-Tag der Prototyp-Uhr, lokal gelesen. */
+function dayLabel(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const text = formatDay(new Date(y, m - 1, d), todayDate());
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
 
 /** Analyse einer Stelle: Erklärung, Tonkurve, Minimalpaar, eigene Aufnahmen und der Weg ins Training. */
 export function SpotFlow({ id }: { id: string }) {
@@ -94,7 +103,7 @@ export function SpotFlow({ id }: { id: string }) {
                     <span lang="zh" className={styles.clipHanzi}>
                       {phraseById(c.phraseId).hanzi}
                     </span>
-                    <span className={styles.note}>{c.day}</span>
+                    <span className={styles.note}>{dayLabel(c.day)}</span>
                   </span>
                   <PlayButton size="m" tone="quiet" playing={playingId === c.id} onToggle={() => play(c.id, c.url)} />
                 </li>

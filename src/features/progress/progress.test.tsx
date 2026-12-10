@@ -4,6 +4,7 @@ import { FlowHost } from '../../app/FlowHost';
 import { runScenario } from '../../app/scenarios';
 import { phraseById } from '../../data/phrases';
 import { soundGrid, spots, toneLevels } from '../../data/progress';
+import { today } from '../../store/clock';
 import { useClips } from '../../store/clips';
 import { useFlow } from '../../store/flow';
 import { storageKey } from '../../store/persist';
@@ -28,7 +29,7 @@ beforeEach(() => {
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 const variant = (v: string) => fireEvent.click(screen.getByRole('radio', { name: v }));
-const clip = (phraseId: string, at: number) => useClips.getState().add({ phraseId, url: `blob:${phraseId}-${at}`, durationMs: 1000, day: '2026-12-10', at });
+const clip = (phraseId: string, at: number) => useClips.getState().add({ phraseId, url: `blob:${phraseId}-${at}`, durationMs: 1000, day: today(), at });
 
 test('Standard C zeigt die Zeile «Все звуки»', () => {
   render(<ProgressScreen />);
@@ -171,6 +172,15 @@ test('SpotFlow: Minimalpaar spricht Hanzi mit «клон»/«образец», e
   expect(items[0]).toHaveTextContent(phraseById('bank-phone').hanzi);
   fireEvent.click(within(items[0]).getByRole('button', { name: 'Воспроизвести' }));
   expect(mocks.playClip).toHaveBeenCalledWith('blob:bank-phone-2');
+});
+
+test('SpotFlow zeigt das Datum eigener Aufnahmen auf Russisch statt ISO', () => {
+  clip('bank-card', 1);
+  useFlow.getState().open({ kind: 'spot', id: 'tone2' });
+  render(<FlowHost />);
+  const item = screen.getByTestId('own-clip');
+  expect(item).toHaveTextContent('Сегодня');
+  expect(item.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}/);
 });
 
 test('SpotFlow ohne Aufnahmen und mit Klon none: «образец», Hinweistext', () => {

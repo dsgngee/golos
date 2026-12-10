@@ -20,6 +20,7 @@ export interface Focus {
   /**
    * Hanzi je Seite des Minimalpaars, gelesen in genau diesem Ton (Homophon), damit die TTS das Paar hörbar macht.
    * `null`, wenn sich die Seite nicht aus Hanzi erzeugen lässt (z. B. die falsche Seite eines Sandhi-Paars).
+   * Konvention: Index 0 = korrekte gesprochene Zielform, Index 1 = typischer Fehler (wie `pair`). Bei Sandhi-Paaren ist nur die Zielform per Hanzi erzeugbar (die TTS wendet Sandhi an), die Fehlerseite ist `null`.
    */
   pairHanzi?: [string | null, string | null];
 }
@@ -99,7 +100,7 @@ export interface Spot {
   attempts: number;
   phraseIds: string[];
   pair: [string, string];
-  /** Hanzi je Seite von `pair` (Homophon im passenden Ton) für die TTS; `null`, wenn sich die Seite nicht aus Hanzi erzeugen lässt. */
+  /** Hanzi je Seite von `pair` (Homophon im passenden Ton) für die TTS; `null`, wenn sich die Seite nicht aus Hanzi erzeugen lässt. Konvention: Index 0 = korrekte gesprochene Zielform, Index 1 = typischer Fehler (wie `pair`). Bei Sandhi-Paaren ist nur die Zielform per Hanzi erzeugbar (die TTS wendet Sandhi an), die Fehlerseite ist `null`. */
   pairHanzi?: [string | null, string | null];
   explanation: string;
 }

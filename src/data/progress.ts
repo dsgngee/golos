@@ -81,6 +81,7 @@ export const spots: Spot[] = [
     attempts: 5,
     phraseIds: ['greet-hello', 'ask-toilet', 'taxi-wechat', 'flat-rent'],
     pair: ['ní hǎo', 'nǐ hǎo'],
+    // Sandhi: 你好 wird von der TTS als ní hǎo gesprochen (Zielform, Index 0); die Fehlerseite nǐ hǎo ist nicht per Hanzi erzeugbar.
     pairHanzi: ['你好', null],
     explanation: 'Перед 3-м тоном 3-й звучит как 2-й: nǐ hǎo произносится как ní hǎo. На письме тон не меняется.',
   },
