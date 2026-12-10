@@ -1,0 +1,134 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 20px 0;
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.title {
+  font-family: var(--type-title-x-l-family);
+  font-size: var(--type-title-x-l-size);
+  font-weight: var(--type-title-x-l-weight);
+  line-height: var(--type-title-x-l-lh);
+  letter-spacing: var(--type-title-x-l-ls);
+}
+
+.date {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-card, 20px);
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.cardText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  letter-spacing: var(--type-label-ls);
+  text-transform: uppercase;
+  color: var(--accent-text-on-inverse);
+}
+
+.cardTitle {
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: 15px;
+  color: color-mix(in srgb, var(--on-inverse) 78%, transparent);
+}
+
+.cta {
+  min-height: 50px;
+  width: 100%;
+  border-radius: var(--radius-control);
+  background: var(--on-inverse);
+  color: var(--surface-inverse);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transition: transform 120ms ease-out;
+}
+
+.cta:active {
+  transform: scale(0.98);
+}
+
+/* Umrissknopf auf der dunklen Karte */
+.onCard {
+  border-color: var(--on-inverse);
+  color: var(--on-inverse);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+}
+
+.row {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--ink);
+}
+
+button.row:active {
+  opacity: 0.6;
+}
+
+.rowLabel {
+  flex: 1;
+  font-size: 15px;
+}
+
+.rowValue {
+  font-size: 15px;
+  color: var(--muted);
+  text-align: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cta {
+    transition: none;
+  }
+}

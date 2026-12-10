@@ -52,9 +52,9 @@ export function OnboardingFlow() {
             voice.giveConsent();
             go('record');
           }}
-          onDecline={complete}
-          onLater={complete}
-          onBack={() => go('level')}
+          onDecline={rerecord ? voice.cancelRerecord : complete}
+          onLater={rerecord ? voice.cancelRerecord : complete}
+          onBack={() => (rerecord ? voice.cancelRerecord() : go('level'))}
         />
       );
       break;

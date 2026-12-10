@@ -1,10 +1,129 @@
+import { useEffect } from 'react';
+import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
-import styles from '../profile/ProfileScreen.module.css';
+import { courses } from '../../data/courses';
+import { formatDue, formatWeekdayDate } from '../../i18n/format';
+import { diffDays, today, todayDate, useClock } from '../../store/clock';
+import { useFlow } from '../../store/flow';
+import { useProto } from '../../store/proto';
+import { isMissedDay, todayStatus, useStudy } from '../../store/study';
+import { useUi } from '../../store/ui';
+import { useVoice } from '../../store/voice';
+import { Button } from '../../ui/Button';
+import { Icon } from '../../ui/icons';
+import { ProgressRing } from '../../ui/ProgressRing';
+import styles from './TodayScreen.module.css';
+
+/** Feste Dauer der passiven Wiederholung im Prototyp (Spec 6.4). */
+const LISTEN_MIN = 6;
 
 export function TodayScreen() {
+  // Die Uhr abonnieren, damit der Tag-Sprung den Screen neu zeichnet.
+  useClock((s) => s.offsetDays);
+  const study = useStudy();
+  const clone = useVoice((s) => s.clone);
+  const offline = useProto((s) => s.offline);
+  const open = useFlow((s) => s.open);
+
+  const day = today();
+  const status = todayStatus(study, day);
+  const missed = isMissedDay(study, day);
+  const lesson = courses[study.goal].lessons[study.lessonIndex];
+
+  // Netz-Hinweis: einmal pro App-Sitzung.
+  useEffect(() => {
+    const ui = useUi.getState();
+    if (offline && !ui.offlineNoticeShown) {
+      useUi.setState({ offlineNoticeShown: true });
+      ui.showBanner({ title: t.offline.banner });
+    }
+  }, [offline]);
+
+  const startSession = (extra: boolean) => {
+    useStudy.getState().startToday(extra);
+    // Nie eine leere Sitzung öffnen.
+    const q = useStudy.getState().session?.queue.length ?? 0;
+    if (q === 0) return;
+    open({ kind: 'session', source: extra ? { type: 'today', extra: true } : { type: 'today' } });
+  };
+
+  const goProgress = (segment: 'map' | 'diary') => {
+    useUi.getState().setProgressSegment(segment);
+    useNav.getState().switchTab('progress');
+  };
+  const goCourse = () => {
+    useNav.getState().switchTab('course');
+    useNav.getState().push({ name: 'course.lessons' });
+  };
+
+  const done = status.kind === 'done';
+  const min = Math.round(Math.max(5, status.total) + 2);
+
   return (
     <div className={styles.page}>
-      <h1 className={styles.titleXL}>{t.tabs.today}</h1>
+      <header className={styles.head}>
+        <h1 className={styles.title}>{t.tabs.today}</h1>
+        <span className={styles.date}>{formatWeekdayDate(todayDate())}</span>
+      </header>
+
+      <section className={styles.card}>
+        {done ? (
+          <>
+            <h2 className={styles.cardTitle}>{t.today.allDone}</h2>
+            {status.nextDue && <p className={styles.meta}>{t.today.next(formatDue(diffDays(status.nextDue, day)))}</p>}
+            {status.extraAvailable && (
+              <Button variant="outline" className={styles.onCard} onClick={() => startSession(true)}>
+                {t.today.extra}
+              </Button>
+            )}
+          </>
+        ) : (
+          <>
+            <div className={styles.cardTop}>
+              <div className={styles.cardText}>
+                <span className={styles.label}>{t.today.sessionLabel(min)}</span>
+                <h2 className={styles.cardTitle}>{lesson?.title}</h2>
+                <p className={styles.meta}>{missed ? t.today.welcomeBack : t.today.meta(status.newCount, status.reviewCount)}</p>
+              </div>
+              <ProgressRing done={status.done} total={status.total} tone="onInverse" />
+            </div>
+            <button className={styles.cta} onClick={() => startSession(false)}>
+              {status.kind === 'inProgress' ? t.today.resume : t.today.start}
+            </button>
+          </>
+        )}
+      </section>
+
+      <Button variant="plain" onClick={() => open({ kind: 'listen' })}>
+        {t.today.listen(LISTEN_MIN)}
+      </Button>
+
+      <section aria-label={t.today.quickLinks} className={styles.list}>
+        <button className={styles.row} onClick={goCourse}>
+          <span className={styles.rowLabel}>{t.today.course}</span>
+          <span className={styles.rowValue}>{courses[study.goal].title}</span>
+          <Icon name="chevronRight" size={18} />
+        </button>
+        <button className={styles.row} onClick={() => goProgress('diary')}>
+          <span className={styles.rowLabel}>{t.today.diary}</span>
+          <Icon name="chevronRight" size={18} />
+        </button>
+        <button className={styles.row} onClick={() => goProgress('map')}>
+          <span className={styles.rowLabel}>{t.today.map}</span>
+          <Icon name="chevronRight" size={18} />
+        </button>
+        {clone === 'none' && (
+          <button className={styles.row} onClick={() => useVoice.getState().startRerecord()}>
+            <span className={styles.rowLabel}>{t.today.createVoice}</span>
+            <Icon name="chevronRight" size={18} />
+          </button>
+        )}
+        {clone === 'creating' && (
+          <div className={styles.row} role="status">
+            <span className={styles.rowLabel}>{t.today.creatingVoice}</span>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

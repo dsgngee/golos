@@ -1,4 +1,8 @@
 // Alle UI-Texte des Prototyps. Komponenten enthalten keine russischen Literale.
+import { countLabel, type PluralForms } from '../i18n/format';
+
+const NEW_PHRASE: PluralForms = ['новая фраза', 'новые фразы', 'новых фраз'];
+const REPETITION: PluralForms = ['повторение', 'повторения', 'повторений'];
 export const t = {
   appTitle: 'golos',
   tabs: {
@@ -22,6 +26,39 @@ export const t = {
     pause: 'Пауза',
     position: 'Позиция',
     progressOf: (a: string, b: string) => `${a} из ${b}`,
+  },
+  today: {
+    sessionLabel: (min: number) => `Сессия · ${min} мин`,
+    meta: (newCount: number, reviewCount: number) =>
+      [newCount > 0 ? countLabel(newCount, NEW_PHRASE) : '', reviewCount > 0 ? countLabel(reviewCount, REPETITION) : '']
+        .filter(Boolean)
+        .join(' · '),
+    start: 'Начать',
+    resume: 'Продолжить',
+    allDone: 'На сегодня всё',
+    next: (due: string) => `Следующее повторение ${due}`,
+    extra: 'Ещё 5 фраз',
+    welcomeBack: 'С возвращением. Начнём с короткого повторения',
+    listen: (min: number) => `Повторить на слух · ${min} мин`,
+    quickLinks: 'Быстрый доступ',
+    course: 'Курс',
+    diary: 'Аудио-дневник',
+    map: 'Карта произношения',
+    createVoice: 'Создайте свой голос',
+    creatingVoice: 'Голос создаётся…',
+  },
+  offline: {
+    banner: 'Нет сети. Новые фразы недоступны — повторение работает',
+  },
+  flow: {
+    close: 'Закрыть',
+    placeholder: {
+      session: 'Сессия',
+      listen: 'Повторение на слух',
+      dialog: 'Диалог',
+      spot: 'Трудное место',
+      addMaterial: 'Добавить материал',
+    },
   },
   profile: {
     title: 'Профиль',

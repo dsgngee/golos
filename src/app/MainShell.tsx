@@ -1,14 +1,17 @@
 import { useEffect, useRef } from 'react';
+import { useFlow } from '../store/flow';
 import { Banner } from '../ui/Banner';
 import { TabBar } from '../ui/TabBar';
 import styles from './MainShell.module.css';
 import { TABS, useNav } from './navigation';
+import { FlowHost } from './FlowHost';
 import { screenFor } from './screens';
 
 export function MainShell() {
   const tab = useNav((s) => s.tab);
   const stacks = useNav((s) => s.stacks);
   const depth = stacks[tab].length;
+  const flowOpen = useFlow((s) => s.flow !== null);
 
   // Richtung der Animation: tiefer = Push von rechts, flacher = Pop von links.
   const prev = useRef({ tab, depth });
@@ -20,6 +23,8 @@ export function MainShell() {
 
   return (
     <div className={styles.shell}>
+      {/* Offener Ablauf: Tabs und Dock bleiben im DOM, sind aber inert und für Screenreader verborgen. */}
+      <div className={styles.underlay} inert={flowOpen} aria-hidden={flowOpen ? 'true' : undefined}>
       {/* Alle Screens aller Tab-Stacks bleiben montiert (iOS: Zustand bleibt beim Zurückgehen und Tab-Wechsel). */}
       {TABS.flatMap((tabId) =>
         stacks[tabId].map((screen, i) => {
@@ -37,6 +42,8 @@ export function MainShell() {
         }),
       )}
       <TabBar />
+      </div>
+      <FlowHost />
       <Banner />
     </div>
   );

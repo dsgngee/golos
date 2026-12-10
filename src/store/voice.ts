@@ -51,7 +51,8 @@ export const useVoice = create<VoiceState>()(
       startCreating: () => set({ clone: 'creating' }),
       finishCreating: (now = new Date()) => set({ clone: 'ready', createdAt: now.toISOString(), rerecord: false }),
       completeOnboarding: () => set({ onboardingDone: true, rerecord: false }),
-      startRerecord: () => set({ rerecord: true, step: 'record' }),
+      // Ohne Einwilligung beginnt das Neuaufnehmen bei der Einwilligung.
+      startRerecord: () => set((s) => ({ rerecord: true, step: s.consent ? 'record' : 'consent' })),
       cancelRerecord: () => set({ rerecord: false }),
       deleteVoice: () => set({ clone: 'none', createdAt: null, consent: false, rerecord: false }),
       reset: () => set(initial()),

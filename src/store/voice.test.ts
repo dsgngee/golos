@@ -27,10 +27,17 @@ test('clone lifecycle', () => {
   expect(useVoice.getState()).toMatchObject({ clone: 'none', createdAt: null, consent: false, onboardingDone: true });
 });
 
-test('startRerecord goes to the record step', () => {
+test('startRerecord goes to the record step when consent is given', () => {
   useVoice.getState().setStep('ready');
+  useVoice.getState().giveConsent();
   useVoice.getState().startRerecord();
   expect(useVoice.getState()).toMatchObject({ rerecord: true, step: 'record' });
+});
+
+test('startRerecord starts at consent when it is missing', () => {
+  useVoice.getState().setStep('ready');
+  useVoice.getState().startRerecord();
+  expect(useVoice.getState()).toMatchObject({ rerecord: true, step: 'consent' });
 });
 
 test('voiceLabel', () => {

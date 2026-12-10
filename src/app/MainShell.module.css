@@ -47,3 +47,8 @@
     opacity: 0.6;
   }
 }
+
+/* Gemeinsamer Träger für Tabs und Dock, damit beide zusammen inert werden. */
+.underlay {
+  display: contents;
+}
