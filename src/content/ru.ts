@@ -52,6 +52,18 @@ export const t = {
   offline: {
     banner: 'Нет сети. Новые фразы недоступны — повторение работает',
   },
+  listen: {
+    title: 'Повторение на слух',
+    screenOff: 'Экран можно выключить: фразы звучат сами',
+    repeat: 'Повторите вслух',
+    done: 'Повторение закончено',
+    finish: 'Готово',
+    prev: '−1 фраза',
+    next: '+1 фраза',
+    progress: (n: number, total: number) => `Фраза ${n} из ${total}`,
+    emptyTitle: 'Пока нечего повторять',
+    emptyBody: 'Выучите первые фразы, и они появятся здесь.',
+  },
   flow: {
     close: 'Закрыть',
     placeholder: {

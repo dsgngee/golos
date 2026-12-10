@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { t } from '../content/ru';
+import { ListenFlow } from '../features/listen/ListenFlow';
 import { SessionFlow } from '../features/session/SessionFlow';
 import { useFlow, type Flow } from '../store/flow';
 import { Icon } from '../ui/icons';
@@ -29,6 +30,8 @@ export function FlowHost() {
     <div ref={hostRef} tabIndex={-1} className={styles.host} data-testid="flow-host" role="dialog" aria-modal="true" aria-label={label(flow)}>
       {flow.kind === 'session' ? (
         <SessionFlow key={JSON.stringify(flow.source)} source={flow.source} />
+      ) : flow.kind === 'listen' ? (
+        <ListenFlow />
       ) : (
         <header className={styles.bar}>
           <button className={styles.close} aria-label={t.flow.close} onClick={close}>
