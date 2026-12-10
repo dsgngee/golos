@@ -1,43 +1,104 @@
-export type RecordingType = 'book' | 'article' | 'language' | 'tale' | 'study';
-export type ReadingStyle = 'normal' | 'expressive' | 'calm';
-export type LanguageCode = 'ru' | 'en' | 'zh' | 'es' | 'de';
+export type Tone = 1 | 2 | 3 | 4 | 5; // 5 = neutral
+export type Grade = 'good' | 'work' | 'unrecognized';
+export type Level = 'ok' | 'mid' | 'hard';
+export type Dimension = 'tone' | 'sound' | 'rhythm' | 'intonation' | 'fluency' | 'completeness';
+export type GoalId = 'hsk' | 'move' | 'work' | 'daily';
+export type HskLevel = 1 | 2 | 3;
 
-export type Rate = 0.75 | 1 | 1.25 | 1.5 | 2;
-export const RATES: readonly Rate[] = [0.75, 1, 1.25, 1.5, 2];
-
-export type SleepOption = 'off' | 15 | 30 | 45 | 60 | 'chapterEnd';
-
-export interface Chapter {
-  title: string;
-  startSec: number;
+/** One syllable per Hanzi. `tone` = written tone, `spoken` = spoken tone where 3-3 sandhi applies. */
+export interface Syllable {
+  py: string;
+  tone: Tone;
+  spoken?: Tone;
 }
 
-export type Cover =
-  | { kind: 'typo'; tone: 'ink' | 'paper' | 'accent'; glyph?: string }
-  | { kind: 'photo'; preset: 1 | 2 | 3 | 4 | 5 | 6 };
-
-export interface Folder {
-  id: string;
-  name: string;
-}
-
-export interface Recording {
-  id: string;
-  title: string;
-  type: RecordingType;
-  meta?: string;
-  durationSec: number;
-  positionSec: number;
-  /** 0..1, nur während der (simulierten) Vertonung gesetzt */
-  generationProgress?: number;
-  folderId: string | null;
-  tags: string[];
-  cover: Cover;
-  language: LanguageCode;
-  translatedFrom?: LanguageCode;
-  style: ReadingStyle;
-  createdAt: string;
-  lastPlayedAt?: string;
-  chapters?: Chapter[];
+export interface Focus {
+  syllable: number;
+  kind: 'tone' | 'sound';
   text: string;
+  pair?: [string, string];
+}
+
+export interface Attempt {
+  grade: 'good' | 'work';
+  focus?: Focus;
+  userTones?: Tone[];
+  details: Record<Exclude<Dimension, 'tone'>, Level>;
+}
+
+export interface Phrase {
+  id: string;
+  hanzi: string;
+  syllables: Syllable[];
+  ru: string;
+  situation: string;
+  hsk: HskLevel;
+  attempts?: [Attempt, Attempt];
+}
+
+export interface Lesson {
+  title: string;
+  phraseIds: string[];
+}
+
+/** Exactly 12 lessons. */
+export interface Course {
+  id: GoalId;
+  title: string;
+  lessons: Lesson[];
+}
+
+export interface Scenario {
+  id: string;
+  title: string;
+  description: string;
+  phraseIds: string[];
+  dialogId?: string;
+}
+
+export interface Line {
+  hanzi: string;
+  syllables: Syllable[];
+  ru: string;
+}
+
+export interface DialogTurn {
+  partner: Line & { role: string };
+  user: Line & { cue: string; grade: 'good' | 'work'; focus?: Focus };
+}
+
+/** Exactly 5 turns. */
+export interface Dialog {
+  id: string;
+  scenarioId: string;
+  title: string;
+  turns: DialogTurn[];
+}
+
+export interface Material {
+  id: string;
+  title: string;
+  lang: 'zh' | 'ru';
+  phraseIds: string[];
+}
+
+export interface Spot {
+  id: string;
+  kind: 'tone' | 'sound';
+  label: string;
+  tone?: Tone;
+  sound?: string;
+  level: Level;
+  example: Line;
+  highlight: number;
+  attempts: number;
+  phraseIds: string[];
+  pair: [string, string];
+  explanation: string;
+}
+
+export interface DiarySeed {
+  phraseId: string;
+  daysAgoFirst: number;
+  daysAgoLast: number;
 }

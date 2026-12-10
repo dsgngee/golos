@@ -3,29 +3,53 @@ import {
   countLabel,
   formatClock,
   formatDay,
+  formatDue,
   formatDurationHuman,
   formatEstimate,
   formatRate,
   formatRemaining,
+  formatWeekdayDate,
   normalizeSearch,
   plural,
 } from './format';
 
 test.each([
-  [0, 'записей'],
-  [1, 'запись'],
-  [2, 'записи'],
-  [5, 'записей'],
-  [11, 'записей'],
-  [12, 'записей'],
-  [14, 'записей'],
-  [21, 'запись'],
-  [22, 'записи'],
-  [25, 'записей'],
-  [111, 'записей'],
-])('plural %i', (n, f) => expect(plural(n, FORMS.recording)).toBe(f));
+  [0, 'фраз'],
+  [1, 'фраза'],
+  [2, 'фразы'],
+  [5, 'фраз'],
+  [11, 'фраз'],
+  [12, 'фраз'],
+  [14, 'фраз'],
+  [21, 'фраза'],
+  [22, 'фразы'],
+  [25, 'фраз'],
+  [111, 'фраз'],
+])('plural %i', (n, f) => expect(plural(n, FORMS.phrase)).toBe(f));
 
-test('countLabel', () => expect(countLabel(24, FORMS.recording)).toBe('24 записи'));
+test('countLabel', () => {
+  expect(countLabel(24, FORMS.phrase)).toBe('24 фразы');
+  expect(countLabel(4, FORMS.repetition)).toBe('4 повторения');
+  expect(countLabel(14, FORMS.attempt)).toBe('14 попыток');
+  expect(countLabel(1, FORMS.day)).toBe('1 день');
+});
+
+test.each([
+  [0, 'сегодня'],
+  [1, 'завтра'],
+  [3, 'через 3 дня'],
+  [7, 'через неделю'],
+  [14, 'через 2 недели'],
+  [30, 'через месяц'],
+  [90, 'через 3 месяца'],
+  [5, 'через 5 дней'],
+  [21, 'через 21 день'],
+])('formatDue %i', (n, s) => expect(formatDue(n)).toBe(s));
+
+test('formatWeekdayDate', () => {
+  expect(formatWeekdayDate(new Date(2026, 11, 10))).toBe('чт, 10 дек');
+  expect(formatWeekdayDate(new Date(2026, 4, 3))).toBe('вс, 3 мая');
+});
 
 test('formatClock', () => {
   expect(formatClock(761)).toBe('12:41');

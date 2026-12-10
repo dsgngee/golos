@@ -1,7 +1,9 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { Rate, SleepOption } from '../data/types';
 import { persistOptions } from './persist';
+
+export type Rate = 0.75 | 1 | 1.25 | 1.5 | 2;
+export type SleepOption = 'off' | 15 | 30 | 45 | 60 | 'chapterEnd';
 
 export type ThemeSetting = 'light' | 'dark' | 'system';
 export type SkipStep = 10 | 15 | 30;

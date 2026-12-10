@@ -1,11 +1,10 @@
 export type PluralForms = readonly [one: string, few: string, many: string];
 
-export const FORMS: Record<'recording' | 'minute' | 'second' | 'word' | 'chapter', PluralForms> = {
-  recording: ['запись', 'записи', 'записей'],
-  minute: ['минута', 'минуты', 'минут'],
-  second: ['секунда', 'секунды', 'секунд'],
-  word: ['слово', 'слова', 'слов'],
-  chapter: ['глава', 'главы', 'глав'],
+export const FORMS: Record<'phrase' | 'repetition' | 'attempt' | 'day', PluralForms> = {
+  phrase: ['фраза', 'фразы', 'фраз'],
+  repetition: ['повторение', 'повторения', 'повторений'],
+  attempt: ['попытка', 'попытки', 'попыток'],
+  day: ['день', 'дня', 'дней'],
 };
 
 export function plural(n: number, forms: PluralForms): string {
@@ -61,6 +60,29 @@ export function formatDay(date: Date, now: Date): string {
   if (diffDays === 0) return 'сегодня';
   if (diffDays === 1) return 'вчера';
   return dayFormat.format(date);
+}
+
+const DUE_NAMED: Record<number, string> = {
+  0: 'сегодня',
+  1: 'завтра',
+  7: 'через неделю',
+  14: 'через 2 недели',
+  30: 'через месяц',
+  90: 'через 3 месяца',
+};
+
+/** Distance to the next review in days, e.g. «через 3 дня». */
+export function formatDue(days: number): string {
+  const n = Math.max(0, Math.round(days));
+  return DUE_NAMED[n] ?? `через ${n} ${plural(n, FORMS.day)}`;
+}
+
+const WEEKDAYS = ['вс', 'пн', 'вт', 'ср', 'чт', 'пт', 'сб'] as const;
+const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'] as const;
+
+/** «чт, 10 дек» — lowercase, no dots. */
+export function formatWeekdayDate(d: Date): string {
+  return `${WEEKDAYS[d.getDay()]}, ${d.getDate()} ${MONTHS_SHORT[d.getMonth()]}`;
 }
 
 export function normalizeSearch(s: string): string {
