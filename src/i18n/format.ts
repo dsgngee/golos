@@ -63,6 +63,13 @@ export function formatDay(date: Date, now: Date): string {
   return dayFormat.format(date);
 }
 
+/** Tag als Überschrift (heute, gestern oder Datum, groß geschrieben); `day` ist ein ISO-Tag der Prototyp-Uhr, lokal gelesen. */
+export function formatDayLabel(day: string, now: Date): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const text = formatDay(new Date(y, m - 1, d), now);
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 const DUE_NAMED: Record<number, string> = {
   0: 'сегодня',
   1: 'завтра',

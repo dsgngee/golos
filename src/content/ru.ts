@@ -142,7 +142,6 @@ export const t = {
     segments: 'Раздел прогресса',
     map: 'Карта',
     diary: 'Дневник',
-    diaryPlaceholder: 'Здесь появится аудио-дневник.',
     readiness: (level: number) => `Готовность к HSK ${level}`,
     readinessValue: (pct: number) => `${pct} %`,
     readinessLabel: (level: number, pct: number) => `Готовность к HSK ${level}: ${pct} %`,
@@ -161,6 +160,15 @@ export const t = {
     playBefore: (label: string) => `До: ${label}`,
     playAfter: (label: string) => `После: ${label}`,
     sample: 'пример',
+  },
+  diary: {
+    since: (day: string) => `с ${day}`,
+    first: '▶ первая',
+    last: '▶ последняя',
+    playFirst: (hanzi: string, ru: string) => `Первая запись: ${hanzi}, ${ru}`,
+    playLast: (hanzi: string, ru: string) => `Последняя запись: ${hanzi}, ${ru}`,
+    emptyTitle: 'Дневник пуст',
+    emptyBody: 'Записи появятся здесь, когда вы проговорите фразы вслух.',
   },
   spot: {
     notFoundTitle: 'Место не найдено',

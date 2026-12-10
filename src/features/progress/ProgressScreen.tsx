@@ -5,6 +5,7 @@ import { useStudy } from '../../store/study';
 import { useUi } from '../../store/ui';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { VariantSwitch } from '../../ui/VariantSwitch';
+import { Diary } from './Diary';
 import { PronunciationMap } from './PronunciationMap';
 import styles from './progress.module.css';
 
@@ -46,7 +47,7 @@ export function ProgressScreen() {
         ]}
       />
 
-      {segment === 'map' ? <PronunciationMap variant={v} /> : <p className={styles.placeholder}>{t.progress.diaryPlaceholder}</p>}
+      {segment === 'map' ? <PronunciationMap variant={v} /> : <Diary />}
     </div>
   );
 }

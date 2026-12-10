@@ -78,11 +78,6 @@
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
-.placeholder {
-  padding: 24px 0;
-  color: var(--muted);
-}
-
 /* ── Karte ─────────────────────────────────────────────── */
 
 .block {

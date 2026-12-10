@@ -14,13 +14,16 @@ export function beforeAfter(spot: Spot, clips: Clip[] = useClips.getState().clip
   return { before: own[0], after: own[own.length - 1], sample: false };
 }
 
-type Which = 'before' | 'after';
+export interface ClipPill {
+  key: string;
+  text: string;
+  label: string;
+  clip?: Clip;
+}
 
-/** Vorher/Nachher-Pillen: spielen echte Aufnahmen, sonst 1,5 s simuliert mit dem Hinweis «Beispiel». */
-export function BeforeAfterPills({ spot }: { spot: Spot }) {
-  const clips = useClips((s) => s.clips);
-  const { before, after, sample } = beforeAfter(spot, clips);
-  const [playing, setPlaying] = useState<Which | null>(null);
+/** Pillen mit echter Wiedergabe; ohne Clip (oder bei `sample`) 1,5 s simuliert. */
+export function ClipPills({ pills, sample }: { pills: ClipPill[]; sample: boolean }) {
+  const [playing, setPlaying] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const alive = useRef(true);
 
@@ -32,28 +35,42 @@ export function BeforeAfterPills({ spot }: { spot: Spot }) {
     };
   }, []);
 
-  const play = (which: Which) => {
+  const play = (pill: ClipPill) => {
     if (playing) return;
-    setPlaying(which);
-    const clip = which === 'before' ? before : after;
-    if (sample || !clip) {
+    setPlaying(pill.key);
+    if (sample || !pill.clip) {
       timer.current = setTimeout(() => setPlaying(null), SAMPLE_MS);
       return;
     }
-    void playClip(clip.url).then(() => alive.current && setPlaying(null));
+    // Schlägt die Wiedergabe fehl, darf die Pille nicht in «spielt» hängen bleiben.
+    playClip(pill.clip.url)
+      .catch(() => undefined)
+      .finally(() => alive.current && setPlaying(null));
   };
-
-  const pill = (which: Which, text: string, label: string) => (
-    <button type="button" className={styles.pill} aria-label={label} aria-pressed={playing === which} onClick={() => play(which)}>
-      {text}
-    </button>
-  );
 
   return (
     <div className={styles.pills}>
-      {pill('before', t.progress.before, t.progress.playBefore(spot.label))}
-      {pill('after', t.progress.after, t.progress.playAfter(spot.label))}
+      {pills.map((p) => (
+        <button key={p.key} type="button" className={styles.pill} aria-label={p.label} aria-pressed={playing === p.key} onClick={() => play(p)}>
+          {p.text}
+        </button>
+      ))}
       {sample && <span className={styles.sampleTag}>{t.progress.sample}</span>}
     </div>
+  );
+}
+
+/** Vorher/Nachher-Pillen einer Stelle. */
+export function BeforeAfterPills({ spot }: { spot: Spot }) {
+  const clips = useClips((s) => s.clips);
+  const { before, after, sample } = beforeAfter(spot, clips);
+  return (
+    <ClipPills
+      sample={sample}
+      pills={[
+        { key: 'before', text: t.progress.before, label: t.progress.playBefore(spot.label), clip: before },
+        { key: 'after', text: t.progress.after, label: t.progress.playAfter(spot.label), clip: after },
+      ]}
+    />
   );
 }

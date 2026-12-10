@@ -226,4 +226,26 @@ export const screensToCheck: ScreenCheck[] = [
       await page.getByRole('heading', { name: '2-й тон' }).waitFor();
     },
   },
+  {
+    name: 'diary',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => {
+        window.__golos!.stores.ui.getState().setProgressSegment('diary');
+        window.__golos!.stores.nav.getState().switchTab('progress');
+      });
+      await page.getByRole('heading', { name: 'Вчера', level: 2 }).waitFor();
+    },
+  },
+  {
+    name: 'diary-empty',
+    reach: async (page) => {
+      await scenario('dataDeleted')(page);
+      await page.evaluate(() => {
+        window.__golos!.stores.ui.getState().setProgressSegment('diary');
+        window.__golos!.stores.nav.getState().switchTab('progress');
+      });
+      await page.getByRole('heading', { name: 'Дневник пуст' }).waitFor();
+    },
+  },
 ];
