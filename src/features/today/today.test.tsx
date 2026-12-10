@@ -4,6 +4,8 @@ import { FlowHost } from '../../app/FlowHost';
 import { MainShell } from '../../app/MainShell';
 import { useNav } from '../../app/navigation';
 import { runScenario } from '../../app/scenarios';
+import { courses } from '../../data/courses';
+import { spots } from '../../data/progress';
 import { t } from '../../content/ru';
 import { useFlow } from '../../store/flow';
 import { useStudy } from '../../store/study';
@@ -57,7 +59,7 @@ test('cloneCreating: row without action', () => {
   expect(screen.queryByRole('button', { name: /Голос создаётся/ })).toBeNull();
 });
 
-test('«Начать» opens the session flow; after starting it reads «Продолжить»', () => {
+test('«Начать» opens the session flow for today', () => {
   runScenario('ready');
   render(<TodayScreen />);
   click('Начать');
@@ -79,6 +81,17 @@ test('«Ещё 5 фраз» opens an extra session', () => {
   render(<TodayScreen />);
   click('Ещё 5 фраз');
   expect(useFlow.getState().flow).toEqual({ kind: 'session', source: { type: 'today', extra: true } });
+});
+
+test('quick links show lesson number and hard-spot count', () => {
+  runScenario('ready');
+  render(<TodayScreen />);
+  const st = useStudy.getState();
+  const total = courses[st.goal].lessons.length;
+  expect(screen.getByText(t.today.lessonOf(st.lessonIndex + 1, total))).toBeInTheDocument();
+  const hard = spots.filter((s) => s.level === 'hard').length;
+  expect(hard).toBeGreaterThan(0);
+  expect(screen.getByText(t.today.spots(hard))).toBeInTheDocument();
 });
 
 test('listen link and quick links', () => {
@@ -150,10 +163,13 @@ test('re-record without consent: consent first, declining just cancels', () => {
   render(<OnboardingFlow />);
   expect(useVoice.getState().step).toBe('consent');
   const before = { ...useVoice.getState() };
+  const learned = useStudy.getState().learned;
   click('Позже');
   expect(useVoice.getState().rerecord).toBe(false);
   expect(useVoice.getState().onboardingDone).toBe(true);
   expect(useVoice.getState().clone).toBe(before.clone);
+  expect(useVoice.getState().consent).toBe(false);
+  expect(useStudy.getState().learned).toBe(learned);
 });
 
 test('re-record without consent: agreeing leads to the record step', () => {

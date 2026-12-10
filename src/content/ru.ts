@@ -1,5 +1,5 @@
 // Alle UI-Texte des Prototyps. Komponenten enthalten keine russischen Literale.
-import { countLabel, type PluralForms } from '../i18n/format';
+import { countLabel, FORMS, type PluralForms } from '../i18n/format';
 
 const NEW_PHRASE: PluralForms = ['новая фраза', 'новые фразы', 'новых фраз'];
 const REPETITION: PluralForms = ['повторение', 'повторения', 'повторений'];
@@ -42,8 +42,10 @@ export const t = {
     listen: (min: number) => `Повторить на слух · ${min} мин`,
     quickLinks: 'Быстрый доступ',
     course: 'Курс',
+    lessonOf: (n: number, total: number) => `Урок ${n} из ${total}`,
     diary: 'Аудио-дневник',
     map: 'Карта произношения',
+    spots: (n: number) => countLabel(n, FORMS.spot),
     createVoice: 'Создайте свой голос',
     creatingVoice: 'Голос создаётся…',
   },

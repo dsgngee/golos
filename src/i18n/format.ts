@@ -1,10 +1,11 @@
 export type PluralForms = readonly [one: string, few: string, many: string];
 
-export const FORMS: Record<'phrase' | 'repetition' | 'attempt' | 'day', PluralForms> = {
+export const FORMS: Record<'phrase' | 'repetition' | 'attempt' | 'day' | 'spot', PluralForms> = {
   phrase: ['фраза', 'фразы', 'фраз'],
   repetition: ['повторение', 'повторения', 'повторений'],
   attempt: ['попытка', 'попытки', 'попыток'],
   day: ['день', 'дня', 'дней'],
+  spot: ['трудное место', 'трудных места', 'трудных мест'],
 };
 
 export function plural(n: number, forms: PluralForms): string {

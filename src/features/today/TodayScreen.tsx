@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
 import { courses } from '../../data/courses';
+import { spots } from '../../data/progress';
 import { formatDue, formatWeekdayDate } from '../../i18n/format';
 import { diffDays, today, todayDate, useClock } from '../../store/clock';
 import { useFlow } from '../../store/flow';
@@ -56,6 +57,7 @@ export function TodayScreen() {
     useNav.getState().push({ name: 'course.lessons' });
   };
 
+  const hardSpots = spots.filter((s) => s.level === 'hard').length;
   const done = status.kind === 'done';
   const min = Math.round(Math.max(5, status.total) + 2);
 
@@ -101,7 +103,7 @@ export function TodayScreen() {
       <section aria-label={t.today.quickLinks} className={styles.list}>
         <button className={styles.row} onClick={goCourse}>
           <span className={styles.rowLabel}>{t.today.course}</span>
-          <span className={styles.rowValue}>{courses[study.goal].title}</span>
+          <span className={styles.rowValue}>{t.today.lessonOf(study.lessonIndex + 1, courses[study.goal].lessons.length)}</span>
           <Icon name="chevronRight" size={18} />
         </button>
         <button className={styles.row} onClick={() => goProgress('diary')}>
@@ -110,6 +112,7 @@ export function TodayScreen() {
         </button>
         <button className={styles.row} onClick={() => goProgress('map')}>
           <span className={styles.rowLabel}>{t.today.map}</span>
+          {hardSpots > 0 && <span className={styles.rowValue}>{t.today.spots(hardSpots)}</span>}
           <Icon name="chevronRight" size={18} />
         </button>
         {clone === 'none' && (
