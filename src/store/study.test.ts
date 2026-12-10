@@ -67,11 +67,67 @@ test('empty queue creates no session', () => {
   expect(status().kind).toBe('done');
 });
 
-test('session survives rehydrate', async () => {
+test('session, practice and completedDay are persisted', async () => {
   useStudy.getState().seedExperienced(today());
   useStudy.getState().startToday();
+  useStudy.getState().startPractice([{ phraseId: 'x', kind: 'review' }]);
   useStudy.getState().completeItem(useStudy.getState().session!.queue[0].phraseId, 'work');
-  const before = useStudy.getState().session;
+  const st = JSON.parse(localStorage.getItem('golos-v2-study')!).state;
+  expect(st.session.done).toBe(1);
+  expect(st.practice.queue).toHaveLength(1);
+  useStudy.getState().endSession();
+  expect(JSON.parse(localStorage.getItem('golos-v2-study')!).state.completedDay).toBe(today());
   await useStudy.persist.rehydrate();
-  expect(useStudy.getState().session).toEqual(before);
+  expect(useStudy.getState().completedDay).toBe(today());
+  expect(useStudy.getState().practice).not.toBeNull();
+});
+
+function finishAll() {
+  useStudy.getState().startToday();
+  useStudy.getState().session!.queue.forEach((q) => useStudy.getState().completeItem(q.phraseId, 'good'));
+}
+
+test('endSession after finishing keeps done; extra allowed', () => {
+  useStudy.getState().seedExperienced(today());
+  finishAll();
+  useStudy.getState().endSession();
+  expect(status().kind).toBe('done');
+  useStudy.getState().startToday();
+  expect(useStudy.getState().session).toBeNull();
+  expect(status().kind).toBe('done');
+  useStudy.getState().startToday(true);
+  expect(status()).toMatchObject({ kind: 'fresh', newCount: 5, reviewCount: 0 });
+  useStudy.getState().completeItem(useStudy.getState().session!.queue[0].phraseId, 'good');
+  expect(status().kind).toBe('inProgress');
+});
+
+test('practice is a separate slot', () => {
+  useStudy.getState().seedExperienced(today());
+  useStudy.getState().startToday();
+  const q = useStudy.getState().session!.queue;
+  for (let i = 0; i < 3; i++) useStudy.getState().completeItem(q[i].phraseId, 'good');
+  useStudy.getState().startPractice([{ phraseId: q[5].phraseId, kind: 'review' }]);
+  useStudy.getState().completeItem(q[5].phraseId, 'good', 'practice');
+  expect(status()).toMatchObject({ kind: 'inProgress', done: 3, total: 10 });
+  expect(useStudy.getState().practice!.done).toBe(1);
+  useStudy.getState().endSession('practice');
+  expect(useStudy.getState().practice).toBeNull();
+  expect(useStudy.getState().session!.done).toBe(3);
+  expect(useStudy.getState().completedDay).toBeNull();
+});
+
+test('lessonIndex advances, done is capped, extraAvailable', () => {
+  useStudy.getState().seedExperienced(today());
+  expect(status().extraAvailable).toBe(true);
+  finishAll();
+  expect(useStudy.getState().lessonIndex).toBe(4);
+  useStudy.getState().completeItem(useStudy.getState().session!.queue[0].phraseId, 'good');
+  expect(useStudy.getState().session!.done).toBe(10);
+  for (let i = 0; i < 2; i++) {
+    useStudy.getState().endSession();
+    useStudy.getState().startToday(true);
+    useStudy.getState().session!.queue.forEach((q) => useStudy.getState().completeItem(q.phraseId, 'good'));
+  }
+  expect(useStudy.getState().lessonIndex).toBe(4);
+  expect(status().extraAvailable).toBe(false);
 });

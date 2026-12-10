@@ -22,14 +22,16 @@ interface StudyData {
   lastActiveDay: string | null;
   diarySeedCleared: boolean;
   session: Session | null;
+  practice: Session | null;
+  completedDay: string | null;
 }
 
 interface StudyState extends StudyData {
   seedExperienced(today: string, goal?: GoalId, level?: HskLevel): void;
   startToday(extra?: boolean): void;
   startPractice(queue: QueueItem[]): void;
-  completeItem(phraseId: string, finalGrade: 'good' | 'work'): void;
-  endSession(): void;
+  completeItem(phraseId: string, finalGrade: 'good' | 'work', target?: 'today' | 'practice'): void;
+  endSession(target?: 'today' | 'practice'): void;
   setGoal(g: GoalId): void;
   setLevel(l: HskLevel): void;
   clearDiarySeed(): void;
@@ -45,9 +47,11 @@ const initial = (): StudyData => ({
   lastActiveDay: null,
   diarySeedCleared: false,
   session: null,
+  practice: null,
+  completedDay: null,
 });
 
-const KEYS: (keyof StudyData)[] = ['goal', 'level', 'lessonIndex', 'review', 'learned', 'lastActiveDay', 'diarySeedCleared', 'session'];
+const KEYS: (keyof StudyData)[] = ['goal', 'level', 'lessonIndex', 'review', 'learned', 'lastActiveDay', 'diarySeedCleared', 'session', 'practice', 'completedDay'];
 
 export const useStudy = create<StudyState>()(
   persist(
@@ -78,22 +82,36 @@ export const useStudy = create<StudyState>()(
         const s = get();
         const day = today();
         if (s.session && s.session.day === day) return;
+        if (s.completedDay === day && !extra) return;
         const queue = composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false, extra });
         if (queue.length === 0) return;
         set({ session: { day, queue, done: 0, extra } });
       },
-      startPractice: (queue) => set({ session: { day: today(), queue, done: 0, extra: false } }),
-      completeItem: (phraseId, finalGrade) => {
+      startPractice: (queue) => set({ practice: { day: today(), queue, done: 0, extra: false } }),
+      completeItem: (phraseId, finalGrade, target = 'today') => {
         const s = get();
         const day = today();
+        const review = { ...s.review, [phraseId]: nextReview(s.review[phraseId], finalGrade, day) };
+        const learned = s.learned.includes(phraseId) ? s.learned : [...s.learned, phraseId];
+        const bump = (x: Session | null) => (x ? { ...x, done: Math.min(x.done + 1, x.queue.length) } : x);
+        const lessons = courses[s.goal].lessons;
+        const last = lessons.reduce((m, l, i) => (l.phraseIds.length > 0 ? i : m), 0);
+        const known = new Set(learned);
+        let lessonIndex = s.lessonIndex;
+        while (lessonIndex < last && lessons[lessonIndex].phraseIds.every((id) => known.has(id))) lessonIndex++;
         set({
-          review: { ...s.review, [phraseId]: nextReview(s.review[phraseId], finalGrade, day) },
-          learned: s.learned.includes(phraseId) ? s.learned : [...s.learned, phraseId],
-          session: s.session ? { ...s.session, done: s.session.done + 1 } : s.session,
+          review,
+          learned,
+          lessonIndex,
           lastActiveDay: day,
+          ...(target === 'today' ? { session: bump(s.session) } : { practice: bump(s.practice) }),
         });
       },
-      endSession: () => set({ session: null }),
+      endSession: (target = 'today') => {
+        const s = get();
+        if (target === 'practice') return set({ practice: null });
+        set({ session: null, completedDay: s.session ? s.session.day : s.completedDay });
+      },
       setGoal: (goal) => set({ goal }),
       setLevel: (level) => set({ level }),
       clearDiarySeed: () => set({ diarySeedCleared: true }),
@@ -110,6 +128,7 @@ export interface TodayStatus {
   done: number;
   total: number;
   nextDue: string | null;
+  extraAvailable: boolean;
 }
 
 export function todayStatus(s: StudyData, day: string): TodayStatus {
@@ -119,11 +138,16 @@ export function todayStatus(s: StudyData, day: string): TodayStatus {
   const queue = hasSession
     ? s.session!.queue
     : composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false });
+  const extraAvailable =
+    composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false, extra: true }).length > 0;
+  if (!hasSession && s.completedDay === day) {
+    return { kind: 'done', newCount: 0, reviewCount: 0, done: 0, total: 0, nextDue, extraAvailable };
+  }
   const done = hasSession ? s.session!.done : 0;
   const total = queue.length;
   const newCount = queue.filter((q) => q.kind === 'new').length;
   const kind = total === 0 || (hasSession && done >= total) ? 'done' : hasSession && done > 0 ? 'inProgress' : 'fresh';
-  return { kind, newCount, reviewCount: total - newCount, done, total, nextDue };
+  return { kind, newCount, reviewCount: total - newCount, done, total, nextDue, extraAvailable };
 }
 
 export function isMissedDay(s: StudyData, day: string): boolean {
