@@ -1,6 +1,5 @@
 import { useEffect } from 'react';
 import { t } from '../content/ru';
-import { usePlayer } from '../store/player';
 import { useUi } from '../store/ui';
 import styles from './Banner.module.css';
 
@@ -34,10 +33,7 @@ export function Banner() {
     <BannerView
       title={banner.title}
       body={banner.body}
-      onPress={() => {
-        if (banner.recordingId) usePlayer.getState().open(banner.recordingId, { expand: true });
-        hide();
-      }}
+      onPress={hide}
     />
   );
 }

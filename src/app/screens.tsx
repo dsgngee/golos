@@ -1,31 +1,22 @@
 import type { ComponentType } from 'react';
-import { GeneratingScreen } from '../features/create/GeneratingScreen';
-import { OptionsScreen } from '../features/create/OptionsScreen';
-import { ReviewScreen } from '../features/create/ReviewScreen';
-import { SourceScreen } from '../features/create/SourceScreen';
-import { EditScreen } from '../features/library/EditScreen';
-import { FolderScreen } from '../features/library/FolderScreen';
-import { LibraryHome } from '../features/library/LibraryHome';
-import { SearchScreen } from '../features/library/SearchScreen';
+import { CourseHome } from '../features/course/CourseHome';
 import { ProfileScreen } from '../features/profile/ProfileScreen';
-import { RevoiceScreen } from '../features/voice/RevoiceScreen';
-import { VoiceHome } from '../features/voice/VoiceHome';
-import { VoiceSessionScreen } from '../features/voice/VoiceSessionScreen';
+import { ProgressScreen } from '../features/progress/ProgressScreen';
+import { TodayScreen } from '../features/today/TodayScreen';
 import type { ScreenName } from './navigation';
 
 export type ScreenProps = { params?: Record<string, string> };
 
-export const screens: Record<ScreenName, ComponentType<ScreenProps>> = {
-  'library.home': LibraryHome,
-  'library.search': SearchScreen,
-  'library.folder': FolderScreen,
-  'library.edit': EditScreen,
-  'create.source': SourceScreen,
-  'create.review': ReviewScreen,
-  'create.options': OptionsScreen,
-  'create.generating': GeneratingScreen,
-  'voice.home': VoiceHome,
-  'voice.session': VoiceSessionScreen,
-  'voice.revoice': RevoiceScreen,
+/** Leerer Platzhalter für Screens, die spätere Aufgaben liefern. */
+function Placeholder() {
+  return <div data-testid="screen-placeholder" />;
+}
+
+const implemented: Partial<Record<ScreenName, ComponentType<ScreenProps>>> = {
+  'today.home': TodayScreen,
+  'course.home': CourseHome,
+  'progress.home': ProgressScreen,
   'profile.home': ProfileScreen,
 };
+
+export const screenFor = (name: ScreenName): ComponentType<ScreenProps> => implemented[name] ?? Placeholder;

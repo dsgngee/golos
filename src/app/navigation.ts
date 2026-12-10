@@ -1,39 +1,36 @@
 import { create } from 'zustand';
 
-export type TabId = 'library' | 'create' | 'voice' | 'profile';
+export type TabId = 'today' | 'course' | 'progress' | 'profile';
 
 export type ScreenName =
-  | 'library.home'
-  | 'library.search'
-  | 'library.folder'
-  | 'library.edit'
-  | 'create.source'
-  | 'create.review'
-  | 'create.options'
-  | 'create.generating'
-  | 'voice.home'
-  | 'voice.session'
-  | 'voice.revoice'
-  | 'profile.home';
+  | 'today.home'
+  | 'course.home'
+  | 'course.lessons'
+  | 'course.scenario'
+  | 'course.material'
+  | 'progress.home'
+  | 'profile.home'
+  | 'profile.voice'
+  | 'profile.goal';
 
 export interface Screen {
   name: ScreenName;
   params?: Record<string, string>;
 }
 
-export const TABS: readonly TabId[] = ['library', 'create', 'voice', 'profile'];
+export const TABS: readonly TabId[] = ['today', 'course', 'progress', 'profile'];
 
 const roots: Record<TabId, Screen> = {
-  library: { name: 'library.home' },
-  create: { name: 'create.source' },
-  voice: { name: 'voice.home' },
+  today: { name: 'today.home' },
+  course: { name: 'course.home' },
+  progress: { name: 'progress.home' },
   profile: { name: 'profile.home' },
 };
 
 const initialStacks = (): Record<TabId, Screen[]> => ({
-  library: [roots.library],
-  create: [roots.create],
-  voice: [roots.voice],
+  today: [roots.today],
+  course: [roots.course],
+  progress: [roots.progress],
   profile: [roots.profile],
 });
 
@@ -48,7 +45,7 @@ interface NavState {
 }
 
 export const useNav = create<NavState>()((set, get) => ({
-  tab: 'library',
+  tab: 'today',
   stacks: initialStacks(),
   switchTab: (t) => (get().tab === t ? get().popToRoot(t) : set({ tab: t })),
   push: (s) => {
@@ -64,5 +61,5 @@ export const useNav = create<NavState>()((set, get) => ({
     const tab = t ?? get().tab;
     set({ stacks: { ...get().stacks, [tab]: [roots[tab]] } });
   },
-  reset: () => set({ tab: 'library', stacks: initialStacks() }),
+  reset: () => set({ tab: 'today', stacks: initialStacks() }),
 }));

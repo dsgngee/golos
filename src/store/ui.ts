@@ -3,7 +3,6 @@ import { create } from 'zustand';
 export interface BannerData {
   title: string;
   body?: string;
-  recordingId?: string;
 }
 
 interface UiState {

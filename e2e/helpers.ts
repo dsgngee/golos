@@ -1,24 +1,13 @@
 import { expect, type Page } from '@playwright/test';
 
-/** Lädt die App frisch und springt in den Zustand „Stimme eingerichtet, Bibliothek mit Beispielen“. */
+/** Lädt die App frisch und setzt sie auf den Anfangszustand (Onboarding wird bis Task 7 übersprungen). */
 export async function gotoReady(page: Page) {
   await page.goto('/');
   await page.evaluate(() => localStorage.clear());
   await page.reload();
-  await page.waitForFunction(() => !!window.__golos);
-  await page.evaluate(() => {
-    const g = window.__golos!;
-    if (g.runScenario) {
-      g.runScenario('ready');
-      return;
-    }
-    const s = g.stores;
-    s.library.getState().reset();
-    s.player.getState().reset();
-    s.nav.getState().reset();
-    s.voice.setState({ onboardingDone: true, status: 'ready', quality: 86, minutes: 10 });
-  });
-  await expect(page.getByRole('tab', { name: 'Библиотека' })).toBeVisible();
+  await page.waitForFunction(() => !!window.__golos?.runScenario);
+  await page.evaluate(() => window.__golos!.runScenario!('reset'));
+  await expect(page.getByRole('tab', { name: 'Сегодня' })).toBeVisible();
 }
 
 export async function noHorizontalOverflow(page: Page): Promise<boolean> {

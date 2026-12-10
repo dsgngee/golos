@@ -25,7 +25,7 @@ export const safeStorage: StateStorage = {
   },
 };
 
-export const storageKey = (store: string) => `golos-proto-v1-${store}`;
+export const storageKey = (store: string) => `golos-v2-${store}`;
 
 /** Persist-Optionen: Version 1; veraltete oder fremde Stände werden durch den Anfangszustand ersetzt. */
 export function persistOptions<S, P = Partial<S>>(store: string, initial: () => P, partialize?: (s: S) => P) {

@@ -2,7 +2,11 @@ import type { ReactNode } from 'react';
 import styles from './icons.module.css';
 
 export type IconName =
-  | 'library'
+  | 'today'
+  | 'course'
+  | 'progress'
+  | 'hint'
+  | 'replay'
   | 'plus'
   | 'mic'
   | 'user'
@@ -30,7 +34,26 @@ export type IconName =
 const filled = { fill: 'currentColor', stroke: 'none' } as const;
 
 const paths: Record<IconName, ReactNode> = {
-  library: <path d="M5 4v16M10 4v16M15 5l4 15" />,
+  today: (
+    <>
+      <rect x="4" y="5" width="16" height="15" rx="2" />
+      <path d="M4 10h16M8 3v4M16 3v4" />
+    </>
+  ),
+  course: <path d="M4 5.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4zM20 5.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z" />,
+  progress: <path d="M4 19V11M10 19V6M16 19v-6M21 19H3" />,
+  hint: (
+    <>
+      <path d="M9 18h6M10 21h4" />
+      <path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z" />
+    </>
+  ),
+  replay: (
+    <>
+      <path d="M4 12a8 8 0 1 0 2.5-5.8" />
+      <path d="M4 4v4.5h4.5" />
+    </>
+  ),
   plus: (
     <>
       <circle cx="12" cy="12" r="9" />

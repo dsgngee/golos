@@ -19,17 +19,10 @@ test('documents every reusable component and state', () => {
     'Sheet (inline)',
     'ActionSheet (inline)',
     'Banner',
-    'Recorder: bereit · Aufnahme · aufgenommen · zu leise',
     'LevelMeter: aus · an',
-    'TagEditor',
-    'FolderPicker (inline)',
-    'CoverPicker',
-    'VoiceMissingRow',
-    'VoiceCard',
     'Icons',
   ])
     expect(screen.getAllByText(label).length).toBeGreaterThan(0);
-  expect(screen.getByRole('heading', { name: 'Mini-Player und Vollbild-Player' })).toBeInTheDocument();
   expect(screen.queryAllByRole('dialog')).toHaveLength(0);
 });
 

@@ -1,5 +1,4 @@
-import { safeStorage } from './persist';
-import { useLibrary } from './library';
+import { safeStorage, storageKey } from './persist';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -18,8 +17,6 @@ test('safeStorage survives throwing localStorage', () => {
   expect(() => safeStorage.removeItem('x')).not.toThrow();
 });
 
-test('stale persisted version falls back to seed', async () => {
-  localStorage.setItem('golos-proto-v1-library', JSON.stringify({ state: { recordings: [] }, version: 0 }));
-  await useLibrary.persist.rehydrate();
-  expect(useLibrary.getState().recordings).toHaveLength(24);
+test('storage keys use the v2 prefix', () => {
+  expect(storageKey('study')).toBe('golos-v2-study');
 });

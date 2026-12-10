@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { PlayButton } from './PlayButton';
 import { ProgressLine } from './ProgressLine';
 import { SegmentedControl } from './SegmentedControl';
-import { SkipButton } from './SkipButton';
 import { Toggle } from './Toggle';
 
 test('ProgressLine exposes slider semantics and keyboard seek', async () => {
@@ -27,17 +26,6 @@ test('ProgressLine pointer maps x to seconds', () => {
   s.getBoundingClientRect = () => ({ left: 0, width: 200, top: 0, height: 44, right: 200, bottom: 44, x: 0, y: 0, toJSON: () => ({}) });
   fireEvent.pointerDown(s, { clientX: 100, pointerId: 1 });
   expect(onSeek).toHaveBeenCalledWith(550);
-});
-
-test('SkipButton labels', () => {
-  render(
-    <>
-      <SkipButton direction="back" step={15} onClick={() => {}} />
-      <SkipButton direction="forward" step={30} onClick={() => {}} />
-    </>,
-  );
-  expect(screen.getByRole('button', { name: 'Назад на 15 секунд' })).toHaveTextContent('15');
-  expect(screen.getByRole('button', { name: 'Вперёд на 30 секунд' })).toBeInTheDocument();
 });
 
 test('PlayButton toggles label', async () => {

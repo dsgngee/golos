@@ -1,5 +1,3 @@
-import { useLibrary } from '../store/library';
-import { usePlayer } from '../store/player';
 import { useSettings } from '../store/settings';
 import { useUi } from '../store/ui';
 import { useVoice } from '../store/voice';
@@ -7,10 +5,8 @@ import { useNav } from './navigation';
 import { runScenario, type ScenarioId } from './scenarios';
 
 const stores = {
-  library: useLibrary,
   settings: useSettings,
   voice: useVoice,
-  player: usePlayer,
   nav: useNav,
   ui: useUi,
 };

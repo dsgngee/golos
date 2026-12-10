@@ -3,7 +3,7 @@ import { t } from '../content/ru';
 import { Icon, type IconName } from './icons';
 import styles from './TabBar.module.css';
 
-const icons: Record<TabId, IconName> = { library: 'library', create: 'plus', voice: 'mic', profile: 'user' };
+const icons: Record<TabId, IconName> = { today: 'today', course: 'course', progress: 'progress', profile: 'user' };
 
 export function TabBar() {
   const tab = useNav((s) => s.tab);
