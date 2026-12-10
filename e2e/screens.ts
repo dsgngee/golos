@@ -148,4 +148,34 @@ export const screensToCheck: ScreenCheck[] = [
   { name: 'course-scenario', reach: course({ name: 'course.scenario', params: { id: 'bank' } }) },
   { name: 'course-scenario-empty', reach: course({ name: 'course.scenario', params: { id: 'doctor' } }) },
   { name: 'course-material', reach: course({ name: 'course.material', params: { id: 'numbers' } }) },
+  {
+    name: 'material-source',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
+      await page.getByRole('button', { name: 'Пример: русский текст' }).waitFor();
+    },
+  },
+  {
+    name: 'material-review-ru',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
+      await page.getByRole('button', { name: 'Пример: русский текст' }).click();
+      await page.getByRole('button', { name: 'Дальше' }).click();
+      await page.getByRole('button', { name: 'Дальше' }).click();
+      await page.getByText('перевод — проверьте').first().waitFor();
+    },
+  },
+  {
+    name: 'material-done',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
+      await page.getByRole('button', { name: 'Пример: китайский текст' }).click();
+      for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Дальше' }).click();
+      await page.getByRole('button', { name: 'Готово' }).click();
+      await page.getByRole('heading', { name: 'Материал готов' }).waitFor();
+    },
+  },
 ];

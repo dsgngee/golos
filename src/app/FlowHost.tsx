@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { t } from '../content/ru';
+import { AddMaterialFlow } from '../features/course/AddMaterialFlow';
 import { ListenFlow } from '../features/listen/ListenFlow';
 import { SessionFlow } from '../features/session/SessionFlow';
 import { useFlow, type Flow } from '../store/flow';
@@ -32,6 +33,8 @@ export function FlowHost() {
         <SessionFlow key={JSON.stringify(flow.source)} source={flow.source} />
       ) : flow.kind === 'listen' ? (
         <ListenFlow />
+      ) : flow.kind === 'addMaterial' ? (
+        <AddMaterialFlow />
       ) : (
         <header className={styles.bar}>
           <button className={styles.close} aria-label={t.flow.close} onClick={close}>
