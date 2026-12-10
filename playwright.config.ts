@@ -15,7 +15,16 @@ export default defineConfig({
   projects: [
     { name: 'iphone-375', use: { ...devices['iPhone 13'], viewport: { width: 375, height: 667 } } },
     { name: 'iphone-430', use: { ...devices['iPhone 13'], viewport: { width: 430, height: 932 } } },
-    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } } },
+    {
+      name: 'desktop',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1280, height: 900 },
+        permissions: ['microphone'],
+        // Chromium liefert ein Testsignal statt eines echten Mikrofons.
+        launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+      },
+    },
     // Chromium im iPhone-Format: korrekte Darstellung variabler Schriften für Review-Screenshots
     // (Playwright-WebKit unter Windows rendert die Gewichtsachse von Onest nicht).
     {

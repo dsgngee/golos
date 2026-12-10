@@ -1,4 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { OnboardingFlow } from '../features/onboarding/OnboardingFlow';
+import { useVoice } from '../store/voice';
 import { Styleguide } from '../features/styleguide/Styleguide';
 import styles from './App.module.css';
 import { MainShell } from './MainShell';
@@ -16,10 +18,10 @@ function useHash(): string {
   );
 }
 
-// Bis zur Onboarding-Aufgabe (Task 7) wird das Onboarding immer übersprungen.
 export default function App() {
   const theme = useResolvedTheme();
   const hash = useHash();
+  const showOnboarding = useVoice((v) => !v.onboardingDone || v.rerecord);
 
   // Einfacher Anker (#styleguide) funktioniert auch als Deep-Link aus dem Artifact; #/styleguide bleibt gültig.
   const isStyleguide = hash === '#styleguide' || hash === '#/styleguide';
@@ -41,7 +43,7 @@ export default function App() {
 
   return (
     <div data-testid="app-root" data-theme={theme} className={styles.root}>
-      <PhoneFrame side={<PrototypePanel />}><MainShell /></PhoneFrame>
+      <PhoneFrame side={<PrototypePanel />}>{showOnboarding ? <OnboardingFlow /> : <MainShell />}</PhoneFrame>
     </div>
   );
 }

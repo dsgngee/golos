@@ -21,6 +21,7 @@ interface VoiceState extends VoiceData {
   finishCreating(now?: Date): void;
   completeOnboarding(): void;
   startRerecord(): void;
+  cancelRerecord(): void;
   deleteVoice(): void;
   reset(): void;
 }
@@ -51,6 +52,7 @@ export const useVoice = create<VoiceState>()(
       finishCreating: (now = new Date()) => set({ clone: 'ready', createdAt: now.toISOString(), rerecord: false }),
       completeOnboarding: () => set({ onboardingDone: true, rerecord: false }),
       startRerecord: () => set({ rerecord: true, step: 'record' }),
+      cancelRerecord: () => set({ rerecord: false }),
       deleteVoice: () => set({ clone: 'none', createdAt: null, consent: false, rerecord: false }),
       reset: () => set(initial()),
     }),
