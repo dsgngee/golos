@@ -31,7 +31,7 @@ interface Props {
   onComplete(): void;
   onSkipRecording(): void;
   onSaySlow(text: string): void;
-  /** Stimme der Korrektur-Audios: «клон» oder «образец». */
+  /** Stimme der Korrektur-Audios: Klon oder Muster (Label über `CloneTag`). */
   voice: 'clone' | 'sample';
 }
 

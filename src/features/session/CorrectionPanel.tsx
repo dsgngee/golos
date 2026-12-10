@@ -11,7 +11,7 @@ interface Props {
   phrase: Phrase;
   tries: number;
   lastGrade?: Grade;
-  /** Wer spricht: «клон» oder, solange es keinen Klon gibt, «образец». */
+  /** Wer spricht: Klon (`t.trainer.clone`) oder, solange es keinen Klon gibt, Muster (`t.trainer.sample`). */
   voice: 'clone' | 'sample';
   /** Die Korrektur spricht immer langsam. */
   onSay(text: string): void;
@@ -23,7 +23,7 @@ export function focusSyllable(phrase: Phrase): number {
 }
 
 /**
- * Text für «▶ медленно»: Ist die Zielform des Minimalpaars ein einzelnes Zeichen, spricht die TTS dieses Homophon
+ * Text für den Knopf `t.session.slow`: Ist die Zielform des Minimalpaars ein einzelnes Zeichen, spricht die TTS dieses Homophon
  * (z. B. 航 statt 行, das sie oft als xíng liest). Sonst das Zeichen der Fehlersilbe aus der Phrase.
  */
 export function slowText(phrase: Phrase): string {
@@ -73,7 +73,7 @@ export function CorrectionPanel({ phrase, tries, lastGrade, voice, onSay }: Prop
             return h ? (
               <button key={p} type="button" className={styles.pill} onClick={() => onSay(h)}>
                 <Icon name="play" size={14} />
-                {/* Leerzeichen vor dem Label: der Name lautet «háng клон», nicht «hángклон». */}
+                {/* Leerzeichen vor dem Label: Silbe und Label bleiben im Namen getrennte Wörter. */}
                 {p} <CloneTag kind={voice} />
               </button>
             ) : (
