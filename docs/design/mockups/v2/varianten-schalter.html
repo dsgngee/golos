@@ -1,0 +1,63 @@
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  .g-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin:18px 0 8px}
+  .g-col{display:flex;flex-direction:column;gap:10px;width:300px}
+  .g-cap{font:600 14px/1.35 system-ui}
+  .g-cap small{display:block;font-weight:400;opacity:.75;margin-top:4px}
+  .g-phone{width:300px;height:520px;background:#F1EFEA;color:#121212;border-radius:36px;border:8px solid #1c1c1c;position:relative;overflow:hidden;font-family:Onest,system-ui;box-sizing:content-box}
+  .g-in{padding:44px 18px 0}
+  .g-mono{font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.06em;font-size:10.5px;text-transform:uppercase}
+  .g-muted{color:#6E6A62}
+  .g-h1{font-weight:800;font-size:30px;letter-spacing:-.035em;margin:0}
+  .g-top{display:flex;justify-content:space-between;align-items:center}
+  .g-seg{display:flex;background:#E4E1DA;border-radius:11px;padding:3px;margin-top:14px;font-size:13px;font-weight:600}
+  .g-seg span{flex:1;text-align:center;padding:6px 0;border-radius:8px}
+  .g-seg .on{background:#F1EFEA;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .g-ph{height:46px;border:1px solid #DAD6CE;border-radius:14px;margin-top:10px}
+  .g-dock{position:absolute;left:12px;right:12px;bottom:14px;background:#121212;color:#9A968E;border-radius:22px;display:flex;justify-content:space-around;padding:11px 4px;font-size:11px;font-weight:500}
+  .g-dock .on{color:#F1EFEA}
+  /* Prototyp-Schalter: gleiche Sprache wie PrototypeHint (gestrichelt, Mono, gedämpft) */
+  .p-sw{display:inline-flex;align-items:center;gap:2px;border:1.5px dashed #6E6A62;border-radius:99px;padding:2px 3px 2px 8px;font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:#6E6A62;letter-spacing:.04em}
+  .p-sw .l{margin-right:3px}
+  .p-sw span.o{width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+  .p-sw span.on{background:#6E6A62;color:#F1EFEA}
+  .p-float{position:absolute;right:14px;bottom:70px}
+  .zoom{transform:scale(2.2);transform-origin:left center;margin:30px 0 34px 4px}
+  .g-play{background:#F7F5F1;border:1px dashed #8A867D;border-radius:14px;padding:12px;font:13px/1.45 system-ui;color:#444;margin-top:6px}
+</style>
+
+<h2>Schalter für Varianten</h2>
+<p class="subtitle">Er sieht aus wie die anderen Prototyp-Elemente, die es schon gibt (gestrichelter Rand, Mono-Schrift, grau) und gehört deshalb erkennbar nicht zur App. Kein Orange, keine App-Schrift.</p>
+
+<div class="g-row">
+  <div class="g-col">
+    <div class="g-cap">1 · Neben dem Titel<small>Sitzt dort, wo die Variante beginnt. Gilt nur für diesen Screen.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <div class="g-top"><h1 class="g-h1">Прогресс</h1><span class="p-sw"><span class="l">ВАР</span><span class="o">A</span><span class="o">B</span><span class="o on">C</span></span></div>
+      <div class="g-seg"><span class="on">Карта</span><span>Дневник</span></div>
+      <div class="g-ph"></div><div class="g-ph"></div><div class="g-ph"></div><div class="g-ph"></div>
+    </div><div class="g-dock"><span>Сегодня</span><span>Курс</span><span class="on">Прогресс</span><span>Профиль</span></div></div>
+  </div>
+
+  <div class="g-col">
+    <div class="g-cap">2 · Schwebend unten rechts<small>Über dem Dock, stört den Titel nicht. Verdeckt aber Inhalt beim Scrollen.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <h1 class="g-h1">Прогресс</h1>
+      <div class="g-seg"><span class="on">Карта</span><span>Дневник</span></div>
+      <div class="g-ph"></div><div class="g-ph"></div><div class="g-ph"></div><div class="g-ph"></div>
+    </div>
+    <span class="p-sw p-float"><span class="l">ВАР</span><span class="o">A</span><span class="o">B</span><span class="o on">C</span></span>
+    <div class="g-dock"><span>Сегодня</span><span>Курс</span><span class="on">Прогресс</span><span>Профиль</span></div></div>
+  </div>
+
+  <div class="g-col">
+    <div class="g-cap">Vergrößert</div>
+    <div class="zoom"><span class="p-sw"><span class="l">ВАР</span><span class="o">A</span><span class="o">B</span><span class="o on">C</span></span></div>
+    <div class="g-play">Höhe 26 pt, also kleiner als die 44 pt der App – bewusst, als Werkzeug des Prototyps. Die Wahl wird gespeichert und ist zusätzlich im Prototyp-Menü umschaltbar.</div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:16px">
+  <div class="option" data-choice="1" onclick="toggleSelect(this)"><div class="letter">1</div><div class="content"><h3>Neben dem Titel</h3><p>Direkt bei dem, was sich ändert.</p></div></div>
+  <div class="option" data-choice="2" onclick="toggleSelect(this)"><div class="letter">2</div><div class="content"><h3>Schwebend unten rechts</h3><p>Immer an derselben Stelle, egal welcher Screen.</p></div></div>
+</div>

@@ -1,0 +1,80 @@
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .g-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin:18px 0 8px}
+  .g-col{display:flex;flex-direction:column;gap:10px;width:300px}
+  .g-cap{font:600 14px/1.35 system-ui}
+  .g-cap small{display:block;font-weight:400;opacity:.75;margin-top:4px}
+  .g-phone{width:300px;height:640px;background:#F1EFEA;color:#121212;border-radius:36px;border:8px solid #1c1c1c;position:relative;overflow:hidden;font-family:Onest,system-ui;box-sizing:content-box}
+  .g-in{padding:44px 16px 0}
+  .g-mono{font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.06em;font-size:10px;text-transform:uppercase}
+  .g-muted{color:#6E6A62}
+  .g-acc{color:#E2461F}
+  .g-top{display:flex;justify-content:space-between;align-items:baseline}
+  .g-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;border:1px solid currentColor;border-radius:5px;padding:0 4px;text-transform:uppercase}
+  .g-hz{font-family:'Noto Sans SC',sans-serif}
+  .g-feed{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .b{border-radius:16px;padding:9px 11px;font-size:12.5px;max-width:84%}
+  .b.p{background:#E4E1DA;align-self:flex-start}
+  .b.k{background:#121212;color:#F1EFEA;align-self:flex-end}
+  .b.u{border:1.4px solid #121212;align-self:flex-end}
+  .b .hz{font-family:'Noto Sans SC';font-size:15px;margin-top:3px}
+  .b .tr{font-size:11.5px;opacity:.7;margin-top:2px}
+  .turn{border:1.5px solid #E2461F;border-radius:16px;padding:10px 12px;margin-top:4px}
+  .g-bar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 22px;border-top:1px solid #DAD6CE;background:#F1EFEA;display:flex;align-items:center;justify-content:space-between}
+  .g-sm{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;width:72px}
+  .g-sm .c{width:44px;height:44px;border-radius:50%;border:1.6px solid #121212;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .g-mic{width:76px;height:76px;border-radius:50%;background:#E2461F;display:flex;align-items:center;justify-content:center}
+  .g-stage{margin-top:16px}
+  .g-big{background:#E4E1DA;border-radius:20px;padding:14px}
+  .g-hist{display:flex;justify-content:space-between;border-top:1px solid #DAD6CE;border-bottom:1px solid #DAD6CE;padding:10px 0;margin-top:12px;font-size:13px;font-weight:600}
+  .g-play{background:#F7F5F1;border:1px dashed #8A867D;border-radius:14px;padding:12px;font:13px/1.45 system-ui;color:#444;margin-top:6px}
+</style>
+
+<h2>KI-Dialog: Chat oder Bühne?</h2>
+<p class="subtitle">Szenario «В банке». Grau = Gesprächspartner (Stimme eines Muttersprachlers). Schwarz mit «клон» = Ihr Klon spricht Ihre Replik vor. Umrandet = Ihre eigene Aufnahme. Die Leiste unten ist dieselbe wie in der Sitzung.</p>
+
+<div class="g-row">
+  <div class="g-col">
+    <div class="g-cap">A · Chat-Verlauf<small>Das ganze Gespräch bleibt sichtbar. Ihr Zug ist orange umrandet: erst das russische Stichwort, dann spricht der Klon vor, dann Sie.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <div class="g-top"><span style="font-size:20px">×</span><span class="g-mono g-muted">Диалог · В банке · 2 / 5</span></div>
+      <div class="g-feed">
+        <div class="b p"><span class="g-mono g-muted">Сотрудник</span><div class="hz">你好，请问您要办什么业务？</div><div class="tr">Здравствуйте, чем могу помочь?</div></div>
+        <div class="b k"><span class="g-tag" style="color:#9A968E">клон</span><div class="hz">我想开一个账户。</div></div>
+        <div class="b u"><span class="g-mono g-muted">Вы</span><div style="height:14px;margin-top:5px;background:repeating-linear-gradient(90deg,#121212 0 2px,transparent 2px 5px);opacity:.5"></div><div style="font-size:11.5px;margin-top:5px">✓ Отлично</div></div>
+        <div class="b p"><span class="g-mono g-muted">Сотрудник</span><div class="hz">好的，请出示您的护照。</div><div class="tr">Хорошо, покажите, пожалуйста, паспорт.</div></div>
+        <div class="turn"><div class="g-mono g-acc">Ваша очередь</div><div style="font-size:14px;font-weight:600;margin-top:4px">«Вот, пожалуйста».</div><div style="font-size:12px" class="g-muted">Послушайте клон, затем скажите сами.</div></div>
+      </div>
+    </div>
+    <div class="g-bar">
+      <div class="g-sm"><div class="c">▶</div><span>Клон</span></div>
+      <div class="g-mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div class="g-sm"><div class="c">▶</div><span>Я</span></div>
+    </div></div>
+  </div>
+
+  <div class="g-col">
+    <div class="g-cap">B · Bühne wie in der Sitzung<small>Immer nur ein Wechsel: oben was der Partner sagt, darunter Ihr Zug. Der bisherige Verlauf ist eingeklappt.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <div class="g-top"><span style="font-size:20px">×</span><span class="g-mono g-muted">Диалог · В банке · 2 / 5</span></div>
+      <div class="g-hist"><span>История диалога · 3</span><span class="g-mono g-muted">▾</span></div>
+      <div class="g-stage">
+        <div class="g-mono g-muted">Сотрудник говорит</div>
+        <div class="g-big" style="margin-top:6px"><div class="g-hz" style="font-size:22px">好的，请出示您的护照。</div><div style="font-size:12.5px;margin-top:6px" class="g-muted">Хорошо, покажите, пожалуйста, паспорт.</div><div class="g-mono" style="margin-top:8px">▶ ещё раз</div></div>
+        <div class="turn" style="margin-top:16px"><div class="g-mono g-acc">Ваша очередь</div><div style="font-size:17px;font-weight:600;margin-top:4px">«Вот, пожалуйста».</div><div style="font-size:12px" class="g-muted">Послушайте клон, затем скажите сами.</div></div>
+      </div>
+    </div>
+    <div class="g-bar">
+      <div class="g-sm"><div class="c">▶</div><span>Клон</span></div>
+      <div class="g-mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div class="g-sm"><div class="c">▶</div><span>Я</span></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="g-play"><b>Annahme in beiden:</b> Der Dialog folgt einem festen Drehbuch (5 Wechsel je Szenario). Frei sprechen, worauf die KI reagiert, wäre später eine Erweiterung. Am Ende des Dialogs: kurze Zusammenfassung mit der schwierigsten Stelle, wie nach einer Sitzung.</div>
+
+<div class="options" style="margin-top:16px">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)"><div class="letter">A</div><div class="content"><h3>Chat-Verlauf</h3><p>Fühlt sich wie ein Gespräch an, Zusammenhang bleibt sichtbar. Unterscheidet sich klar von der Sitzung.</p></div></div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)"><div class="letter">B</div><div class="content"><h3>Bühne</h3><p>Gleiches Muster wie die Sitzung, sehr ruhig. Fühlt sich weniger nach Gespräch an.</p></div></div>
+</div>

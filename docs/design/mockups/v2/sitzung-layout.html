@@ -1,0 +1,140 @@
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .g-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin:18px 0 8px}
+  .g-col{display:flex;flex-direction:column;gap:10px;width:300px}
+  .g-cap{font:600 14px/1.35 system-ui;color:inherit}
+  .g-cap small{display:block;font-weight:400;opacity:.75;margin-top:4px}
+  .g-phone{width:300px;height:640px;background:#F1EFEA;color:#121212;border-radius:36px;border:8px solid #1c1c1c;position:relative;overflow:hidden;font-family:Onest,system-ui;box-sizing:content-box}
+  .g-in{padding:44px 18px 0}
+  .g-mono{font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.06em;font-size:10.5px;text-transform:uppercase}
+  .g-muted{color:#6E6A62}
+  .g-h1{font-weight:800;font-size:30px;letter-spacing:-.035em;margin:0}
+  .g-top{display:flex;justify-content:space-between;align-items:baseline}
+  .g-card{background:#121212;color:#F1EFEA;border-radius:22px;padding:18px;margin-top:18px}
+  .g-acc{color:#E2461F}
+  .g-ringwrap{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+  .g-btn{background:#E2461F;color:#fff;border-radius:16px;padding:12px;text-align:center;font-weight:600;font-size:15px;margin-top:14px}
+  .g-list{margin-top:16px}
+  .g-li{display:flex;justify-content:space-between;align-items:center;padding:13px 0;border-bottom:1px solid #DAD6CE}
+  .g-li b{font-weight:600;font-size:15px;display:block}
+  .g-li span{font-size:12.5px}
+  .g-dock{position:absolute;left:12px;right:12px;bottom:14px;background:#121212;color:#9A968E;border-radius:22px;display:flex;justify-content:space-around;padding:11px 4px;font-size:11px;font-weight:500}
+  .g-dock .on{color:#F1EFEA}
+  .g-steps{display:flex;gap:3px;margin:8px 0 4px}
+  .g-steps i{flex:1;height:3px;border-radius:2px;background:#DAD6CE}
+  .g-steps i.d{background:#121212}.g-steps i.c{background:#E2461F}
+  .g-hz{font-family:'Noto Sans SC',sans-serif;font-size:27px;letter-spacing:.04em;margin:6px 0 2px}
+  .g-py{font-size:14px;color:#121212}
+  .g-tr{font-size:13px;margin-top:2px}
+  .g-box{border:1px solid #DAD6CE;border-radius:16px;padding:12px;margin-top:12px;background:#F7F5F1}
+  .g-chip{display:inline-block;border:1px solid #121212;border-radius:99px;padding:3px 9px;font-size:11.5px;font-weight:600}
+  .g-bar{position:absolute;left:0;right:0;bottom:0;padding:12px 18px 22px;border-top:1px solid #DAD6CE;background:#F1EFEA;display:flex;align-items:center;justify-content:space-between}
+  .g-sm{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11.5px;font-weight:600;width:72px}
+  .g-sm .c{width:44px;height:44px;border-radius:50%;border:1.6px solid #121212;display:flex;align-items:center;justify-content:center;font-size:14px}
+  .g-mic{width:76px;height:76px;border-radius:50%;background:#E2461F;display:flex;align-items:center;justify-content:center}
+  .g-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.06em;border:1px solid currentColor;border-radius:5px;padding:0 4px;text-transform:uppercase}
+  .g-feed{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+  .g-msg{border-radius:16px;padding:10px 12px;font-size:13px}
+  .g-msg.k{background:#121212;color:#F1EFEA;align-self:flex-start;width:82%}
+  .g-msg.u{border:1.4px solid #121212;align-self:flex-end;width:70%}
+  .g-wave{height:16px;margin-top:6px;background:repeating-linear-gradient(90deg,currentColor 0 2px,transparent 2px 5px);opacity:.55;border-radius:2px}
+  .g-note{font-size:12.5px;line-height:1.35}
+  .g-play{background:#F7F5F1;border:1px dashed #8A867D;border-radius:14px;padding:12px;font:13px/1.45 system-ui;color:#444;margin-top:6px}
+</style>
+
+<h2>Die Sitzung: Wie verändert sich der Screen?</h2>
+<p class="subtitle">Links zur Kontrolle «Сегодня» mit der gewählten Navigation (4 Tabs). Rechts zwei Varianten der Sitzung, beide bei Schritt 4 «Разбор» gezeigt, weil dort am meisten passiert.</p>
+
+<div class="g-row">
+
+  <!-- Сегодня -->
+  <div class="g-col">
+    <div class="g-cap">Zur Kontrolle: «Сегодня»<small>Eine Sitzungskarte mit Fortschrittsring, darunter drei Schnellzugriffe laut Briefing. Dock mit den 4 Tabs.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <div class="g-top"><h1 class="g-h1">Сегодня</h1><span class="g-mono g-muted">чт, 10 дек</span></div>
+      <div class="g-card">
+        <div class="g-mono g-acc">Сессия · 12 мин</div>
+        <div class="g-ringwrap">
+          <div>
+            <div style="font-weight:600;font-size:19px;line-height:1.2">Переезд:<br>в банке</div>
+            <div style="font-size:12.5px;color:#9A968E;margin-top:6px">6 новых фраз · 4 повторения</div>
+          </div>
+          <svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="#3A3936" stroke-width="4"/><circle cx="31" cy="31" r="26" fill="none" stroke="#E2461F" stroke-width="4" stroke-dasharray="49 164" stroke-linecap="round" transform="rotate(-90 31 31)"/><text x="31" y="35" text-anchor="middle" fill="#F1EFEA" font-family="JetBrains Mono" font-size="11">3/10</text></svg>
+        </div>
+        <div class="g-btn">Продолжить</div>
+      </div>
+      <div class="g-list">
+        <div class="g-li"><div><b>Курс «Переезд в Китай»</b><span class="g-muted">Урок 4 из 12</span></div><span class="g-mono g-muted">→</span></div>
+        <div class="g-li"><div><b>Аудио-дневник</b><span class="g-muted">До и после: «yínháng»</span></div><span class="g-mono g-muted">→</span></div>
+        <div class="g-li"><div><b>Карта произношения</b><span class="g-muted">2 трудных места</span></div><span class="g-mono g-muted">→</span></div>
+      </div>
+    </div>
+    <div class="g-dock"><span class="on">Сегодня</span><span>Курс</span><span>Прогресс</span><span>Профиль</span></div></div>
+  </div>
+
+  <!-- Variante A -->
+  <div class="g-col">
+    <div class="g-cap">A · Feste Bühne<small>Alles hat seinen festen Platz: oben die Phrase, in der Mitte wechselt der Inhalt je Schritt, unten immer dieselbe Leiste «Клон · Микрофон · Я».</small></div>
+    <div class="g-phone"><div class="g-in">
+      <div class="g-top"><span style="font-size:20px">×</span><span class="g-mono g-muted">Фраза 3 / 10</span></div>
+      <div class="g-steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div>
+      <div class="g-mono g-acc">4 · Разбор</div>
+      <div class="g-mono g-muted" style="margin-top:12px">В банке · открыть счёт</div>
+      <div class="g-hz">我想办一张银行卡</div>
+      <div class="g-py">wǒ xiǎng bàn yì zhāng <b style="color:#BF360E">yínháng</b> kǎ</div>
+      <div class="g-tr g-muted">Я хочу оформить банковскую карту.</div>
+      <div class="g-box">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="g-chip">Доработать</span><span class="g-mono g-muted">главное</span></div>
+        <svg width="262" height="84" viewBox="0 0 280 90" style="margin-top:6px">
+          <rect x="209" y="0" width="34" height="68" rx="6" fill="#E2461F" opacity=".12"/>
+          <g fill="none" stroke="#121212" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 3">
+            <path d="M10 40 L34 25"/><path d="M44 45 L68 55"/><path d="M78 10 L102 50"/><path d="M112 15 L136 45"/><path d="M146 12 L170 12"/><path d="M180 40 L204 20"/><path d="M214 40 L238 18"/><path d="M248 45 L260 55 L272 40"/>
+          </g>
+          <g fill="none" stroke="#E2461F" stroke-width="2.4" stroke-linecap="round">
+            <path d="M10 43 L34 28"/><path d="M44 47 L68 56"/><path d="M78 13 L102 50"/><path d="M112 17 L136 47"/><path d="M146 15 L170 14"/><path d="M180 42 L204 24"/><path d="M214 16 L238 46"/><path d="M248 47 L260 56 L272 43"/>
+          </g>
+          <g font-family="Onest" font-size="10" fill="#6E6A62" text-anchor="middle"><text x="22" y="84">wǒ</text><text x="56" y="84">xiǎng</text><text x="90" y="84">bàn</text><text x="124" y="84">yì</text><text x="158" y="84">zhāng</text><text x="192" y="84">yín</text><text x="226" y="84" fill="#BF360E" font-weight="600">háng</text><text x="260" y="84">kǎ</text></g>
+        </svg>
+        <div class="g-note"><b>háng</b> — тон должен идти вверх, а у вас он падает.</div>
+        <div class="g-mono g-muted" style="margin-top:8px">Подробнее: ритм, звуки ▾</div>
+      </div>
+    </div>
+    <div class="g-bar">
+      <div class="g-sm"><div class="c">▶</div><span>Клон <span class="g-tag">клон</span></span></div>
+      <div class="g-mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div class="g-sm"><div class="c">▶</div><span>Я</span></div>
+    </div></div>
+  </div>
+
+  <!-- Variante B -->
+  <div class="g-col">
+    <div class="g-cap">B · Verlauf der Versuche<small>Jeder Schritt hängt sich unten an, wie in einem Chat: Vorbild, Versuch 1, Analyse, Versuch 2. Unten bleibt das Mikrofon.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <div class="g-top"><span style="font-size:20px">×</span><span class="g-mono g-muted">Фраза 3 / 10</span></div>
+      <div class="g-steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div>
+      <div class="g-feed">
+        <div class="g-mono g-muted">В банке · открыть счёт</div>
+        <div class="g-msg k"><span class="g-tag" style="color:#9A968E">клон</span><div style="font-family:'Noto Sans SC';font-size:17px;margin-top:5px">我想办一张银行卡</div><div class="g-wave"></div></div>
+        <div class="g-msg u"><span class="g-mono g-muted">Вы · попытка 1</span><div class="g-wave"></div><div style="margin-top:6px"><span class="g-chip">Доработать</span></div></div>
+        <div class="g-box" style="margin-top:0">
+          <svg width="238" height="50" viewBox="180 0 100 70"><rect x="209" y="0" width="34" height="68" rx="6" fill="#E2461F" opacity=".12"/><path d="M214 40 L238 18" stroke="#121212" stroke-width="2" stroke-dasharray="4 3" fill="none"/><path d="M214 16 L238 46" stroke="#E2461F" stroke-width="2.4" fill="none"/><path d="M180 40 L204 20" stroke="#121212" stroke-width="2" stroke-dasharray="4 3" fill="none"/><path d="M248 45 L260 55 L272 40" stroke="#121212" stroke-width="2" stroke-dasharray="4 3" fill="none"/></svg>
+          <div class="g-note"><b>háng</b> — тон должен идти вверх, а у вас он падает.</div>
+        </div>
+        <div class="g-mono g-muted" style="align-self:center">↓ скажите ещё раз</div>
+      </div>
+    </div>
+    <div class="g-bar">
+      <div class="g-sm"><div class="c">▶</div><span>Клон</span></div>
+      <div class="g-mic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></div>
+      <div class="g-sm" style="opacity:0"><div class="c"></div></div>
+    </div></div>
+  </div>
+</div>
+
+<div class="g-play"><b>Tonkurve:</b> gestrichelt = Vorbild (Klon), orange = Ihr Versuch. Die Silbe mit dem größten Fehler ist hinterlegt. Weitere Dimensionen (Rhythmus, Laute, Flüssigkeit) erst unter «Подробнее» – wie bei 5b entschieden.</div>
+
+<div class="options" style="margin-top:16px">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)"><div class="letter">A</div><div class="content"><h3>Feste Bühne</h3><p>Ruhig, alles an festen Orten, gut mit einer Hand. Frühere Versuche sieht man nicht direkt.</p></div></div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)"><div class="letter">B</div><div class="content"><h3>Verlauf der Versuche</h3><p>Vorher/nachher ist sofort sichtbar, das passt zum Audio-Tagebuch. Wird bei mehreren Versuchen lang und unruhiger.</p></div></div>
+</div>

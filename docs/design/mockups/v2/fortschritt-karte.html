@@ -1,0 +1,122 @@
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=JetBrains+Mono:wght@500&family=Noto+Sans+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  .g-row{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start;margin:18px 0 8px}
+  .g-col{display:flex;flex-direction:column;gap:10px;width:300px}
+  .g-cap{font:600 14px/1.35 system-ui}
+  .g-cap small{display:block;font-weight:400;opacity:.75;margin-top:4px}
+  .g-phone{width:300px;height:640px;background:#F1EFEA;color:#121212;border-radius:36px;border:8px solid #1c1c1c;position:relative;overflow:hidden;font-family:Onest,system-ui;box-sizing:content-box}
+  .g-in{padding:44px 18px 0}
+  .g-mono{font-family:'JetBrains Mono',monospace;font-weight:500;letter-spacing:.06em;font-size:10.5px;text-transform:uppercase}
+  .g-muted{color:#6E6A62}
+  .g-acc{color:#BF360E}
+  .g-h1{font-weight:800;font-size:30px;letter-spacing:-.035em;margin:0}
+  .g-seg{display:flex;background:#E4E1DA;border-radius:11px;padding:3px;margin-top:14px;font-size:13px;font-weight:600}
+  .g-seg span{flex:1;text-align:center;padding:6px 0;border-radius:8px}
+  .g-seg .on{background:#F1EFEA;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+  .g-ready{margin-top:14px}
+  .g-ready .t{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+  .g-line{height:2px;background:#DAD6CE;margin-top:8px;position:relative}
+  .g-line i{position:absolute;left:0;top:0;height:2px;width:60%;background:#E2461F}
+  .g-line b{position:absolute;left:60%;top:-5px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#E2461F;box-shadow:0 0 0 4px rgba(226,70,31,.18)}
+  .g-sec{margin-top:18px}
+  .g-tones{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .g-tone{border:1px solid #DAD6CE;border-radius:14px;padding:8px 6px;text-align:center;font-size:11px}
+  .g-tone.bad{border:1.6px solid #E2461F}
+  .g-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:8px}
+  .g-cell{border:1px solid #DAD6CE;border-radius:10px;height:38px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:14px;font-weight:600}
+  .g-cell.bad{border:1.6px solid #E2461F}
+  .g-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+  .g-dot.ok{background:#121212}
+  .g-dot.mid{background:linear-gradient(90deg,#121212 50%,transparent 50%);border:1px solid #121212;width:6px;height:6px}
+  .g-dot.bad{border:1.6px solid #E2461F;width:5px;height:5px}
+  .g-li{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid #DAD6CE;gap:8px}
+  .g-li b{font-weight:600;font-size:14px;display:block}
+  .g-li span.s{font-size:12px}
+  .g-pp{display:flex;gap:5px}
+  .g-pp span{font-family:'JetBrains Mono';font-size:9.5px;border:1px solid #121212;border-radius:99px;padding:3px 7px;white-space:nowrap}
+  .g-leg{display:flex;gap:10px;font-size:10.5px;margin-top:8px;align-items:center}
+  .g-dock{position:absolute;left:12px;right:12px;bottom:14px;background:#121212;color:#9A968E;border-radius:22px;display:flex;justify-content:space-around;padding:11px 4px;font-size:11px;font-weight:500}
+  .g-dock .on{color:#F1EFEA}
+  .g-play{background:#F7F5F1;border:1px dashed #8A867D;border-radius:14px;padding:12px;font:13px/1.45 system-ui;color:#444;margin-top:6px}
+</style>
+
+<h2>Tab «Прогресс»: Wie sieht die Aussprachekarte aus?</h2>
+<p class="subtitle">Bewertung wie entschieden in drei Stufen, nicht in Prozent: ● уверенно · ◐ неуверенно · orange Ring = трудное место. Orange erscheint nur bei schwierigen Stellen. Oben in allen drei: Bereitschaft für HSK und der Umschalter «Карта · Дневник».</p>
+
+<div class="g-row">
+
+  <!-- A -->
+  <div class="g-col">
+    <div class="g-cap">A · Raster<small>Alle Töne und die für Russischsprachige typischen Laute als Tabelle. Man sieht das ganze Bild auf einen Blick.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <h1 class="g-h1">Прогресс</h1>
+      <div class="g-seg"><span class="on">Карта</span><span>Дневник</span></div>
+      <div class="g-ready"><div class="t"><span>Готовность к HSK 2</span><span class="g-mono">60 %</span></div><div class="g-line"><i></i><b></b></div></div>
+      <div class="g-sec"><div class="g-mono g-muted">Тоны</div>
+        <div class="g-tones">
+          <div class="g-tone"><svg width="34" height="18"><path d="M4 5 H30" stroke="#121212" stroke-width="2" fill="none"/></svg><div>1-й <span class="g-dot ok"></span></div></div>
+          <div class="g-tone bad"><svg width="34" height="18"><path d="M4 15 L30 4" stroke="#121212" stroke-width="2" fill="none"/></svg><div>2-й <span class="g-dot bad"></span></div></div>
+          <div class="g-tone"><svg width="34" height="18"><path d="M4 9 L16 16 L30 5" stroke="#121212" stroke-width="2" fill="none"/></svg><div>3-й <span class="g-dot mid"></span></div></div>
+          <div class="g-tone"><svg width="34" height="18"><path d="M4 3 L30 16" stroke="#121212" stroke-width="2" fill="none"/></svg><div>4-й <span class="g-dot ok"></span></div></div>
+        </div></div>
+      <div class="g-sec"><div class="g-mono g-muted">Звуки</div>
+        <div class="g-grid">
+          <div class="g-cell">zh<span class="g-dot mid"></span></div><div class="g-cell">ch<span class="g-dot ok"></span></div><div class="g-cell">sh<span class="g-dot ok"></span></div><div class="g-cell bad">r<span class="g-dot bad"></span></div>
+          <div class="g-cell">j<span class="g-dot ok"></span></div><div class="g-cell bad">q<span class="g-dot bad"></span></div><div class="g-cell">x<span class="g-dot mid"></span></div><div class="g-cell">ü<span class="g-dot mid"></span></div>
+          <div class="g-cell">z<span class="g-dot ok"></span></div><div class="g-cell">c<span class="g-dot mid"></span></div><div class="g-cell">e<span class="g-dot mid"></span></div><div class="g-cell">-ng<span class="g-dot ok"></span></div>
+        </div>
+        <div class="g-leg g-muted"><span><span class="g-dot ok"></span> уверенно</span><span><span class="g-dot mid"></span> неуверенно</span><span><span class="g-dot bad"></span> трудно</span></div>
+      </div>
+    </div><div class="g-dock"><span>Сегодня</span><span>Курс</span><span class="on">Прогресс</span><span>Профиль</span></div></div>
+  </div>
+
+  <!-- B -->
+  <div class="g-col">
+    <div class="g-cap">B · Liste der schwierigen Stellen<small>Keine Karte, sondern eine Rangliste. Jede Stelle hat ein Beispiel, vorher/nachher zum Anhören und führt direkt ins Training.</small></div>
+    <div class="g-phone"><div class="g-in">
+      <h1 class="g-h1">Прогресс</h1>
+      <div class="g-seg"><span class="on">Карта</span><span>Дневник</span></div>
+      <div class="g-ready"><div class="t"><span>Готовность к HSK 2</span><span class="g-mono">60 %</span></div><div class="g-line"><i></i><b></b></div></div>
+      <div class="g-sec"><div class="g-mono g-muted">Трудные места · 4</div>
+        <div class="g-li"><div><b>2-й тон <span class="g-dot bad"></span></b><span class="s g-muted">yín<span class="g-acc">háng</span> · 14 попыток</span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+        <div class="g-li"><div><b>Звук r <span class="g-dot bad"></span></b><span class="s g-muted">rè · rén · 9 попыток</span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+        <div class="g-li"><div><b>Звук q <span class="g-dot bad"></span></b><span class="s g-muted">qù · qián · 7 попыток</span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+        <div class="g-li"><div><b>3-й тон перед 3-м <span class="g-dot mid"></span></b><span class="s g-muted">nǐ hǎo → ní hǎo</span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+      </div>
+      <div class="g-sec"><div class="g-mono g-muted">Уже уверенно · 11</div>
+        <div class="g-li"><div><b>1-й и 4-й тон, ch, sh, j, z …</b></div><span class="g-mono g-muted">→</span></div>
+      </div>
+    </div><div class="g-dock"><span>Сегодня</span><span>Курс</span><span class="on">Прогресс</span><span>Профиль</span></div></div>
+  </div>
+
+  <!-- C -->
+  <div class="g-col">
+    <div class="g-cap">C · Kombination<small>Oben die 4 Töne als Kacheln, darunter die 3 schwierigsten Stellen. Das ganze Lautraster liegt hinter «Все звуки».</small></div>
+    <div class="g-phone"><div class="g-in">
+      <h1 class="g-h1">Прогресс</h1>
+      <div class="g-seg"><span class="on">Карта</span><span>Дневник</span></div>
+      <div class="g-ready"><div class="t"><span>Готовность к HSK 2</span><span class="g-mono">60 %</span></div><div class="g-line"><i></i><b></b></div></div>
+      <div class="g-sec"><div class="g-mono g-muted">Тоны</div>
+        <div class="g-tones">
+          <div class="g-tone"><svg width="34" height="18"><path d="M4 5 H30" stroke="#121212" stroke-width="2" fill="none"/></svg><div>1-й <span class="g-dot ok"></span></div></div>
+          <div class="g-tone bad"><svg width="34" height="18"><path d="M4 15 L30 4" stroke="#121212" stroke-width="2" fill="none"/></svg><div>2-й <span class="g-dot bad"></span></div></div>
+          <div class="g-tone"><svg width="34" height="18"><path d="M4 9 L16 16 L30 5" stroke="#121212" stroke-width="2" fill="none"/></svg><div>3-й <span class="g-dot mid"></span></div></div>
+          <div class="g-tone"><svg width="34" height="18"><path d="M4 3 L30 16" stroke="#121212" stroke-width="2" fill="none"/></svg><div>4-й <span class="g-dot ok"></span></div></div>
+        </div></div>
+      <div class="g-sec"><div class="g-mono g-muted">Трудные места</div>
+        <div class="g-li"><div><b>2-й тон <span class="g-dot bad"></span></b><span class="s g-muted">yín<span class="g-acc">háng</span></span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+        <div class="g-li"><div><b>Звук r <span class="g-dot bad"></span></b><span class="s g-muted">rè · rén</span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+        <div class="g-li"><div><b>Звук q <span class="g-dot bad"></span></b><span class="s g-muted">qù · qián</span></div><div class="g-pp"><span>▶ до</span><span>▶ после</span></div></div>
+      </div>
+      <div class="g-li" style="border:0"><b>Все звуки · 15</b><span class="g-mono g-muted">→</span></div>
+    </div><div class="g-dock"><span>Сегодня</span><span>Курс</span><span class="on">Прогресс</span><span>Профиль</span></div></div>
+  </div>
+</div>
+
+<div class="g-play">In allen Varianten führt ein Tipp auf eine Stelle zum Analyse-Screen dieser Stelle (Tonkurve, Minimalpaare wie <b>mǎi / mài</b>) und von dort zu «Потренировать». «▶ до / ▶ после» spielt die eigene erste und letzte Aufnahme ab – das verbindet die Karte mit dem Audio-Tagebuch.</div>
+
+<div class="options" style="margin-top:16px">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)"><div class="letter">A</div><div class="content"><h3>Raster</h3><p>Vollständiges Bild, wirkt wie eine echte „Karte“. Sagt aber nicht, womit man anfangen soll.</p></div></div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)"><div class="letter">B</div><div class="content"><h3>Liste</h3><p>Klar, was zu tun ist. Wirkt eher wie eine Mängelliste als wie eine Karte.</p></div></div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)"><div class="letter">C</div><div class="content"><h3>Kombination</h3><p>Töne im Überblick, die wichtigsten Baustellen sofort, Details eine Ebene tiefer.</p></div></div>
+</div>
