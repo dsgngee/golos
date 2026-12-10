@@ -149,6 +149,9 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
       setCloneShown(-1);
       setCloneDone(-1);
       setSheetTurn(null);
+      setAttempt(0);
+      setSilentNotice(false);
+      silentSeen.current = false;
     };
     return (
       <>
@@ -252,9 +255,12 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
           {blocked && (
             <div className={styles.blocked}>
               <p className={styles.lead}>{t.mic.denied}</p>
-              <div>
-                <PrototypeHint onClick={() => answer(dialog.turns[turn].user.grade)}>{t.session.continueWithout}</PrototypeHint>
-              </div>
+              {/* Weiter ohne Aufnahme erst nach dem Klon, wie das Mikrofon selbst. */}
+              {micReady && (
+                <div>
+                  <PrototypeHint onClick={() => answer(dialog.turns[turn].user.grade)}>{t.session.continueWithout}</PrototypeHint>
+                </div>
+              )}
             </div>
           )}
           <div role="status" aria-live="polite" className={styles.status}>

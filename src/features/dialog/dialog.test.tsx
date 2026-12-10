@@ -108,6 +108,8 @@ test('«Я» plays the last recording of the current turn', async () => {
   await flush();
   // Während der Verarbeitungspause gehört der Clip noch zum aktuellen Zug.
   expect(btn(t.session.me)).toBeEnabled();
+  click(t.session.me);
+  expect(clip.playClip).toHaveBeenCalledWith(expect.stringMatching(/^blob:dlg-/));
 });
 
 test('five turns end with the summary, the hardest line, repeat and finish', async () => {
@@ -200,4 +202,26 @@ test('unmount cancels speech', async () => {
   speech.cancelSpeech.mockClear();
   unmount();
   expect(speech.cancelSpeech).toHaveBeenCalled();
+});
+
+test('after a denial, skipping on the next turn is only offered once the clone has spoken', async () => {
+  mic.startMic.mockImplementation(async () => {
+    throw Object.assign(new Error('denied'), { name: 'denied' });
+  });
+  open();
+  await flush();
+  click(t.session.clone);
+  await flush();
+  click(t.session.record);
+  await flush();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(t.dialog.header(bank.title, 2, 5))).toBeInTheDocument();
+  expect(screen.getByText(t.mic.denied)).toBeInTheDocument();
+  expect(screen.queryByText(t.session.continueWithout)).toBeNull();
+  click(t.session.clone);
+  await flush();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(t.dialog.header(bank.title, 3, 5))).toBeInTheDocument();
 });
