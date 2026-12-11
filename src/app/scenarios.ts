@@ -75,7 +75,10 @@ export function runScenario(id: ScenarioId): void {
       useClock.getState().reset();
       return;
     case 'nextDay':
+      // Wie die übrigen Szenarien zurück zum Tab `today`: Dort sind neues Datum und neu berechnete Wiederholungen sichtbar.
       useClock.getState().nextDay();
+      useFlow.getState().close();
+      useNav.getState().reset();
       return;
     case 'ready':
       ready();

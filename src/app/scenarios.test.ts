@@ -45,11 +45,17 @@ test('ready seeds an experienced learner', () => {
   expect(useFlow.getState().flow).toBeNull();
 });
 
-test('nextDay only moves the clock', () => {
+test('nextDay moves the clock by one day and switches to «Сегодня», keeping the learner state', () => {
   runScenario('ready');
+  const learned = useStudy.getState().learned;
+  useNav.getState().switchTab('profile');
   const before = useClock.getState().offsetDays;
   runScenario('nextDay');
   expect(useClock.getState().offsetDays).toBe(before + 1);
+  expect(useNav.getState().tab).toBe('today');
+  expect(top('today')).toBe('today.home');
+  expect(useStudy.getState().learned).toBe(learned);
+  expect(useVoice.getState().clone).toBe('ready');
 });
 
 test('missedDay', () => {

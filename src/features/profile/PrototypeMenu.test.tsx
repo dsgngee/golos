@@ -25,10 +25,12 @@ test('menu button runs its scenario', async () => {
   expect(useNav.getState().tab).toBe('today');
 });
 
-test('next day advances the clock', async () => {
+test('next day advances the clock and shows «Сегодня»', async () => {
+  useNav.getState().switchTab('profile');
   render(<PrototypeMenu />);
   await userEvent.click(screen.getByRole('button', { name: 'Следующий день' }));
   expect(useClock.getState().offsetDays).toBe(1);
+  expect(useNav.getState().tab).toBe('today');
 });
 
 test('variant B is selectable', async () => {
