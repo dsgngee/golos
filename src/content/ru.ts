@@ -44,9 +44,16 @@ export const t = {
     quickLinks: 'Быстрый доступ',
     course: 'Курс',
     lessonOf: (n: number, total: number) => `Урок ${n} из ${total}`,
+    listenSub: (n: number, min: number) => `${countLabel(n, FORMS.phrase)} · ${min} мин · в наушниках`,
+    train: 'Потренировать трудные места',
+    /** «2-й тон, звук r, звук q и ещё 1»: höchstens drei Namen, der Rest als Zahl. */
+    trainSub: (labels: string[]) => {
+      const shown = labels.slice(0, 3).map((l, i) => (i === 0 ? l : l.charAt(0).toLowerCase() + l.slice(1)));
+      const rest = labels.length - shown.length;
+      return rest > 0 ? `${shown.join(', ')} и ещё ${rest}` : shown.join(', ');
+    },
+    diaryTitle: (days: number) => `Как вы звучали ${countLabel(days, FORMS.day)} назад`,
     diary: 'Аудио-дневник',
-    map: 'Карта произношения',
-    spots: (n: number) => countLabel(n, FORMS.spot),
     createVoice: 'Создайте свой голос',
     creatingVoice: 'Голос создаётся…',
   },

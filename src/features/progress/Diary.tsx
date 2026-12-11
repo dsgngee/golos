@@ -4,7 +4,7 @@ import type { DiarySeed } from '../../data/types';
 import { phraseById } from '../../data/phrases';
 import { formatDayLabel, formatSince } from '../../i18n/format';
 import { useClips, type Clip } from '../../store/clips';
-import { addDays, today as todayDay, todayDate } from '../../store/clock';
+import { addDays, diffDays, today as todayDay, todayDate } from '../../store/clock';
 import { useStudy } from '../../store/study';
 import { EmptyState } from '../../ui/EmptyState';
 import { ClipPills } from './BeforeAfter';
@@ -65,6 +65,18 @@ export function diaryEntries(input: { seed: DiarySeed[]; seedCleared: boolean; c
   return [...groups.entries()]
     .sort(([a], [b]) => (a < b ? 1 : a > b ? -1 : 0))
     .map(([day, list]) => ({ day, items: list.sort((a, b) => b.at - a.at).map((r) => r.item) }));
+}
+
+/** Ab so vielen Tagen lohnt der Rückblick auf dem Heute-Screen; darunter gibt es keinen Anlass für die Zeile. */
+export const LOOKBACK_MIN_DAYS = 3;
+
+/** Älteste Aufnahme im Tagebuch als Anlass für die Rückblick-Zeile (t.today.diaryTitle); `null`, wenn sie zu jung ist. */
+export function diaryLookback(groups: DiaryGroup[], today: string): { phraseId: string; days: number } | null {
+  let oldest: DiaryItem | undefined;
+  for (const g of groups) for (const it of g.items) if (!oldest || it.firstDay < oldest.firstDay) oldest = it;
+  if (!oldest) return null;
+  const days = diffDays(today, oldest.firstDay);
+  return days >= LOOKBACK_MIN_DAYS ? { phraseId: oldest.phraseId, days } : null;
 }
 
 /** Audio-Tagebuch: pro Phrase die erste und die letzte eigene Aufnahme. */

@@ -30,7 +30,9 @@ export type IconName =
   | 'link'
   | 'paste'
   | 'sort'
-  | 'headphones';
+  | 'headphones'
+  | 'target'
+  | 'wave';
 
 const filled = { fill: 'currentColor', stroke: 'none' } as const;
 
@@ -135,6 +137,14 @@ const paths: Record<IconName, ReactNode> = {
   ),
   headphones: <path d="M4 17v-4a8 8 0 0 1 16 0v4M4 15.5h2.5a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM20 15.5h-2.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1z" />,
   sort: <path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3" />,
+  target: (
+    <>
+      <circle cx="12" cy="12" r="8" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="12" cy="12" r="0.9" {...filled} />
+    </>
+  ),
+  wave: <path d="M4 11v2M8 8v8M12 5v14M16 9v6M20 11v2" />,
 };
 
 export const ICON_NAMES = Object.keys(paths) as IconName[];

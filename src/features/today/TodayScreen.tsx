@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
 import { courses } from '../../data/courses';
 import { phraseById } from '../../data/phrases';
-import { hardSpots as listHardSpots } from '../../data/progress';
+import { diarySeed, hardSpots as listHardSpots } from '../../data/progress';
+import { useClips } from '../../store/clips';
+import { diaryEntries, diaryLookback } from '../progress/Diary';
 import { formatDue, formatWeekdayDate } from '../../i18n/format';
 import { diffDays, today, todayDate, useClock } from '../../store/clock';
 import { useFlow } from '../../store/flow';
@@ -13,7 +15,7 @@ import { useUi } from '../../store/ui';
 import { useSettings } from '../../store/settings';
 import { useVoice } from '../../store/voice';
 import { Button } from '../../ui/Button';
-import { Icon } from '../../ui/icons';
+import { Icon, type IconName } from '../../ui/icons';
 import { ProgressRing } from '../../ui/ProgressRing';
 import { listenIds, listenMinutes } from '../listen/sources';
 import styles from './TodayScreen.module.css';
@@ -26,6 +28,8 @@ export function TodayScreen() {
   const offline = useProto((s) => s.offline);
   const open = useFlow((s) => s.open);
   const rate = useSettings((s) => s.sampleRate);
+  const clips = useClips((s) => s.clips);
+  const seedCleared = useStudy((s) => s.diarySeedCleared);
 
   const day = today();
   const status = todayStatus(study, day, offline);
@@ -49,8 +53,8 @@ export function TodayScreen() {
     open({ kind: 'session', source: extra ? { type: 'today', extra: true } : { type: 'today' } });
   };
 
-  const goProgress = (segment: 'map' | 'diary') => {
-    useUi.getState().setProgressSegment(segment);
+  const goDiary = () => {
+    useUi.getState().setProgressSegment('diary');
     useNav.getState().switchTab('progress');
   };
   const goCourse = () => {
@@ -58,7 +62,9 @@ export function TodayScreen() {
     useNav.getState().push({ name: 'course.lessons' });
   };
 
-  const hardSpots = listHardSpots().length;
+  // Dieselbe Quelle wie die Karte, damit beide Screens dieselben Stellen nennen.
+  const hard = listHardSpots();
+  const lookback = diaryLookback(diaryEntries({ seed: diarySeed, seedCleared, clips, today: day }), day);
   // Dauer der passiven Wiederholung aus der tatsächlichen Auswahl des Tages (Spec 6.4).
   const listenHanzi = listenIds({ type: 'today' }).map((id) => phraseById(id).hanzi);
   const done = status.kind === 'done';
@@ -99,28 +105,40 @@ export function TodayScreen() {
         )}
       </section>
 
-      <Button variant="plain" onClick={() => open({ kind: 'listen' })}>
-        {listenHanzi.length > 0 ? t.listen.openWith(listenMinutes(listenHanzi, rate)) : t.listen.open}
-      </Button>
-
       <section aria-label={t.today.quickLinks} className={styles.list}>
-        <button className={styles.row} onClick={goCourse}>
-          <span className={styles.rowLabel}>{t.today.course}</span>
-          <span className={`${styles.rowValue} ${styles.rowValueStack}`}>
-            <span>{courses[study.goal].title}</span>
-            <span>{t.today.lessonOf(study.lessonIndex + 1, courses[study.goal].lessons.length)}</span>
-          </span>
-          <Icon name="chevronRight" size={18} />
-        </button>
-        <button className={styles.row} onClick={() => goProgress('diary')}>
-          <span className={styles.rowLabel}>{t.today.diary}</span>
-          <Icon name="chevronRight" size={18} />
-        </button>
-        <button className={styles.row} onClick={() => goProgress('map')}>
-          <span className={styles.rowLabel}>{t.today.map}</span>
-          {hardSpots > 0 && <span className={styles.rowValue}>{t.today.spots(hardSpots)}</span>}
-          <Icon name="chevronRight" size={18} />
-        </button>
+        <QuickRow
+          icon="headphones"
+          title={t.listen.open}
+          sub={listenHanzi.length > 0 ? t.today.listenSub(listenHanzi.length, listenMinutes(listenHanzi, rate)) : undefined}
+          onClick={() => open({ kind: 'listen' })}
+        />
+        {hard.length > 0 && (
+          <QuickRow
+            icon="target"
+            accent
+            title={t.today.train}
+            sub={t.today.trainSub(hard.map((s) => s.label))}
+            onClick={() => open({ kind: 'session', source: { type: 'spots' } })}
+          />
+        )}
+        {lookback && (
+          <QuickRow
+            icon="wave"
+            title={t.today.diaryTitle(lookback.days)}
+            sub={
+              <>
+                {t.today.diary} · <span className={styles.cjk}>{phraseById(lookback.phraseId).hanzi}</span>
+              </>
+            }
+            onClick={goDiary}
+          />
+        )}
+        <QuickRow
+          icon="course"
+          title={t.today.course}
+          sub={`${courses[study.goal].title} · ${t.today.lessonOf(study.lessonIndex + 1, courses[study.goal].lessons.length)}`}
+          onClick={goCourse}
+        />
         {clone === 'none' && (
           <button className={styles.row} onClick={() => useVoice.getState().startRerecord()}>
             <span className={styles.rowLabel}>{t.today.createVoice}</span>
@@ -134,5 +152,23 @@ export function TodayScreen() {
         )}
       </section>
     </div>
+  );
+}
+
+/** Schnellzugriff: Icon-Kachel, Titel, Unterzeile, Pfeil (Variante A der Exploration). */
+function QuickRow({ icon, title, sub, accent, onClick }: { icon: IconName; title: string; sub?: ReactNode; accent?: boolean; onClick(): void }) {
+  return (
+    <button className={styles.quick} onClick={onClick}>
+      <span className={accent ? `${styles.quickIcon} ${styles.quickIconAccent}` : styles.quickIcon}>
+        <Icon name={icon} size={22} />
+      </span>
+      <span className={styles.quickText}>
+        <span className={styles.quickTitle}>{title}</span>
+        {sub && <span className={styles.quickSub}>{sub}</span>}
+      </span>
+      <span className={styles.quickChevron}>
+        <Icon name="chevronRight" size={18} />
+      </span>
+    </button>
   );
 }

@@ -6,6 +6,8 @@ export type SessionSource =
   | { type: 'scenario'; id: string }
   | { type: 'lesson'; index: number }
   | { type: 'spot'; id: string }
+  // Alle schwierigen Stellen auf einmal, je eine Beispielphrase (Einstieg von «Сегодня»).
+  | { type: 'spots' }
   | { type: 'material'; id: string };
 
 export type Flow =

@@ -1,5 +1,5 @@
 import { courses } from '../../data/courses';
-import { spots } from '../../data/progress';
+import { hardSpots, spots } from '../../data/progress';
 import { scenarios } from '../../data/scenarios';
 import type { SessionSource } from '../../store/flow';
 import { allMaterials } from '../../store/materials';
@@ -19,17 +19,20 @@ function phraseIdsFor(source: Exclude<SessionSource, { type: 'today' }>): string
       return allMaterials().find((m) => m.id === source.id)?.phraseIds ?? [];
     case 'spot':
       return spots.find((s) => s.id === source.id)?.phraseIds ?? [];
+    case 'spots':
+      // Die erste Phrase jeder Stelle ist ihr Beispiel; doppelte nur einmal.
+      return [...new Set(hardSpots().map((s) => s.phraseIds[0]))];
   }
 }
 
 /**
- * Übungs-Queue: Gelerntes als Wiederholung, der Rest neu; schwierige Stellen immer neu.
+ * Übungs-Queue: Gelerntes als Wiederholung, der Rest neu; schwierige Stellen (einzeln oder alle) immer neu.
  * Ohne Netz (Prototyp-Zustand `offline`) entfallen neue Phrasen, nur Wiederholungen bleiben.
  */
 export function practiceQueue(source: Exclude<SessionSource, { type: 'today' }>): QueueItem[] {
   const ids = phraseIdsFor(source);
   const learned = new Set(useStudy.getState().learned);
-  const queue: QueueItem[] = ids.map((phraseId) => ({ phraseId, kind: source.type !== 'spot' && learned.has(phraseId) ? 'review' : 'new' }));
+  const queue: QueueItem[] = ids.map((phraseId) => ({ phraseId, kind: source.type !== 'spot' && source.type !== 'spots' && learned.has(phraseId) ? 'review' : 'new' }));
   return useProto.getState().offline ? queue.filter((q) => q.kind !== 'new') : queue;
 }
 

@@ -87,50 +87,66 @@ test('«Ещё 5 фраз» opens an extra session', () => {
   expect(useFlow.getState().flow).toEqual({ kind: 'session', source: { type: 'today', extra: true } });
 });
 
-test('quick links show lesson number and hard-spot count', () => {
+test('quick links: course with lesson, hard spots by name from the map\'s source', () => {
   runScenario('ready');
   render(<TodayScreen />);
   const st = useStudy.getState();
-  const total = courses[st.goal].lessons.length;
-  expect(screen.getByText(courses[st.goal].title)).toBeInTheDocument();
-  expect(screen.getByText(t.today.lessonOf(st.lessonIndex + 1, total))).toBeInTheDocument();
-  // Dieselbe Quelle wie die Karte: Variante B zeigt «Трудные места · 4».
-  const hard = hardSpots().length;
-  expect(hard).toBe(4);
-  expect(screen.getByText(t.today.spots(hard))).toBeInTheDocument();
+  const course = courses[st.goal];
+  expect(screen.getByText(`${course.title} · ${t.today.lessonOf(st.lessonIndex + 1, course.lessons.length)}`)).toBeInTheDocument();
+  // Dieselbe Quelle wie die Karte: vier Stellen, drei mit Namen, der Rest als Zahl.
+  const hard = hardSpots();
+  expect(hard).toHaveLength(4);
+  expect(t.today.trainSub(hard.map((s) => s.label))).toBe('2-й тон, звук r, звук q и ещё 1');
+  expect(screen.getByText(t.today.trainSub(hard.map((s) => s.label)))).toBeInTheDocument();
 });
 
-test('listen link: duration is computed from today\'s selection, not fixed', () => {
+test('listen row: phrase count and duration come from today\'s selection, not fixed', () => {
   runScenario('ready');
   render(<TodayScreen />);
   const ids = listenIds({ type: 'today' });
   expect(ids.length).toBeGreaterThan(0);
   const min = listenMinutes(ids.map((id) => phraseById(id).hanzi), 'normal');
-  expect(screen.getByRole('button', { name: t.listen.openWith(min) })).toBeInTheDocument();
+  expect(screen.getByText(t.today.listenSub(ids.length, min))).toBeInTheDocument();
 });
 
-test('listen link without anything to repeat: no minutes', () => {
+test('listen row without anything to repeat: no count, no minutes', () => {
   runScenario('ready');
   act(() => useStudy.setState({ review: {}, learned: [] }));
   render(<TodayScreen />);
   expect(screen.getByRole('button', { name: t.listen.open })).toBeInTheDocument();
 });
 
-test('listen link and quick links', () => {
+test('diary row only with a reason: the oldest recording is at least 3 days old', () => {
+  runScenario('ready');
+  const { unmount } = render(<TodayScreen />);
+  expect(screen.getByRole('button', { name: /Как вы звучали 5 дней назад/ })).toBeInTheDocument();
+  unmount();
+  act(() => useStudy.setState({ diarySeedCleared: true }));
+  render(<TodayScreen />);
+  expect(screen.queryByRole('button', { name: /Как вы звучали/ })).toBeNull();
+});
+
+test('quick rows open listening, training, diary and course', () => {
   runScenario('ready');
   render(<TodayScreen />);
   click(/Повторить на слух/);
   expect(useFlow.getState().flow).toEqual({ kind: 'listen' });
-  click(/Аудио-дневник/);
+  click(/Потренировать трудные места/);
+  expect(useFlow.getState().flow).toEqual({ kind: 'session', source: { type: 'spots' } });
+  click(/Как вы звучали/);
   expect(useNav.getState().tab).toBe('progress');
   expect(useUi.getState().progressSegment).toBe('diary');
-  useNav.getState().switchTab('today');
-  click(/Карта произношения/);
-  expect(useUi.getState().progressSegment).toBe('map');
   useNav.getState().switchTab('today');
   click(/Курс/);
   expect(useNav.getState().tab).toBe('course');
   expect(useNav.getState().stacks.course.at(-1)?.name).toBe('course.lessons');
+});
+
+test('training all hard spots: one example phrase per spot, always new', () => {
+  runScenario('ready');
+  const queue = practiceQueue({ type: 'spots' });
+  expect(queue.map((q) => q.phraseId)).toEqual(hardSpots().map((s) => s.phraseIds[0]));
+  expect(queue.every((q) => q.kind === 'new')).toBe(true);
 });
 
 test('clock jumps never leave a startable empty session', () => {
