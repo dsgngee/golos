@@ -3,6 +3,7 @@ import { spots } from '../../data/progress';
 import { scenarios } from '../../data/scenarios';
 import type { SessionSource } from '../../store/flow';
 import { allMaterials } from '../../store/materials';
+import { useProto } from '../../store/proto';
 import { useStudy } from '../../store/study';
 import type { QueueItem } from './schedule';
 
@@ -21,12 +22,15 @@ function phraseIdsFor(source: Exclude<SessionSource, { type: 'today' }>): string
   }
 }
 
-/** Übungs-Queue: Gelerntes als Wiederholung, der Rest neu; schwierige Stellen immer neu. */
+/**
+ * Übungs-Queue: Gelerntes als Wiederholung, der Rest neu; schwierige Stellen immer neu.
+ * Ohne Netz (Prototyp-Zustand `offline`) entfallen neue Phrasen, nur Wiederholungen bleiben.
+ */
 export function practiceQueue(source: Exclude<SessionSource, { type: 'today' }>): QueueItem[] {
   const ids = phraseIdsFor(source);
-  if (source.type === 'spot') return ids.map((phraseId) => ({ phraseId, kind: 'new' }));
   const learned = new Set(useStudy.getState().learned);
-  return ids.map((phraseId) => ({ phraseId, kind: learned.has(phraseId) ? 'review' : 'new' }));
+  const queue: QueueItem[] = ids.map((phraseId) => ({ phraseId, kind: source.type !== 'spot' && learned.has(phraseId) ? 'review' : 'new' }));
+  return useProto.getState().offline ? queue.filter((q) => q.kind !== 'new') : queue;
 }
 
 /**

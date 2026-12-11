@@ -8,10 +8,12 @@ import { courses } from '../../data/courses';
 import { spots } from '../../data/progress';
 import { t } from '../../content/ru';
 import { useFlow } from '../../store/flow';
+import { useProto } from '../../store/proto';
 import { useStudy } from '../../store/study';
 import { useUi } from '../../store/ui';
 import { useVoice } from '../../store/voice';
 import { OnboardingFlow } from '../onboarding/OnboardingFlow';
+import { practiceQueue, prepareQueue } from '../session/queue';
 import { TodayScreen } from './TodayScreen';
 
 beforeEach(() => {
@@ -137,6 +139,42 @@ test('offline: banner once per app session', () => {
   unmount();
   render(<TodayScreen />);
   expect(useUi.getState().banner).toBeNull();
+});
+
+test('offline: the card offers only reviews, the session has no new phrases', () => {
+  runScenario('offline');
+  const { unmount } = render(<TodayScreen />);
+  expect(screen.getByText('4 повторения')).toBeInTheDocument();
+  expect(screen.queryByText(/нов/)).toBeNull();
+  expect(screen.getByRole('img', { name: 'Выполнено 0 из 4' })).toBeInTheDocument();
+  click('Начать');
+  const queue = useStudy.getState().session!.queue;
+  expect(queue).toHaveLength(4);
+  expect(queue.every((q) => q.kind === 'review')).toBe(true);
+  // Nach den Wiederholungen: «На сегодня всё» ohne Zusatzsitzung, nichts Leeres zum Starten.
+  queue.forEach((q) => useStudy.getState().completeItem(q.phraseId, 'good'));
+  useStudy.getState().endSession();
+  unmount();
+  act(() => useFlow.getState().close());
+  render(<TodayScreen />);
+  expect(screen.getByText('На сегодня всё')).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Ещё|Начать|Продолжить/ })).toBeNull();
+  useStudy.getState().startToday(true);
+  expect(useStudy.getState().session).toBeNull();
+});
+
+test('offline: a practice set keeps only reviews; a set of only new phrases is empty', () => {
+  runScenario('offline');
+  const learned = useStudy.getState().learned;
+  const mixed = practiceQueue({ type: 'lesson', index: 3 });
+  expect(mixed.length).toBe(0);
+  const reviews = practiceQueue({ type: 'lesson', index: 0 });
+  expect(reviews.length).toBeGreaterThan(0);
+  expect(reviews.every((q) => q.kind === 'review' && learned.includes(q.phraseId))).toBe(true);
+  expect(practiceQueue({ type: 'spot', id: 'tone2' })).toEqual([]);
+  expect(prepareQueue({ type: 'spot', id: 'tone2' })).toBeNull();
+  act(() => useProto.getState().setForced('offline', false));
+  expect(practiceQueue({ type: 'spot', id: 'tone2' }).length).toBeGreaterThan(0);
 });
 
 test('FlowHost: tabs and dock become inert while a flow is open', () => {

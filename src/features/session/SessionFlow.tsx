@@ -109,9 +109,15 @@ export function SessionFlow({ source }: { source: SessionSource }) {
 
   if (target === undefined) return null;
   if (target === null || !slot) {
+    // Ohne Netz ist die Übung leer, weil neue Phrasen gesperrt sind: das sagt der Text.
+    const offline = useProto.getState().offline;
     return (
       <div className={styles.emptyWrap}>
-        <EmptyState title={t.session.emptyTitle} body={t.session.emptyBody} action={{ label: t.common.close, onClick: close }} />
+        <EmptyState
+          title={offline ? t.offline.short : t.session.emptyTitle}
+          body={offline ? t.offline.emptyBody : t.session.emptyBody}
+          action={{ label: t.common.close, onClick: close }}
+        />
       </div>
     );
   }

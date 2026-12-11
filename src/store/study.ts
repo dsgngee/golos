@@ -5,6 +5,7 @@ import type { GoalId, HskLevel } from '../data/types';
 import { composeToday, nextReview, type QueueItem, type ReviewState } from '../features/session/schedule';
 import { addDays, diffDays, today } from './clock';
 import { persistOptions } from './persist';
+import { useProto } from './proto';
 
 export interface Session {
   day: string;
@@ -85,7 +86,7 @@ export const useStudy = create<StudyState>()(
         // Eine laufende Tagessitzung bleibt; eine fertige wird nur durch eine Zusatzsitzung ersetzt.
         if (current && current.done < current.queue.length) return;
         if ((current || s.completedDay === day) && !extra) return;
-        const queue = composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false, extra });
+        const queue = composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: useProto.getState().offline, extra });
         if (queue.length === 0) return;
         set({ session: { day, queue, done: 0, extra } });
       },
@@ -133,15 +134,16 @@ export interface TodayStatus {
   extraAvailable: boolean;
 }
 
-export function todayStatus(s: StudyData, day: string): TodayStatus {
+/** `offline` (Prototyp-Zustand «Нет сети»): keine neuen Phrasen, auch keine Zusatzsitzung. */
+export function todayStatus(s: StudyData, day: string, offline = useProto.getState().offline): TodayStatus {
   let nextDue: string | null = null;
   for (const r of Object.values(s.review)) if (r.due > day && (nextDue === null || r.due < nextDue)) nextDue = r.due;
   const hasSession = s.session !== null && s.session.day === day;
   const queue = hasSession
     ? s.session!.queue
-    : composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false });
+    : composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline });
   const extraAvailable =
-    composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false, extra: true }).length > 0;
+    composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline, extra: true }).length > 0;
   if (!hasSession && s.completedDay === day) {
     return { kind: 'done', newCount: 0, reviewCount: 0, done: 0, total: 0, nextDue, extraAvailable };
   }

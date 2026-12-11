@@ -27,7 +27,7 @@ export function TodayScreen() {
   const open = useFlow((s) => s.open);
 
   const day = today();
-  const status = todayStatus(study, day);
+  const status = todayStatus(study, day, offline);
   const missed = isMissedDay(study, day);
   const lesson = courses[study.goal].lessons[study.lessonIndex];
 

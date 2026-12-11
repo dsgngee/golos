@@ -437,6 +437,15 @@ test('a practice set without phrases opens no empty session', async () => {
   expect(useFlow.getState().flow).toBeNull();
 });
 
+test('offline: a set of only new phrases opens the empty state that names the missing network', async () => {
+  runScenario('offline');
+  open({ type: 'spot', id: 'tone2' });
+  await flush();
+  expect(screen.getByText(t.offline.short)).toBeInTheDocument();
+  expect(screen.getByText(t.offline.emptyBody)).toBeInTheDocument();
+  expect(useStudy.getState().practice).toBeNull();
+});
+
 test('dev hook: setItem merges into the current item', async () => {
   open({ type: 'scenario', id: 'bank' });
   await flush();
