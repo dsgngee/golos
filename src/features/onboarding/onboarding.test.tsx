@@ -47,9 +47,11 @@ function agree() {
   click(t.onboarding.agree);
 }
 
-test('welcome shows the honesty sentence verbatim', () => {
+test('welcome shows the honesty sentence verbatim from the briefing, the same as in the profile', () => {
   render(<OnboardingFlow />);
-  expect(screen.getByText(t.onboarding.honesty)).toBeInTheDocument();
+  const briefing = 'Слушайте материал своим голосом для повторения; для максимального запоминания комбинируйте с проговариванием вслух';
+  expect(screen.getByText(briefing)).toBeInTheDocument();
+  expect(t.onboarding.honesty).toBe(t.profile.aboutText);
 });
 
 test('full run with a mocked microphone ends in the experienced state with a clone', async () => {

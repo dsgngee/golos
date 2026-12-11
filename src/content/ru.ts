@@ -3,6 +3,8 @@ import { countLabel, FORMS, type PluralForms } from '../i18n/format';
 
 const NEW_PHRASE: PluralForms = ['новая фраза', 'новые фразы', 'новых фраз'];
 const REPETITION: PluralForms = ['повторение', 'повторения', 'повторений'];
+/** Ehrlicher Satz wörtlich aus dem Briefing (Spec 7): Willkommen und Профиль → О приложении. */
+const HONESTY = 'Слушайте материал своим голосом для повторения; для максимального запоминания комбинируйте с проговариванием вслух';
 export const t = {
   appTitle: 'golos',
   tabs: {
@@ -191,7 +193,7 @@ export const t = {
     reminderTime: 'Время напоминания',
     reminderSample: 'Есть 10 минут? Повторим пару фраз',
     about: 'О приложении',
-    aboutText: 'Слушайте материал своим голосом для повторения; для максимального запоминания комбинируйте с проговариванием вслух',
+    aboutText: HONESTY,
     voiceTitle: 'Голос и приватность',
     listenClone: 'Послушать клон',
     rerecord: 'Перезаписать голос',
@@ -349,7 +351,7 @@ export const t = {
     brand: 'golos',
     hero: 'Китайский вашим голосом',
     lead: 'Фразы для разговора звучат так, будто их говорите вы. Это помогает слушать, повторять и запоминать.',
-    honesty: 'Слушайте материал своим голосом для повторения; для максимального запоминания — проговаривайте вслух',
+    honesty: HONESTY,
     start: 'Начать',
     next: 'Далее',
     goalTitle: 'Зачем вам китайский?',
