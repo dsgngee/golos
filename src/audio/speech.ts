@@ -1,13 +1,10 @@
-import { hanziCount } from '../i18n/pinyin';
+import { estimateMs } from './estimate';
+
+export { estimateMs };
 
 export type SpeakVoice = 'clone' | 'sample' | 'partner';
 
 type Result = { silent: boolean };
-
-/** Geschätzte Sprechdauer in ms, auch für die stumme Wiedergabe. */
-export function estimateMs(text: string): number {
-  return 400 + 300 * hanziCount(text);
-}
 
 function getSynth(): SpeechSynthesis | null {
   if (typeof window === 'undefined') return null;

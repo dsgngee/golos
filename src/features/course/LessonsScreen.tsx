@@ -41,6 +41,16 @@ export function LessonsScreen() {
                 </button>
                 {canStart && (
                   <button
+                    className={styles.listenLesson}
+                    data-listen
+                    aria-label={t.listen.openLessonOf(lesson.title)}
+                    onClick={() => open({ kind: 'listen', source: { type: 'lesson', index: i } })}
+                  >
+                    <Icon name="headphones" size={20} />
+                  </button>
+                )}
+                {canStart && (
+                  <button
                     className={styles.startLesson}
                     data-start
                     aria-label={t.course.startLessonOf(lesson.title)}

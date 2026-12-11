@@ -34,7 +34,7 @@ export function FlowHost() {
       {flow.kind === 'session' ? (
         <SessionFlow key={JSON.stringify(flow.source)} source={flow.source} />
       ) : flow.kind === 'listen' ? (
-        <ListenFlow />
+        <ListenFlow key={JSON.stringify(flow.source ?? null)} initial={flow.source} />
       ) : flow.kind === 'dialog' ? (
         <DialogFlow key={flow.id} id={flow.id} />
       ) : flow.kind === 'spot' ? (

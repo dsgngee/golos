@@ -1,43 +1,89 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cancelSpeech, estimateMs, speak } from '../../audio/speech';
 import { t } from '../../content/ru';
-import { phraseById, phrases } from '../../data/phrases';
+import { phraseById } from '../../data/phrases';
 import { useFlow } from '../../store/flow';
-import { today } from '../../store/clock';
+import { useProto } from '../../store/proto';
 import { useSettings } from '../../store/settings';
-import { useStudy } from '../../store/study';
 import { useVoice, voiceLabel } from '../../store/voice';
 import { Button } from '../../ui/Button';
 import { CloneTag } from '../../ui/CloneTag';
 import { EmptyState } from '../../ui/EmptyState';
 import { PlayButton } from '../../ui/PlayButton';
+import { Sheet } from '../../ui/Sheet';
 import { Icon } from '../../ui/icons';
-import { dueIds } from '../session/schedule';
 import styles from './ListenFlow.module.css';
+import { PAUSE_FACTOR, listenIds, listenMinutes, sameSource, sourceGroups, sourceLabel, unpracticedCount, type ListenSource } from './sources';
 
-/** Pause nach jeder Phrase, relativ zur geschätzten Sprechdauer: Zeit zum Nachsprechen. */
-export const PAUSE_FACTOR = 1.5;
-const MAX_PHRASES = 12;
+export { PAUSE_FACTOR } from './sources';
 
-/** Heute fällige Wiederholungen zuerst, dann die zuletzt gelernten Phrasen. */
-function pickIds(review: ReturnType<typeof useStudy.getState>['review'], learned: string[]): string[] {
-  const known = new Set(phrases.map((p) => p.id));
-  const out: string[] = [];
-  for (const id of [...dueIds(review, today()), ...[...learned].reverse()]) {
-    if (known.has(id) && !out.includes(id)) out.push(id);
-    if (out.length === MAX_PHRASES) break;
-  }
-  return out;
+const TODAY: ListenSource = { type: 'today' };
+
+/**
+ * Passive Wiederholung ohne Bildschirm: Phrase hören, Pause zum Nachsprechen, nächste Phrase. Kein Mikrofon.
+ * Standard ist die Auswahl des Tages; über die Quellenzeile lässt sich ein Kurs, Szenario oder Material wählen.
+ */
+export function ListenFlow({ initial }: { initial?: ListenSource }) {
+  const close = useFlow((s) => s.close);
+  const [source, setSource] = useState<ListenSource>(initial ?? TODAY);
+  const [picking, setPicking] = useState(false);
+  const label = sourceLabel(source, t.listen);
+  const groups = picking ? sourceGroups(t.listen) : [];
+
+  return (
+    <div className={styles.night} data-theme="night">
+      <button className={styles.close} aria-label={t.flow.close} onClick={close}>
+        <Icon name="close" size={24} />
+      </button>
+      <h2 className={styles.title}>{t.listen.title}</h2>
+      <button className={styles.source} aria-label={t.listen.source(label)} aria-haspopup="dialog" onClick={() => setPicking(true)}>
+        <span className={styles.sourceText}>{label}</span>
+        <Icon name="chevronDown" size={18} />
+      </button>
+
+      {/* Neue Quelle, neuer Player: Liste, Position und laufende Sprache starten frisch. */}
+      <ListenPlayer key={JSON.stringify(source)} source={source} />
+
+      <Sheet open={picking} onClose={() => setPicking(false)} title={t.listen.pickTitle}>
+        {groups.map((g) => (
+          <section key={g.title || 'today'} className={styles.pickGroup} aria-label={g.title || undefined}>
+            {g.title && <h3 className={styles.pickHeading}>{g.title}</h3>}
+            {g.options.map((o) => {
+              const selected = sameSource(o.source, source);
+              return (
+                <button
+                  key={JSON.stringify(o.source)}
+                  className={styles.pickRow}
+                  aria-current={selected ? 'true' : undefined}
+                  onClick={() => {
+                    setSource(o.source);
+                    setPicking(false);
+                  }}
+                >
+                  <span className={styles.pickLabel}>{o.label}</span>
+                  <span className={styles.pickCount}>{t.course.phrasesCount(o.count)}</span>
+                  <span className={styles.pickCheck} aria-hidden="true">
+                    {selected && <Icon name="check" size={18} />}
+                  </span>
+                </button>
+              );
+            })}
+          </section>
+        ))}
+      </Sheet>
+    </div>
+  );
 }
 
-/** Passive Wiederholung ohne Bildschirm: Phrase hören, Pause zum Nachsprechen, nächste Phrase. Kein Mikrofon. */
-export function ListenFlow() {
+function ListenPlayer({ source }: { source: ListenSource }) {
   const close = useFlow((s) => s.close);
   const clone = useVoice((s) => s.clone);
   const rate = useSettings((s) => s.sampleRate);
+  const offline = useProto((s) => s.offline);
   // Die Liste wird einmal beim Öffnen festgelegt, damit der Fortschritt stabil bleibt.
-  const [ids] = useState(() => pickIds(useStudy.getState().review, useStudy.getState().learned));
+  const [ids] = useState(() => listenIds(source));
   const hanzi = useMemo(() => ids.map((id) => phraseById(id).hanzi), [ids]);
+  const [unpracticed] = useState(() => unpracticedCount(ids));
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [pausing, setPausing] = useState(false);
@@ -77,23 +123,20 @@ export function ListenFlow() {
   };
 
   if (hanzi.length === 0) {
-    return (
-      <div className={styles.night} data-theme="night">
-        <button className={styles.close} aria-label={t.flow.close} onClick={close}>
-          <Icon name="close" size={24} />
-        </button>
-        <EmptyState title={t.listen.emptyTitle} body={t.listen.emptyBody} action={{ label: t.flow.close, onClick: close }} />
-      </div>
-    );
+    const body =
+      offline && source.type !== 'today'
+        ? t.listen.emptyOffline
+        : source.type === 'today' && sourceGroups(t.listen).length > 1
+          ? `${t.listen.emptyBody} ${t.listen.emptyPick}`
+          : t.listen.emptyBody;
+    return <EmptyState title={t.listen.emptyTitle} body={body} action={{ label: t.flow.close, onClick: close }} />;
   }
 
   const ratio = done ? 1 : (index + (pausing ? 1 : 0.5)) / hanzi.length;
   return (
-    <div className={styles.night} data-theme="night">
-      <button className={styles.close} aria-label={t.flow.close} onClick={close}>
-        <Icon name="close" size={24} />
-      </button>
-      <h2 className={styles.title}>{t.listen.title}</h2>
+    <>
+      <p className={styles.meta}>{t.listen.meta(hanzi.length, listenMinutes(hanzi, rate))}</p>
+      {unpracticed > 0 && <p className={styles.note}>{t.listen.unpracticed}</p>}
       <div className={styles.stage} aria-live="polite">
         <CloneTag kind={voice} />
         {done ? (
@@ -133,6 +176,6 @@ export function ListenFlow() {
         </div>
       )}
       <p className={styles.hint}>{t.listen.screenOff}</p>
-    </div>
+    </>
   );
 }

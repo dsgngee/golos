@@ -136,3 +136,40 @@ test('material: unknown id shows an empty state', () => {
   render(<MaterialScreen params={{ id: 'nope' }} />);
   expect(screen.queryByRole('button', { name: 'Начать сессию' })).toBeNull();
 });
+
+test('material: «Повторить на слух» opens the passive mode with this material as source', () => {
+  render(<MaterialScreen params={{ id: 'numbers' }} />);
+  click(/^Повторить на слух · \d+ мин$/);
+  expect(useFlow.getState().flow).toEqual({ kind: 'listen', source: { type: 'material', id: 'numbers' } });
+});
+
+test('scenario bank: «Повторить на слух» comes after the active actions and opens the scenario as source', () => {
+  render(<ScenarioScreen params={{ id: 'bank' }} />);
+  const labels = screen.getAllByRole('button').map((b) => b.textContent ?? '');
+  const listen = labels.findIndex((l) => l.startsWith('Повторить на слух'));
+  expect(listen).toBeGreaterThan(labels.indexOf('Диалог'));
+  click(/^Повторить на слух/);
+  expect(useFlow.getState().flow).toEqual({ kind: 'listen', source: { type: 'scenario', id: 'bank' } });
+});
+
+test('offline: listen button only when the source has phrases already spoken', () => {
+  act(() => {
+    useProto.setState({ offline: true });
+    useStudy.setState({ learned: [] });
+  });
+  render(<MaterialScreen params={{ id: 'numbers' }} />);
+  expect(screen.queryByRole('button', { name: /Повторить на слух/ })).toBeNull();
+  act(() => useStudy.setState({ learned: ['num-total'] }));
+  expect(screen.getByRole('button', { name: /Повторить на слух/ })).toBeInTheDocument();
+  act(() => useProto.setState({ offline: false }));
+});
+
+test('lessons: headphones on open lessons start the passive mode for that lesson; none on locked rows', () => {
+  render(<LessonsScreen />);
+  const rows = screen.getAllByTestId('lesson-row');
+  expect(rows[4].querySelector('button[data-listen]')).toBeNull();
+  const btn = rows[1].querySelector('button[data-listen]')!;
+  expect(btn.getAttribute('aria-label')).toMatch(/^Повторить на слух: /);
+  fireEvent.click(btn);
+  expect(useFlow.getState().flow).toEqual({ kind: 'listen', source: { type: 'lesson', index: 1 } });
+});

@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FlowHost } from '../../app/FlowHost';
 import { runScenario } from '../../app/scenarios';
@@ -6,8 +6,10 @@ import { t } from '../../content/ru';
 import { phraseById, phrases } from '../../data/phrases';
 import { today } from '../../store/clock';
 import { useFlow } from '../../store/flow';
+import { useProto } from '../../store/proto';
 import { useStudy } from '../../store/study';
 import { PAUSE_FACTOR } from './ListenFlow';
+import { listenMinutes, type ListenSource } from './sources';
 
 const speech = vi.hoisted(() => ({
   speak: vi.fn(async (_t: string, _o: unknown) => ({ silent: false })),
@@ -142,4 +144,101 @@ test('kein Mikrofon-Aufruf, Abbau bricht die Sprache ab', async () => {
   r.unmount();
   expect(speech.cancelSpeech).toHaveBeenCalled();
   expect(mic.startMic).not.toHaveBeenCalled();
+});
+
+// --- Quelle wählen (Spec 6.4) ---
+
+const materialIds = ['num-total', 'num-cheaper', 'num-apples', 'num-change', 'num-time', 'num-date'];
+
+async function openWith(source: ListenSource) {
+  act(() => useFlow.getState().open({ kind: 'listen', source }));
+  const r = render(<FlowHost />);
+  await flush();
+  return r;
+}
+
+async function playToEnd() {
+  for (let i = 0; i < 40 && !screen.queryByText(t.listen.done); i++) {
+    await advance(60_000);
+    await flush();
+  }
+}
+
+test('Standard: Quellenzeile zeigt die Auswahl des Tages, Meta mit Anzahl und Minuten', async () => {
+  await open();
+  expect(screen.getByRole('button', { name: t.listen.source(t.listen.today) })).toBeTruthy();
+  expect(screen.getByText(/фраз.* · \d+ мин/)).toBeTruthy();
+});
+
+test('Quelle Material: alle Phrasen in ihrer Reihenfolge, ohne Obergrenze', async () => {
+  act(() => useStudy.setState({ learned: materialIds }));
+  await openWith({ type: 'material', id: 'numbers' });
+  expect(screen.getByRole('button', { name: t.listen.source('Конспект „Числа и деньги“') })).toBeTruthy();
+  await playToEnd();
+  expect(spoken()).toEqual(materialIds.map((id) => phraseById(id).hanzi));
+  expect(screen.queryByText(t.listen.unpracticed)).toBeNull();
+});
+
+test('nie in einer Sitzung gesprochene Phrasen: ehrlicher Hinweis, aber keine Sperre', async () => {
+  act(() => useStudy.setState({ learned: [] }));
+  await openWith({ type: 'material', id: 'numbers' });
+  expect(screen.getByText(t.listen.unpracticed)).toBeTruthy();
+  expect(spoken()).toEqual([phraseById(materialIds[0]).hanzi]);
+});
+
+test('Quelle wechseln: Sheet listet Gruppen, Wahl bricht die Sprache ab und startet die neue Liste', async () => {
+  await open();
+  speech.cancelSpeech.mockClear();
+  click(t.listen.source(t.listen.today));
+  const sheet = screen.getByRole('dialog', { name: t.listen.pickTitle });
+  expect(within(sheet).getByText(t.listen.course)).toBeTruthy();
+  expect(within(sheet).getByText(t.listen.scenarios)).toBeTruthy();
+  expect(within(sheet).getByText(t.listen.materials)).toBeTruthy();
+  // Gesperrte Lektionen und Szenarien ohne Phrasen fehlen.
+  expect(within(sheet).queryByText(/Урок 5 ·/)).toBeNull();
+  expect(within(sheet).queryByText('У врача')).toBeNull();
+  expect(within(sheet).getByRole('button', { name: new RegExp(t.listen.today) }).getAttribute('aria-current')).toBe('true');
+  fireEvent.click(within(sheet).getByRole('button', { name: /В банке/ }));
+  await flush();
+  expect(screen.queryByRole('dialog', { name: t.listen.pickTitle })).toBeNull();
+  expect(speech.cancelSpeech).toHaveBeenCalled();
+  expect(screen.getByRole('button', { name: t.listen.source('В банке') })).toBeTruthy();
+  expect(spoken().at(-1)).toBe(phraseById('bank-card').hanzi);
+});
+
+test('leere Auswahl des Tages: Quellenzeile bleibt, Hinweis auf andere Quellen', async () => {
+  act(() => useStudy.setState({ review: {}, learned: [] }));
+  await open();
+  expect(screen.getByText(`${t.listen.emptyBody} ${t.listen.emptyPick}`)).toBeTruthy();
+  click(t.listen.source(t.listen.today));
+  fireEvent.click(within(screen.getByRole('dialog', { name: t.listen.pickTitle })).getByRole('button', { name: /Числа и деньги/ }));
+  await flush();
+  expect(spoken()).toEqual([phraseById(materialIds[0]).hanzi]);
+});
+
+test('ohne Netz: nur schon gesprochene Phrasen der Quelle, sonst ein Hinweis', async () => {
+  act(() => {
+    useProto.setState({ offline: true });
+    useStudy.setState({ learned: [materialIds[2]] });
+  });
+  const first = await openWith({ type: 'material', id: 'numbers' });
+  await playToEnd();
+  expect(spoken()).toEqual([phraseById(materialIds[2]).hanzi]);
+  act(() => useFlow.getState().close());
+  first.unmount();
+  act(() => useStudy.setState({ learned: [] }));
+  speech.speak.mockClear();
+  await openWith({ type: 'material', id: 'numbers' });
+  expect(screen.getByText(t.listen.emptyOffline)).toBeTruthy();
+  expect(speech.speak).not.toHaveBeenCalled();
+  act(() => useProto.setState({ offline: false }));
+});
+
+test('listenMinutes: Sprechen plus Pause, aufgerundet, langsames Tempo dauert länger', () => {
+  const one = ['我想办一张银行卡。']; // 8 Hanzi: 2800 ms gesprochen, 4200 ms Pause
+  expect(listenMinutes(one, 'normal')).toBe(1);
+  const many = Array(12).fill(one[0]);
+  expect(listenMinutes(many, 'normal')).toBe(Math.ceil((12 * 2800 * 2.5) / 60_000));
+  expect(listenMinutes(many, 'slow')).toBeGreaterThanOrEqual(listenMinutes(many, 'normal'));
+  expect(listenMinutes(Array(60).fill(one[0]), 'slow')).toBeGreaterThan(listenMinutes(Array(60).fill(one[0]), 'normal'));
 });

@@ -5,6 +5,7 @@ import { MainShell } from '../../app/MainShell';
 import { useNav } from '../../app/navigation';
 import { runScenario } from '../../app/scenarios';
 import { courses } from '../../data/courses';
+import { phraseById } from '../../data/phrases';
 import { hardSpots } from '../../data/progress';
 import { t } from '../../content/ru';
 import { useFlow } from '../../store/flow';
@@ -13,6 +14,7 @@ import { useStudy } from '../../store/study';
 import { useUi } from '../../store/ui';
 import { useVoice } from '../../store/voice';
 import { OnboardingFlow } from '../onboarding/OnboardingFlow';
+import { listenIds, listenMinutes } from '../listen/sources';
 import { practiceQueue, prepareQueue } from '../session/queue';
 import { TodayScreen } from './TodayScreen';
 
@@ -96,6 +98,22 @@ test('quick links show lesson number and hard-spot count', () => {
   const hard = hardSpots().length;
   expect(hard).toBe(4);
   expect(screen.getByText(t.today.spots(hard))).toBeInTheDocument();
+});
+
+test('listen link: duration is computed from today\'s selection, not fixed', () => {
+  runScenario('ready');
+  render(<TodayScreen />);
+  const ids = listenIds({ type: 'today' });
+  expect(ids.length).toBeGreaterThan(0);
+  const min = listenMinutes(ids.map((id) => phraseById(id).hanzi), 'normal');
+  expect(screen.getByRole('button', { name: t.listen.openWith(min) })).toBeInTheDocument();
+});
+
+test('listen link without anything to repeat: no minutes', () => {
+  runScenario('ready');
+  act(() => useStudy.setState({ review: {}, learned: [] }));
+  render(<TodayScreen />);
+  expect(screen.getByRole('button', { name: t.listen.open })).toBeInTheDocument();
 });
 
 test('listen link and quick links', () => {

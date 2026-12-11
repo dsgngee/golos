@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
 import { courses } from '../../data/courses';
+import { phraseById } from '../../data/phrases';
 import { hardSpots as listHardSpots } from '../../data/progress';
 import { formatDue, formatWeekdayDate } from '../../i18n/format';
 import { diffDays, today, todayDate, useClock } from '../../store/clock';
@@ -9,14 +10,13 @@ import { useFlow } from '../../store/flow';
 import { useProto } from '../../store/proto';
 import { isMissedDay, todayStatus, useStudy } from '../../store/study';
 import { useUi } from '../../store/ui';
+import { useSettings } from '../../store/settings';
 import { useVoice } from '../../store/voice';
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/icons';
 import { ProgressRing } from '../../ui/ProgressRing';
+import { listenIds, listenMinutes } from '../listen/sources';
 import styles from './TodayScreen.module.css';
-
-/** Feste Dauer der passiven Wiederholung im Prototyp (Spec 6.4). */
-const LISTEN_MIN = 6;
 
 export function TodayScreen() {
   // Die Uhr abonnieren, damit der Tag-Sprung den Screen neu zeichnet.
@@ -25,6 +25,7 @@ export function TodayScreen() {
   const clone = useVoice((s) => s.clone);
   const offline = useProto((s) => s.offline);
   const open = useFlow((s) => s.open);
+  const rate = useSettings((s) => s.sampleRate);
 
   const day = today();
   const status = todayStatus(study, day, offline);
@@ -58,6 +59,8 @@ export function TodayScreen() {
   };
 
   const hardSpots = listHardSpots().length;
+  // Dauer der passiven Wiederholung aus der tatsächlichen Auswahl des Tages (Spec 6.4).
+  const listenHanzi = listenIds({ type: 'today' }).map((id) => phraseById(id).hanzi);
   const done = status.kind === 'done';
   const min = Math.round(Math.max(5, status.total) + 2);
 
@@ -97,7 +100,7 @@ export function TodayScreen() {
       </section>
 
       <Button variant="plain" onClick={() => open({ kind: 'listen' })}>
-        {t.today.listen(LISTEN_MIN)}
+        {listenHanzi.length > 0 ? t.listen.openWith(listenMinutes(listenHanzi, rate)) : t.listen.open}
       </Button>
 
       <section aria-label={t.today.quickLinks} className={styles.list}>

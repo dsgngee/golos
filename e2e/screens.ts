@@ -210,6 +210,23 @@ export const screensToCheck: ScreenCheck[] = [
     },
   },
   {
+    name: 'listen-pick',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'listen' }));
+      await page.getByRole('button', { name: /^Источник:/ }).click();
+      await page.getByRole('dialog', { name: 'Что повторить?' }).waitFor();
+    },
+  },
+  {
+    name: 'listen-material',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'listen', source: { type: 'material', id: 'numbers' } }));
+      await page.getByRole('button', { name: 'Пауза' }).waitFor();
+    },
+  },
+  {
     name: 'listen-pause',
     reach: async (page) => {
       await scenario('ready')(page);

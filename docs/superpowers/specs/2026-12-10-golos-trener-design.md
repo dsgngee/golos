@@ -134,7 +134,7 @@ Vollbild-Abläufe blenden das Dock aus und haben oben links ×. Beim Schließen 
 ### 6.2 Сегодня  **[Vorschlag Claude, bestätigt]** – Referenz `v2/sitzung-layout.html` (links)
 - Titel «Сегодня» mit Mono-Datum rechts («чт, 10 дек»).
 - **Sitzungskarte** (invertierte Fläche wie die frühere Weiterhören-Karte): Mono-Label «Сессия · 12 мин» in Akzent, Titel (zum Beispiel «Переезд: в банке»), Meta «6 новых фраз · 4 повторения» und ein **Fortschrittsring** («3/10»). CTA «Начать», nach dem Start «Продолжить».
-- Darunter, schlicht: **«Повторить на слух · 6 мин»** für die passive Wiederholung (6.4).
+- Darunter, schlicht: **«Повторить на слух · N мин»** für die passive Wiederholung (6.4). Die Minuten werden aus der Auswahl des Tages berechnet. Gibt es nichts zu wiederholen, steht dort nur «Повторить на слух».
 - **Schnellzugriffe** als Listenzeilen: Курс «Переезд в Китай» (Урок 4 из 12) · Аудио-дневник · Карта произношения (2 трудных места).
 - **Sitzung erledigt:** Die Karte zeigt «На сегодня всё» und wann die nächste Wiederholung ansteht. Eine zweite Sitzung lässt sich freiwillig starten («Ещё 5 фраз»). **[Annahme Claude]**
 - **Ausgelassener Tag:** Statt der Karten-Meta steht «С возвращением. Начнём с короткого повторения», ohne Hinweis auf verpasste Tage oder Serien.
@@ -182,6 +182,15 @@ Vollbild-Abläufe blenden das Dock aus und haben oben links ×. Beim Schließen 
 - Dunkler, reduzierter Screen auf Basis des **Gute-Nacht-Players** (`night`-Tokens) mit großen Knöpfen: Pause/Weiter, ±1 Phrase, Fortschrittslinie, Titel. Label «клон» sichtbar.
 - **Ablauf je Phrase:** Der Klon spricht die Phrase. Dann folgt eine **Pause zum lauten Nachsprechen** (etwa das 1,5-Fache der Phrasenlänge, mit einem dezenten Hinweis «Повторите вслух»). Danach die nächste Phrase. Es gibt **keine Aufnahme und keine Analyse**.
 - Ein kleiner Hinweis erklärt: «Можно выключить экран — слушайте в наушниках». Im Prototyp läuft die Wiedergabe nur bei eingeschaltetem Bildschirm. Das ist eine Grenze des Webs.
+- **Quelle der Phrasen** **[Entscheidung Designer, 2026-12-11]**: Standard ist die **Auswahl des Tages**: zuerst die heute fälligen Wiederholungen, dann die zuletzt gelernten Phrasen, höchstens 12. Daneben lässt sich gezielt ein Inhalt wiederholen, etwa ein vorbereitetes Skript vor einem Bewerbungsgespräch:
+  - **Einstieg am Inhalt:** Auf Material- und Szenarioseite steht unter den aktiven Aktionen «Повторить на слух · N мин». In der Lektionsliste hat jede offene Lektion einen Kopfhörer-Knopf (44 pt, Label «Повторить на слух: <Lektion>»). Gesperrte Lektionen haben keinen.
+  - **Quellenzeile im Player:** Unter dem Titel zeigt der Player die Quelle («Подборка на сегодня ⌄»). Ein Tipp öffnet das Sheet «Что повторить?» mit der Auswahl des Tages oben und den Gruppen МОЙ КУРС (Lektionen bis zur aktuellen) · СЦЕНАРИИ · СВОИ МАТЕРИАЛЫ, je mit Phrasenzahl. Quellen ohne Phrasen erscheinen nicht. Die gewählte Quelle trägt ein Häkchen. Ein Wechsel bricht die laufende Phrase ab und startet die neue Liste von vorn.
+  - **Ein gewählter Inhalt läuft vollständig** in seiner Reihenfolge, ohne die Obergrenze von 12.
+  - **Dauer:** Unter der Quelle steht Mono «6 фраз · 1 мин». Berechnet wird sie aus Sprechdauer (im eingestellten Tempo) plus Pause, aufgerundet auf ganze Minuten.
+  - **Ehrlichkeit:** Enthält die Liste Phrasen, die noch nie in einer Sitzung gesprochen wurden, steht klein darunter «Не все фразы вы уже проговаривали в сессии — так запоминается слабее». Gesperrt wird nichts.
+  - **Kein Einfluss auf den Wiederholungsplan:** Ohne Aufnahme gibt es keine Bewertung. Die passive Wiederholung rückt keine Phrase vor.
+  - **Ohne Netz** bleiben bei einem gewählten Inhalt nur Phrasen, die man schon gesprochen hat, wie in Sitzung und Übungen. Bleibt nichts übrig, fehlt der Knopf am Inhalt, und im Player steht ein Hinweis.
+  - **Leere Auswahl des Tages:** Die Quellenzeile bleibt sichtbar, der Hinweis verweist auf Lektion, Szenario oder Material.
 
 ### 6.5 Курс  **[Vorschlag Claude, bestätigt]**
 Aufbau des Tabs:

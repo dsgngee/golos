@@ -6,6 +6,7 @@ import { useProto } from '../../store/proto';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { NavBar } from '../../ui/NavBar';
+import { ListenButton } from '../listen/ListenButton';
 import styles from './course.module.css';
 import { PhraseListScreen } from './PhraseListScreen';
 
@@ -59,6 +60,7 @@ export function ScenarioScreen({ params }: { params?: Record<string, string> }) 
               )}
             </>
           )}
+          <ListenButton source={{ type: 'scenario', id: scenario.id }} />
         </div>
       }
     />

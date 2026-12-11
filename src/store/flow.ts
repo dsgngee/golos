@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import type { ListenSource } from '../features/listen/sources';
 
 export type SessionSource =
   | { type: 'today'; extra?: boolean }
@@ -9,7 +10,7 @@ export type SessionSource =
 
 export type Flow =
   | { kind: 'session'; source: SessionSource }
-  | { kind: 'listen' }
+  | { kind: 'listen'; source?: ListenSource }
   | { kind: 'dialog'; id: string }
   | { kind: 'spot'; id: string }
   | { kind: 'addMaterial' };

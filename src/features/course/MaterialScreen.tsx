@@ -5,6 +5,7 @@ import { allMaterials, useMaterials } from '../../store/materials';
 import { Button } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { NavBar } from '../../ui/NavBar';
+import { ListenButton } from '../listen/ListenButton';
 import styles from './course.module.css';
 import { PhraseListScreen } from './PhraseListScreen';
 
@@ -33,6 +34,7 @@ export function MaterialScreen({ params }: { params?: Record<string, string> }) 
         material.phraseIds.length > 0 && (
           <div className={styles.actions}>
             <Button onClick={() => open({ kind: 'session', source: { type: 'material', id: material.id } })}>{t.course.start}</Button>
+            <ListenButton source={{ type: 'material', id: material.id }} />
           </div>
         )
       }

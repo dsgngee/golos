@@ -31,6 +31,48 @@
   text-align: center;
 }
 
+/* Quellenzeile: zeigt, was läuft, und öffnet die Auswahl. Tippfläche ≥ 44 pt. */
+.source {
+  align-self: center;
+  max-width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: var(--radius-round);
+  color: var(--ink);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.source:active {
+  background: var(--surface);
+}
+
+.sourceText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.note {
+  margin: 10px auto 0;
+  max-width: 300px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+  text-align: center;
+}
+
 .stage {
   flex: 1;
   display: flex;
@@ -107,6 +149,55 @@
   text-align: center;
   font-size: 13px;
   color: var(--muted);
+}
+
+/* Auswahl-Sheet (liegt im Portal, also im hellen Thema der App). */
+.pickGroup + .pickGroup {
+  margin-top: 18px;
+}
+
+.pickHeading {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  letter-spacing: var(--type-label-ls);
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.pickRow {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  color: var(--ink);
+}
+
+.pickRow:active {
+  opacity: 0.6;
+}
+
+.pickLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+}
+
+.pickCount {
+  flex: none;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.pickCheck {
+  flex: none;
+  width: 18px;
+  display: flex;
+  color: var(--accent-text);
 }
 
 @keyframes dim {

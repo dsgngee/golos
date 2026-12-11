@@ -29,7 +29,8 @@ export type IconName =
   | 'file'
   | 'link'
   | 'paste'
-  | 'sort';
+  | 'sort'
+  | 'headphones';
 
 const filled = { fill: 'currentColor', stroke: 'none' } as const;
 
@@ -132,6 +133,7 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M9 4V3h6v1M9 10h6M9 14h6" />
     </>
   ),
+  headphones: <path d="M4 17v-4a8 8 0 0 1 16 0v4M4 15.5h2.5a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM20 15.5h-2.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1z" />,
   sort: <path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3" />,
 };
 
