@@ -87,6 +87,16 @@ export const spots: Spot[] = [
   },
 ];
 
+const rank: Record<Level, number> = { hard: 0, mid: 1, ok: 2 };
+
+/**
+ * Die schwierigen Stellen, einzige Quelle für alle Zählungen («Сегодня», Karte B, Karte C): alle Stellen, die noch Arbeit
+ * brauchen (nicht 'ok'), hard vor mid, bei Gleichstand mehr Versuche zuerst.
+ */
+export function hardSpots(): Spot[] {
+  return spots.filter((s) => s.level !== 'ok').sort((a, b) => rank[a.level] - rank[b.level] || b.attempts - a.attempts);
+}
+
 export const readinessByLevel: Record<HskLevel, number> = { 1: 85, 2: 60, 3: 30 };
 
 /** Prepared diary entries (no audio) over the last 5 days. */

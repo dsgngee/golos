@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { t } from '../../content/ru';
-import { soundGrid, spots, toneLevels } from '../../data/progress';
+import { hardSpots as listHardSpots, soundGrid, spots, toneLevels } from '../../data/progress';
 import type { Level, Spot, Tone } from '../../data/types';
 import { countLabel, FORMS } from '../../i18n/format';
 import { useFlow } from '../../store/flow';
@@ -17,9 +17,8 @@ const LEVELS: Level[] = ['ok', 'mid', 'hard'];
 /** Anzahl der Kacheln im Raster: Töne plus Laute. */
 const gridCount = TONES.length + soundGrid.length;
 const confidentCount = TONES.filter((n) => toneLevels[n] === 'ok').length + soundGrid.filter((s) => s.level === 'ok').length;
-const rank: Record<Level, number> = { hard: 0, mid: 1, ok: 2 };
-/** Stellen, die noch Arbeit brauchen: hard vor mid, bei Gleichstand mehr Versuche zuerst. */
-const hardSpots = spots.filter((s) => s.level !== 'ok').sort((a, b) => rank[a.level] - rank[b.level] || b.attempts - a.attempts);
+/** Stellen, die noch Arbeit brauchen; dieselbe Liste zählt `TodayScreen`. */
+const hardSpots = listHardSpots();
 
 const useOpenSpot = () => {
   const open = useFlow((s) => s.open);

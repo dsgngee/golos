@@ -5,7 +5,7 @@ import { MainShell } from '../../app/MainShell';
 import { useNav } from '../../app/navigation';
 import { runScenario } from '../../app/scenarios';
 import { courses } from '../../data/courses';
-import { spots } from '../../data/progress';
+import { hardSpots } from '../../data/progress';
 import { t } from '../../content/ru';
 import { useFlow } from '../../store/flow';
 import { useProto } from '../../store/proto';
@@ -92,8 +92,9 @@ test('quick links show lesson number and hard-spot count', () => {
   const total = courses[st.goal].lessons.length;
   expect(screen.getByText(courses[st.goal].title)).toBeInTheDocument();
   expect(screen.getByText(t.today.lessonOf(st.lessonIndex + 1, total))).toBeInTheDocument();
-  const hard = spots.filter((s) => s.level === 'hard').length;
-  expect(hard).toBeGreaterThan(0);
+  // Dieselbe Quelle wie die Karte: Variante B zeigt «Трудные места · 4».
+  const hard = hardSpots().length;
+  expect(hard).toBe(4);
   expect(screen.getByText(t.today.spots(hard))).toBeInTheDocument();
 });
 

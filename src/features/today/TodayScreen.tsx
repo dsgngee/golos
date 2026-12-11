@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
 import { courses } from '../../data/courses';
-import { spots } from '../../data/progress';
+import { hardSpots as listHardSpots } from '../../data/progress';
 import { formatDue, formatWeekdayDate } from '../../i18n/format';
 import { diffDays, today, todayDate, useClock } from '../../store/clock';
 import { useFlow } from '../../store/flow';
@@ -57,7 +57,7 @@ export function TodayScreen() {
     useNav.getState().push({ name: 'course.lessons' });
   };
 
-  const hardSpots = spots.filter((s) => s.level === 'hard').length;
+  const hardSpots = listHardSpots().length;
   const done = status.kind === 'done';
   const min = Math.round(Math.max(5, status.total) + 2);
 
