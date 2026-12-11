@@ -21,6 +21,11 @@ const PRE_ATTEMPT_SCREENS = ['session-context', 'session-listen', 'session-speak
 const CLONE_AUDIO = /^(клон|образец)$|[\s·](клон|образец)$/i;
 const MIC = /^(Записать|Остановить запись|Обрабатываем запись)$/;
 /**
+ * In der Sitzung ist der Mittelknopf der Leiste der einzige Hauptknopf: Mikrofon, wenn gesprochen werden soll,
+ * sonst Hören bzw. Weiter (Variante C). Dort zählt er als das Mikrofon neben «Клон».
+ */
+const SESSION_CENTER = /^(Записать|Остановить запись|Обрабатываем запись|Послушать|Звучит фраза|Дальше|Следующая фраза|Завершить)$/;
+/**
  * Screens, auf denen Klon-Audio laut Spec bewusst ohne Mikrofon steht. Der Bedien-Knopf «Клон» der Leiste
  * gehört nie dazu: Er wird auf jedem Screen mit dem Mikrofon geprüft.
  * - spot: Analyse einer Stelle (Spec 6.7) zeigt Minimalpaare nur zum Hören; geübt wird über «Потренировать».
@@ -43,6 +48,8 @@ function visibleTextMatching(page: Page, pattern: RegExp): Promise<string[]> {
       const text = n.textContent ?? '';
       const el = n.parentElement;
       if (!el || !re.test(text)) continue;
+      // Verdeckte Teile stehen unscharf und für Screenreader verborgen an ihrem Platz: nicht lesbar.
+      if (el.closest('[data-veiled]')) continue;
       const visible =
         el.getClientRects().length > 0 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
       if (visible) hits.push(text.trim().slice(0, 60));
@@ -84,7 +91,7 @@ for (const s of screensToCheck) {
     // 2 · Wo «Клон» steht, ist das Mikrofon sichtbar.
     const clone = await visibleNames(page, CLONE_AUDIO);
     const barClone = clone.filter((n) => /^(клон|образец)$/i.test(n));
-    const mic = await visibleNames(page, MIC);
+    const mic = await visibleNames(page, session && onStage ? SESSION_CENTER : MIC);
     if (barClone.length > 0 || (clone.length > 0 && !(s.name in CLONE_WITHOUT_MIC))) {
       expect(mic, `Mikrofon neben ${clone.join(', ')}`).not.toEqual([]);
     }

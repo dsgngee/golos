@@ -61,7 +61,8 @@
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 10px 20px 24px;
+  /* Unten Platz für die Sprechblase, die über der Leiste schwebt. */
+  padding: 10px 20px 64px;
   min-width: 0;
 }
 
@@ -89,13 +90,19 @@
   overflow-wrap: break-word;
 }
 
-.hiddenNote {
-  padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 12px;
+.scene {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Erster Schritt: die Situation als Satz, damit die Phrase einen Anlass hat. */
+.sceneText {
+  font-size: 20px;
+  font-weight: 600;
   line-height: 1.3;
-  color: var(--muted);
+  letter-spacing: -0.015em;
+  overflow-wrap: break-word;
 }
 
 .swap {
@@ -125,12 +132,6 @@
   font-size: 15px;
   line-height: 1.45;
   color: var(--ink);
-}
-
-.prompt {
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
 }
 
 .note {
@@ -298,6 +299,7 @@
 /* ── Feste Leiste ──────────────────────────────────────── */
 
 .bar {
+  position: relative;
   flex: none;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -344,6 +346,138 @@
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
+}
+
+/* Mittelknopf der Sitzung: rund, darunter eine Zeile für Namen oder «Ещё раз». */
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.under {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.underLabel {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.round {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--ink);
+  color: var(--bg);
+  animation: pop 200ms ease-out;
+}
+
+.round:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.round:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.9);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.again {
+  /* Touch-Ziel 44 px, die negativen Ränder halten die Zeile unter dem Knopf bei 32 px. */
+  min-height: 44px;
+  margin: -6px 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+
+/* Sprechblase: zeigt auf das Mikrofon und sagt, was jetzt zu tun ist. */
+.bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  max-width: calc(100% - 40px);
+  padding: 9px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: bubbleIn 220ms ease-out;
+  pointer-events: none;
+}
+
+.bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  border: 7px solid transparent;
+  border-top-color: var(--ink);
+  transform: translateX(-50%);
+}
+
+/* Während der Aufnahme orange; etwas abgedunkelt, damit weiße 15-px-Schrift 4,5 : 1 erreicht. */
+.bubbleLive {
+  --live: color-mix(in srgb, var(--accent) 82%, black);
+  background: var(--live);
+  color: var(--on-accent);
+}
+
+.bubbleLive::after {
+  border-top-color: var(--live);
+}
+
+@keyframes bubbleIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 360px) {
+  .bubble {
+    white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round,
+  .bubble {
+    animation: none;
+  }
 }
 
 /* ── Abschluss ─────────────────────────────────────────── */

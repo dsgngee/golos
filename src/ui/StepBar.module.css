@@ -9,9 +9,14 @@
   border-radius: var(--radius-round);
 }
 
-/* Erledigtes Segment als Knopf: sichtbar bleibt der Strich, die Tippfläche reicht nach oben bis an die Kopfzeile und nach unten über die Schrittzeile. */
+/*
+ * Erledigtes Segment als Knopf: Der Knopf selbst ist 44 px hoch (Touch-Ziel), negative Ränder halten die Leiste bei 4 px.
+ * Sichtbar bleibt nur der Strich (::before); die Fläche reicht nach oben bis an die Kopfzeile und nach unten über die Schrittzeile.
+ */
 .tap {
   position: relative;
+  height: 44px;
+  margin: -8px 0 -32px;
   padding: 0;
   border: 0;
   appearance: none;
@@ -19,10 +24,19 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.tap::after {
+.tap.done {
+  background: transparent;
+}
+
+.tap::before {
   content: '';
   position: absolute;
-  inset: -8px 0 -18px;
+  top: 8px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: var(--radius-round);
+  background: var(--ink);
 }
 
 .tap:active {

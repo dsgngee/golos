@@ -37,7 +37,10 @@ export interface Phrase {
   hanzi: string;
   syllables: Syllable[];
   ru: string;
+  /** Ort und Zweck als Etikett, «Ort · Zweck». */
   situation: string;
+  /** Situation als Satz für den ersten Schritt einer Phrase (Variante A). */
+  scene: string;
   hsk: HskLevel;
   attempts?: [Attempt, Attempt];
 }

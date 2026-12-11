@@ -17,8 +17,9 @@ test('ToneCurve has a Russian text equivalent for the highlighted syllable', () 
 
 test('PhraseText hides pinyin until revealed', () => {
   render(<PhraseText phrase={bank} reveal={{ hanzi: true, pinyin: false, ru: true }} size="stage" />);
-  expect(screen.getByText('Покажем после попытки')).toBeInTheDocument();
-  expect(screen.queryByText('háng')).toBeNull();
+  // Verdeckt heißt unscharf an Ort und Stelle und für Screenreader verborgen, darunter die Unterzeile.
+  expect(screen.getByText('Пиньинь — после попытки')).toBeInTheDocument();
+  expect(screen.getByText('háng').closest('[data-veiled]')).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('PhraseText shows pinyin as syllable spans when revealed', () => {

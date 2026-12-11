@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { playClip } from '../../audio/playClip';
 import { cancelSpeech, speak } from '../../audio/speech';
 import { t } from '../../content/ru';
@@ -12,8 +12,9 @@ import { useVoice, voiceLabel } from '../../store/voice';
 import { ActionSheet } from '../../ui/ActionSheet';
 import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/icons';
+import { MicButton } from '../../ui/MicButton';
 import { StepBar } from '../../ui/StepBar';
-import { BottomBar } from './BottomBar';
+import { BottomBar, RoundButton } from './BottomBar';
 import { canGoTo, CORRECTION_TRIES, initItem, reduce, SKIP_AFTER_UNRECOGNIZED, stepIndex, stepsOf, type ItemEvent } from './machine';
 import { prepareQueue, type SessionTarget } from './queue';
 import { SessionSummary } from './SessionSummary';
@@ -21,6 +22,9 @@ import { useSessionItem } from './sessionItem';
 import { Stage } from './Stage';
 import { useRecorder } from './useRecorder';
 import styles from './session.module.css';
+
+/** Zwei Tipps auf den Mittelknopf in kürzerem Abstand gelten als einer (Doppeltippen). */
+const DOUBLE_TAP_MS = 450;
 
 /** Sitzung als feste Bühne: Kopf, Bühne und Leiste bleiben, nur das Wechselfeld tauscht den Inhalt. */
 export function SessionFlow({ source }: { source: SessionSource }) {
@@ -35,7 +39,14 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   const myClips = useClips((s) => s.clips.filter((c) => c.phraseId === phraseId).length);
   const rec = useRecorder(phraseId);
   const [confirm, setConfirm] = useState(false);
-  const [outputDone, setOutputDone] = useState(true);
+  // Schritt `listen`: Die Phrase klingt gerade (`playing`) bzw. hat schon einmal geklungen (`heard`).
+  const [playing, setPlaying] = useState(false);
+  const [heard, setHeard] = useState(false);
+  // Jeder Schrittwechsel macht ältere Ausgaben ungültig, damit ihr Ende nicht den neuen Schritt verändert.
+  const playToken = useRef(0);
+  // Sperre gegen Doppeltippen: Der Mittelknopf wechselt seine Funktion, ein zweiter Tipp soll nicht die neue auslösen.
+  const lastPress = useRef(-Infinity);
+  const promptId = useId();
   const [silentNotice, setSilentNotice] = useState(false);
   const silentSeen = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -92,24 +103,22 @@ export function SessionFlow({ source }: { source: SessionSource }) {
     [voice, sampleRate],
   );
 
-  // `listen` und `reveal` sprechen beim Betreten einmal automatisch.
+  // `reveal` spricht beim Betreten einmal automatisch; in `listen` startet der Mittelknopf die Ausgabe.
   const step = item?.step;
   useEffect(() => {
     setSilentNotice(false);
     setMisses(0);
+    setPlaying(false);
+    setHeard(false);
+    playToken.current++;
     // Neuer Schritt beginnt oben; ging der Fokus mit dem alten Knopf verloren, bleibt er im Ablauf.
     const el = scrollRef.current;
     if (el) {
       el.scrollTop = 0;
       if (document.activeElement === document.body) el.focus({ preventScroll: true });
     }
-    if (!item || (step !== 'listen' && step !== 'reveal')) return;
-    let live = true;
-    setOutputDone(false);
-    void say(phraseById(item.phraseId).hanzi).then(() => live && setOutputDone(true));
-    return () => {
-      live = false;
-    };
+    if (!item || step !== 'reveal') return;
+    void say(phraseById(item.phraseId).hanzi);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phraseId, step]);
 
@@ -148,7 +157,8 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   const busy = rec.state === 'recording' || rec.state === 'processing';
   const micOn =
     item.step === 'speak' || item.step === 'final' || (item.step === 'correction' && item.correctionTries < CORRECTION_TRIES);
-  const mic = rec.state === 'recording' ? 'recording' : rec.state === 'processing' ? 'processing' : micOn ? 'idle' : 'disabled';
+  const micBlocked = rec.state === 'denied' || rec.state === 'unavailable';
+  const mic = rec.state === 'recording' ? 'recording' : rec.state === 'processing' ? 'processing' : micOn && !micBlocked ? 'idle' : 'disabled';
 
   const notices: string[] = [];
   if (item.lastGrade === 'unrecognized' && ['speak', 'correction', 'final'].includes(item.step)) notices.push(t.session.unrecognized);
@@ -165,13 +175,24 @@ export function SessionFlow({ source }: { source: SessionSource }) {
     });
     useStudy.getState().completeItem(item.phraseId, item.finalGrade ?? 'work', target);
   };
-  const onClose = () => (done > 0 || item.step !== 'context' ? setConfirm(true) : close());
+  const steps = stepsOf(item);
+  const onClose = () => (done > 0 || item.step !== steps[0] ? setConfirm(true) : close());
+  // Ausgabe der ganzen Phrase; im Schritt `listen` gilt sie danach als gehört.
+  const playPhrase = () => {
+    const token = playToken.current;
+    const inListen = item.step === 'listen';
+    if (inListen) setPlaying(true);
+    void say(phrase.hanzi).then(() => {
+      if (!inListen || token !== playToken.current) return;
+      setPlaying(false);
+      setHeard(true);
+    });
+  };
   const onClone = () => {
     if (item.kind === 'review' && item.step === 'speak') dispatch({ type: 'hint' });
-    void say(phrase.hanzi);
+    playPhrase();
   };
   // Tipp auf ein erledigtes Segment: zurück zu diesem Schritt. Während der Aufnahme bleibt die Leiste Anzeige.
-  const steps = stepsOf(item);
   const onStep = (i: number) => {
     cancelSpeech();
     dispatch({ type: 'goto', step: steps[i] });
@@ -181,11 +202,67 @@ export function SessionFlow({ source }: { source: SessionSource }) {
     if (last) void playClip(last.url);
   };
 
+  // Mittelknopf: der einzige Hauptknopf. Mikrofon, wenn gesprochen werden soll, sonst Hören bzw. Weiter.
+  const guard = (fn: () => void) => () => {
+    const now = Date.now();
+    if (now - lastPress.current < DOUBLE_TAP_MS) return;
+    lastPress.current = now;
+    fn();
+  };
+  const next = guard(() => dispatch({ type: 'next' }));
+  const round = (key: string, icon: 'play' | 'arrow' | 'wave', label: string, onPress: () => void, busy = false) => ({
+    center: <RoundButton key={key} icon={icon} label={label} onPress={onPress} busy={busy} />,
+    under: (
+      <span className={styles.underLabel} aria-hidden="true">
+        {label}
+      </span>
+    ),
+  });
+  const micPrompt = (text: string) => (mic === 'idle' ? { id: promptId, text } : undefined);
+  let bar: { center: ReactNode; under?: ReactNode; prompt?: { id: string; text: string; live?: boolean } };
+  if (busy || ['speak', 'final'].includes(item.step) || (item.step === 'correction' && item.correctionTries === 0)) {
+    const text = item.step === 'final' ? t.session.finalHint : item.step === 'correction' ? t.session.saySyllable : t.session.sayAloud;
+    bar = {
+      center: (
+        <MicButton
+          key="mic"
+          state={mic}
+          onPress={guard(() => (rec.state === 'recording' ? rec.stop() : rec.start()))}
+          level={rec.level}
+          pulse
+          describedBy={mic === 'idle' || mic === 'recording' ? promptId : undefined}
+        />
+      ),
+      prompt: mic === 'recording' ? { id: promptId, text: t.session.speakNow, live: true } : micPrompt(text),
+    };
+  } else if (item.step === 'listen') {
+    bar = heard
+      ? round('next', 'arrow', t.session.next, next)
+      : playing
+        ? round('playing', 'wave', t.session.listening, () => {}, true)
+        : round('listen', 'play', t.session.listen, guard(playPhrase));
+  } else if (item.step === 'correction') {
+    bar = round('next', 'arrow', t.session.next, next);
+    if (item.correctionTries < CORRECTION_TRIES && !micBlocked) {
+      bar.under = (
+        <button type="button" className={styles.again} onClick={guard(() => rec.start())}>
+          <Icon name="mic" size={16} />
+          {t.session.again}
+        </button>
+      );
+    }
+  } else if (item.step === 'next') {
+    bar = round('complete', 'arrow', done + 1 >= total ? t.session.finish : t.session.nextPhrase, guard(complete));
+  } else {
+    bar = round('next', 'arrow', t.session.next, next);
+  }
+
   return (
     <>
       <Head onClose={onClose} counter={t.session.phraseOf(done + 1, total)}>
         <StepBar
           index={stepIndex(item)}
+          total={steps.length}
           onSelect={busy ? undefined : onStep}
           canSelect={(i) => canGoTo(item, steps[i])}
           stepName={(i) => t.session.steps[steps[i]]}
@@ -196,15 +273,11 @@ export function SessionFlow({ source }: { source: SessionSource }) {
         <Stage
           item={item}
           phrase={phrase}
-          isLast={done + 1 >= total}
-          busy={busy}
-          outputDone={outputDone}
+          heard={heard}
           notices={notices}
           attempt={attempt}
-          micBlocked={rec.state === 'denied' || rec.state === 'unavailable'}
+          micBlocked={micBlocked}
           offerSkip={misses >= SKIP_AFTER_UNRECOGNIZED || rec.state === 'error'}
-          onNext={() => dispatch({ type: 'next' })}
-          onComplete={complete}
           onSkipRecording={() => {
             setAttempt((a) => a + 1);
             setMisses(0);
@@ -224,6 +297,9 @@ export function SessionFlow({ source }: { source: SessionSource }) {
         level={rec.level}
         onMe={onMe}
         meEnabled={myClips > 0}
+        center={bar.center}
+        under={bar.under}
+        prompt={bar.prompt}
       />
       <ActionSheet
         open={confirm}

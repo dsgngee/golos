@@ -3,7 +3,8 @@ import type { ItemKind, QueueItem } from './schedule';
 
 export type StepId = 'context' | 'listen' | 'speak' | 'reveal' | 'analysis' | 'correction' | 'final' | 'next';
 
-export const STEPS_NEW: StepId[] = ['context', 'listen', 'speak', 'analysis', 'correction', 'final', 'next'];
+/** Neue Phrase: Situation und Hören sind ein Schritt (`listen`), es gibt also kein `context`. */
+export const STEPS_NEW: StepId[] = ['listen', 'speak', 'analysis', 'correction', 'final', 'next'];
 export const STEPS_REVIEW: StepId[] = ['context', 'speak', 'reveal', 'analysis', 'correction', 'final', 'next'];
 export const CORRECTION_TRIES = 3;
 /**
@@ -32,7 +33,7 @@ export type ItemEvent =
   | { type: 'goto'; step: StepId };
 
 export function initItem(q: QueueItem): ItemState {
-  return { phraseId: q.phraseId, kind: q.kind, step: 'context', usedHint: false, correctionTries: 0, clipIds: [] };
+  return { phraseId: q.phraseId, kind: q.kind, step: q.kind === 'new' ? 'listen' : 'context', usedHint: false, correctionTries: 0, clipIds: [] };
 }
 
 /** Bewertung eines Versuchs; ein genutzter Hinweis verhindert 'good'. */
@@ -55,7 +56,7 @@ export function reduce(s: ItemState, e: ItemEvent, ctx: { phrase: Phrase; forceU
   if (e.type === 'next') {
     switch (s.step) {
       case 'context':
-        return { ...s, step: s.kind === 'new' ? 'listen' : 'speak' };
+        return { ...s, step: 'speak' };
       case 'listen':
         return { ...s, step: 'speak' };
       case 'reveal':

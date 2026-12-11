@@ -149,7 +149,8 @@ describe('phrases', () => {
     expect(p.hanzi).toBe('我想办一张银行卡');
     expect(p.syllables.map((s) => s.py).join(' ')).toBe('wǒ xiǎng bàn yì zhāng yín háng kǎ');
     expect(p.ru).toBe('Я хочу оформить банковскую карту.');
-    expect(p.situation).toBe('В банке · открыть счёт');
+    expect(p.situation).toBe('В банке · оформить карту');
+    expect(p.scene).toBe('Вы хотите оформить банковскую карту.');
     expect(p.attempts?.[0]).toMatchObject({
       grade: 'work',
       focus: { syllable: 6, kind: 'tone', text: 'háng — тон должен идти вверх, а у вас он падает', pair: ['háng', 'hàng'] },

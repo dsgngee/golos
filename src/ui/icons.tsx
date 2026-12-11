@@ -13,6 +13,7 @@ export type IconName =
   | 'search'
   | 'more'
   | 'back'
+  | 'arrow'
   | 'chevronDown'
   | 'chevronRight'
   | 'moon'
@@ -89,6 +90,7 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   back: <path d="M15 5l-7 7 7 7" />,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
   chevronDown: <path d="M6 9l6 6 6-6" />,
   chevronRight: <path d="M9 6l6 6-6 6" />,
   moon: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" />,

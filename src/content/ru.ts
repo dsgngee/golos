@@ -289,7 +289,12 @@ export const t = {
     hard: 'трудно',
   },
   session: {
-    revealLater: 'Покажем после попытки',
+    /** Unterzeile unter verdeckten (unscharfen) Teilen einer Phrase, z. B. «Пиньинь и перевод — после попытки». */
+    veiled: (parts: ('hanzi' | 'pinyin' | 'ru')[]) => {
+      const names = { hanzi: 'иероглифы', pinyin: 'пиньинь', ru: 'перевод' };
+      const list = parts.map((p) => names[p]).join(' и ');
+      return `${list.charAt(0).toUpperCase()}${list.slice(1)} — после попытки`;
+    },
     record: 'Записать',
     stop: 'Остановить запись',
     processing: 'Обрабатываем запись',
@@ -309,12 +314,16 @@ export const t = {
     stepLabel: (n: number, name: string) => `${n} · ${name}`,
     goToStep: (n: number, name: string) => `Вернуться к шагу ${n}: ${name}`,
     next: 'Дальше',
-    contextNew: 'Сначала послушайте, как звучит фраза. Потом повторите её вслух.',
     contextReview: 'Повторение. Вспомните, как сказать это по-китайски, и произнесите вслух.',
-    listenHint: 'Послушайте фразу. Пиньинь и перевод покажем после вашей попытки.',
-    sayAloud: 'Повторите вслух',
+    listenHint: 'Сначала послушайте, как звучит фраза.',
+    listenAgain: 'Можно послушать ещё раз или идти дальше.',
+    listen: 'Послушать',
+    listening: 'Звучит фраза',
+    sayAloud: 'Скажите фразу вслух',
+    saySyllable: 'Скажите этот слог',
+    speakNow: 'Говорите… Нажмите, чтобы закончить',
+    again: 'Ещё раз',
     sayFromMemory: (ru: string) => `Скажите по-китайски: ${ru}`,
-    micHint: 'Нажмите на микрофон, скажите фразу и нажмите ещё раз',
     revealHint: 'Так звучит фраза',
     finalHint: 'Теперь скажите всю фразу ещё раз',
     unrecognized: 'Не расслышали. Попробуйте ближе к микрофону',

@@ -33,6 +33,7 @@ export const phrases: Phrase[] = [
     syllables: [y('nǐ', 3, 2), y('hǎo', 3), y('hěn', 3), y('gāo', 1), y('xìng', 4), y('rèn', 4), y('shi', 5), y('nín', 2)],
     ru: 'Здравствуйте! Очень приятно познакомиться.',
     situation: 'Знакомство · первая встреча',
+    scene: 'Вы впервые встречаете нового знакомого.',
     hsk: 1,
     attempts: [
       {
@@ -50,6 +51,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('shì', 4), y('cóng', 2), y('é', 2), y('luó', 2), y('sī', 1), y('lái', 2), y('de', 5)],
     ru: 'Я из России.',
     situation: 'Знакомство · откуда вы',
+    scene: 'Вас спрашивают, откуда вы.',
     hsk: 2,
     attempts: [
       {
@@ -67,6 +69,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('gāng', 1), y('lái', 2), y('zhōng', 1), y('guó', 2)],
     ru: 'Я недавно в Китае.',
     situation: 'Знакомство · о себе',
+    scene: 'Вы рассказываете о себе: вы недавно приехали.',
     hsk: 2,
     attempts: [good({}, [3, 1, 2, 1, 2]), good()],
   },
@@ -76,6 +79,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('de', 5), y('zhōng', 1), y('wén', 2), y('bú', 2), y('tài', 4), y('hǎo', 3)],
     ru: 'Я не очень хорошо говорю по-китайски.',
     situation: 'Знакомство · о языке',
+    scene: 'Вы предупреждаете, что пока плохо говорите по-китайски.',
     hsk: 1,
     attempts: [
       {
@@ -101,6 +105,7 @@ export const phrases: Phrase[] = [
     syllables: [y('qǐng', 3), y('shuō', 1), y('màn', 4), y('yì', 4), y('diǎn', 3)],
     ru: 'Говорите, пожалуйста, помедленнее.',
     situation: 'Разговор · не успеваете за собеседником',
+    scene: 'Собеседник говорит слишком быстро.',
     hsk: 2,
     attempts: [
       {
@@ -118,6 +123,7 @@ export const phrases: Phrase[] = [
     syllables: [y('qǐng', 3), y('zài', 4), y('shuō', 1), y('yí', 2), y('biàn', 4)],
     ru: 'Повторите, пожалуйста, ещё раз.',
     situation: 'Разговор · не расслышали',
+    scene: 'Вы не расслышали, что вам сказали.',
     hsk: 2,
     attempts: [good({}, [3, 4, 1, 2, 4]), good()],
   },
@@ -127,6 +133,7 @@ export const phrases: Phrase[] = [
     syllables: [y('duì', 4), y('bu', 5), y('qǐ', 3), y('wǒ', 3), y('tīng', 1), y('bu', 5), y('dǒng', 3)],
     ru: 'Извините, я не понимаю.',
     situation: 'Разговор · не понимаете',
+    scene: 'Вы не понимаете, что вам говорят.',
     hsk: 2,
     attempts: [
       {
@@ -150,6 +157,7 @@ export const phrases: Phrase[] = [
     syllables: [y('qǐng', 3), y('wèn', 4), y('xǐ', 3, 2), y('shǒu', 3), y('jiān', 1), y('zài', 4), y('nǎ', 3, 2), y('lǐ', 3)],
     ru: 'Скажите, пожалуйста, где туалет?',
     situation: 'В городе · найти туалет',
+    scene: 'Вы в городе и ищете туалет.',
     hsk: 1,
     attempts: [
       {
@@ -174,6 +182,7 @@ export const phrases: Phrase[] = [
     syllables: [y('shī', 1), y('fu', 5), y('qǐng', 3), y('qù', 4), y('zhè', 4), y('ge', 5), y('dì', 4), y('zhǐ', 3)],
     ru: 'Отвезите, пожалуйста, по этому адресу.',
     situation: 'Такси · показываете адрес',
+    scene: 'Вы садитесь в такси и показываете водителю адрес.',
     hsk: 2,
     attempts: [
       {
@@ -191,6 +200,7 @@ export const phrases: Phrase[] = [
     syllables: [y('dào', 4), y('jī', 1), y('chǎng', 3), y('yào', 4), y('duō', 1), y('cháng', 2), y('shí', 2), y('jiān', 1)],
     ru: 'Сколько ехать до аэропорта?',
     situation: 'Такси · дорога в аэропорт',
+    scene: 'Вы едете в аэропорт и хотите знать, сколько ехать.',
     hsk: 2,
     attempts: [
       {
@@ -208,6 +218,7 @@ export const phrases: Phrase[] = [
     syllables: [y('qǐng', 3), y('zài', 4), y('zhè', 4), y('lǐ', 3), y('tíng', 2), y('chē', 1)],
     ru: 'Остановите, пожалуйста, здесь.',
     situation: 'Такси · приехали',
+    scene: 'Вы приехали и просите водителя остановиться.',
     hsk: 1,
     attempts: [good({}, [3, 4, 4, 3, 2, 1]), good()],
   },
@@ -217,6 +228,7 @@ export const phrases: Phrase[] = [
     syllables: [y('kě', 3, 2), y('yǐ', 3), y('yòng', 4), y('wēi', 1), y('xìn', 4), y('fù', 4), y('qián', 2), y('ma', 5)],
     ru: 'Можно заплатить через WeChat?',
     situation: 'Такси · оплата',
+    scene: 'Пора платить за такси, а у вас только WeChat.',
     hsk: 2,
     attempts: [
       {
@@ -235,7 +247,8 @@ export const phrases: Phrase[] = [
     hanzi: '我想办一张银行卡',
     syllables: [y('wǒ', 3, 2), y('xiǎng', 3), y('bàn', 4), y('yì', 4), y('zhāng', 1), y('yín', 2), y('háng', 2), y('kǎ', 3)],
     ru: 'Я хочу оформить банковскую карту.',
-    situation: 'В банке · открыть счёт',
+    situation: 'В банке · оформить карту',
+    scene: 'Вы хотите оформить банковскую карту.',
     hsk: 2,
     attempts: [
       {
@@ -253,6 +266,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3, 2), y('xiǎng', 3), y('kāi', 1), y('yí', 2), y('gè', 4), y('zhàng', 4), y('hù', 4)],
     ru: 'Я хочу открыть счёт.',
     situation: 'В банке · открыть счёт',
+    scene: 'Вы пришли в банк, чтобы открыть счёт.',
     hsk: 2,
     attempts: [good({}, [2, 3, 1, 2, 4, 4, 4]), good()],
   },
@@ -262,6 +276,7 @@ export const phrases: Phrase[] = [
     syllables: [y('zhè', 4), y('shì', 4), y('wǒ', 3), y('de', 5), y('hù', 4), y('zhào', 4)],
     ru: 'Вот мой паспорт.',
     situation: 'В банке · документы',
+    scene: 'Сотрудник банка просит документы.',
     hsk: 2,
     attempts: [
       {
@@ -285,6 +300,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('méi', 2), y('yǒu', 3), y('zhōng', 1), y('guó', 2), y('shǒu', 3), y('jī', 1), y('hào', 4)],
     ru: 'У меня нет китайского номера телефона.',
     situation: 'В банке · контактные данные',
+    scene: 'Банк просит номер телефона, а китайского у вас нет.',
     hsk: 2,
     attempts: [
       {
@@ -306,6 +322,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('yào', 4), y('huàn', 4), y('qián', 2)],
     ru: 'Мне нужно обменять деньги.',
     situation: 'В банке · обмен валюты',
+    scene: 'Вам нужно поменять рубли на юани.',
     hsk: 2,
     attempts: [
       {
@@ -323,6 +340,7 @@ export const phrases: Phrase[] = [
     syllables: [y('kǎ', 3), y('shén', 2), y('me', 5), y('shí', 2), y('hou', 5), y('néng', 2), y('ná', 2), y('dào', 4)],
     ru: 'Когда можно будет получить карту?',
     situation: 'В банке · срок выпуска карты',
+    scene: 'Вы хотите узнать, когда будет готова карта.',
     hsk: 2,
     attempts: [good({ fluency: 'mid' }, [3, 2, 5, 2, 5, 2, 2, 4]), good()],
   },
@@ -334,6 +352,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3, 2), y('xiǎng', 3), y('zū', 1), y('yí', 2), y('tào', 4), y('gōng', 1), y('yù', 4)],
     ru: 'Я хочу снять квартиру.',
     situation: 'Аренда · звонок агенту',
+    scene: 'Вы звоните агенту, потому что ищете квартиру.',
     hsk: 2,
     attempts: [
       {
@@ -351,6 +370,7 @@ export const phrases: Phrase[] = [
     syllables: [y('yí', 2), y('gè', 4), y('yuè', 4), y('fáng', 2), y('zū', 1), y('duō', 1), y('shao', 5), y('qián', 2)],
     ru: 'Сколько стоит аренда в месяц?',
     situation: 'Аренда · цена',
+    scene: 'Вы спрашиваете агента о цене аренды.',
     hsk: 2,
     attempts: [
       {
@@ -368,6 +388,7 @@ export const phrases: Phrase[] = [
     syllables: [y('lí', 2), y('dì', 4), y('tiě', 3), y('zhàn', 4), y('yuǎn', 3), y('ma', 5)],
     ru: 'Это далеко от метро?',
     situation: 'Аренда · расположение',
+    scene: 'Вы хотите знать, удобно ли добираться до метро.',
     hsk: 2,
     attempts: [good({}, [2, 4, 3, 4, 3, 5]), good()],
   },
@@ -377,6 +398,7 @@ export const phrases: Phrase[] = [
     syllables: [y('kě', 3, 2), y('yǐ', 3), y('kàn', 4), y('kan', 5), y('fáng', 2), y('zi', 5), y('ma', 5)],
     ru: 'Можно посмотреть квартиру?',
     situation: 'Аренда · просмотр',
+    scene: 'Квартира понравилась по фото, и вы хотите её увидеть.',
     hsk: 2,
     attempts: [good({}, [2, 3, 4, 5, 2, 5, 5]), good()],
   },
@@ -386,6 +408,7 @@ export const phrases: Phrase[] = [
     syllables: [y('yā', 1), y('jīn', 1), y('shì', 4), y('duō', 1), y('shao', 5)],
     ru: 'Какой нужен залог?',
     situation: 'Аренда · условия',
+    scene: 'Вы обсуждаете с агентом условия аренды.',
     hsk: 2,
     attempts: [good({ rhythm: 'mid' }, [1, 1, 4, 1, 5]), good()],
   },
@@ -395,6 +418,7 @@ export const phrases: Phrase[] = [
     syllables: [y('shén', 2), y('me', 5), y('shí', 2), y('hou', 5), y('kě', 3, 2), y('yǐ', 3), y('rù', 4), y('zhù', 4)],
     ru: 'Когда можно заселиться?',
     situation: 'Аренда · дата въезда',
+    scene: 'Вы договариваетесь о дате въезда.',
     hsk: 2,
     attempts: [
       {
@@ -420,6 +444,7 @@ export const phrases: Phrase[] = [
     syllables: [y('yí', 2), y('gòng', 4), y('duō', 1), y('shao', 5), y('qián', 2)],
     ru: 'Сколько всего?',
     situation: 'Покупки · на кассе',
+    scene: 'Вы на кассе и хотите узнать сумму.',
     hsk: 2,
   },
   {
@@ -428,6 +453,7 @@ export const phrases: Phrase[] = [
     syllables: [y('néng', 2), y('pián', 2), y('yi', 5), y('yì', 4), y('diǎn', 3), y('ma', 5)],
     ru: 'Можно немного дешевле?',
     situation: 'Рынок · торгуетесь',
+    scene: 'Вы на рынке и торгуетесь.',
     hsk: 2,
   },
   {
@@ -436,6 +462,7 @@ export const phrases: Phrase[] = [
     syllables: [y('píng', 2), y('guǒ', 3), y('duō', 1), y('shao', 5), y('qián', 2), y('yì', 4), y('jīn', 1)],
     ru: 'Почём полкило яблок?',
     situation: 'Рынок · фрукты',
+    scene: 'Вы на рынке и спрашиваете цену фруктов.',
     hsk: 1,
   },
   {
@@ -444,6 +471,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('méi', 2), y('yǒu', 3), y('líng', 2), y('qián', 2)],
     ru: 'У меня нет мелочи.',
     situation: 'Покупки · оплата',
+    scene: 'Вы платите, а мелких денег у вас нет.',
     hsk: 2,
   },
   {
@@ -452,6 +480,7 @@ export const phrases: Phrase[] = [
     syllables: [y('xiàn', 4), y('zài', 4), y('jǐ', 3, 2), y('diǎn', 3)],
     ru: 'Который час?',
     situation: 'На улице · узнать время',
+    scene: 'Вы на улице, а телефон разрядился.',
     hsk: 1,
   },
   {
@@ -460,6 +489,7 @@ export const phrases: Phrase[] = [
     syllables: [y('jīn', 1), y('tiān', 1), y('jǐ', 3), y('hào', 4)],
     ru: 'Какое сегодня число?',
     situation: 'Календарь · дата',
+    scene: 'Вы заполняете бланк и не помните дату.',
     hsk: 1,
   },
 
@@ -470,6 +500,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3, 2), y('xiǎng', 3), y('jì', 4), y('yí', 2), y('gè', 4), y('bāo', 1), y('guǒ', 3)],
     ru: 'Я хочу отправить посылку.',
     situation: 'На почте · отправка',
+    scene: 'Вы пришли на почту с коробкой.',
     hsk: 2,
   },
   {
@@ -478,6 +509,7 @@ export const phrases: Phrase[] = [
     syllables: [y('jì', 4), y('dào', 4), y('é', 2), y('luó', 2), y('sī', 1), y('yào', 4), y('duō', 1), y('shao', 5), y('qián', 2)],
     ru: 'Сколько стоит отправить в Россию?',
     situation: 'На почте · цена',
+    scene: 'Вы узнаёте, сколько стоит отправка в Россию.',
     hsk: 2,
   },
   {
@@ -486,6 +518,7 @@ export const phrases: Phrase[] = [
     syllables: [y('dà', 4), y('gài', 4), y('jǐ', 3), y('tiān', 1), y('néng', 2), y('dào', 4)],
     ru: 'Примерно за сколько дней дойдёт?',
     situation: 'На почте · срок доставки',
+    scene: 'Вы хотите знать, когда посылка дойдёт.',
     hsk: 2,
   },
   {
@@ -494,6 +527,7 @@ export const phrases: Phrase[] = [
     syllables: [y('kě', 3, 2), y('yǐ', 3), y('yòng', 4), y('zhī', 1), y('fù', 4), y('bǎo', 3), y('ma', 5)],
     ru: 'Можно оплатить через Alipay?',
     situation: 'На почте · оплата',
+    scene: 'Вы хотите оплатить отправку телефоном.',
     hsk: 2,
   },
 
@@ -504,6 +538,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3), y('tóu', 2), y('téng', 2)],
     ru: 'У меня болит голова.',
     situation: 'В аптеке · симптомы',
+    scene: 'Вы в аптеке и описываете симптомы.',
     hsk: 2,
   },
   {
@@ -512,6 +547,7 @@ export const phrases: Phrase[] = [
     syllables: [y('wǒ', 3, 2), y('hǎo', 3), y('xiàng', 4), y('fā', 1), y('shāo', 1), y('le', 5)],
     ru: 'Кажется, у меня температура.',
     situation: 'В аптеке · симптомы',
+    scene: 'Вы в аптеке и плохо себя чувствуете.',
     hsk: 2,
   },
   {
@@ -520,6 +556,7 @@ export const phrases: Phrase[] = [
     syllables: [y('yǒu', 3, 2), y('gǎn', 3), y('mào', 4), y('yào', 4), y('ma', 5)],
     ru: 'Есть лекарство от простуды?',
     situation: 'В аптеке · лекарство',
+    scene: 'Вы простыли и ищете лекарство.',
     hsk: 2,
   },
   {
@@ -528,6 +565,7 @@ export const phrases: Phrase[] = [
     syllables: [y('yì', 4), y('tiān', 1), y('chī', 1), y('jǐ', 3), y('cì', 4)],
     ru: 'Сколько раз в день его принимать?',
     situation: 'В аптеке · как принимать',
+    scene: 'Вы уточняете, как принимать лекарство.',
     hsk: 2,
   },
 ];

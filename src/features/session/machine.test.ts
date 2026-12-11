@@ -32,8 +32,6 @@ function withGrades(g0: 'good' | 'work', g1: 'good' | 'work'): Phrase {
 describe('Zustandsmaschine der Sitzung', () => {
   it('neue Phrase bank-card, Glückspfad', () => {
     let s = initItem({ phraseId: 'bank-card', kind: 'new' });
-    expect(s.step).toBe('context');
-    s = run(s, [next]);
     expect(s.step).toBe('listen');
     s = run(s, [next]);
     expect(s.step).toBe('speak');
@@ -55,13 +53,13 @@ describe('Zustandsmaschine der Sitzung', () => {
 
   it('erster Versuch good springt von analysis direkt zu final', () => {
     const p = withGrades('good', 'good');
-    const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, next, rec(), next], p);
+    const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, rec(), next], p);
     expect(s.firstGrade).toBe('good');
     expect(s.step).toBe('final');
   });
 
   it('silent in speak: Schritt bleibt, unrecognized, kein Clip', () => {
-    let s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next]);
+    let s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next]);
     s = reduce(s, { type: 'recorded', silent: true, clipId: 'x' }, ok(bank));
     expect(s.step).toBe('speak');
     expect(s.lastGrade).toBe('unrecognized');
@@ -69,7 +67,7 @@ describe('Zustandsmaschine der Sitzung', () => {
   });
 
   it('forceUnrecognized: Schritt bleibt, unrecognized', () => {
-    let s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next]);
+    let s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next]);
     s = reduce(s, rec('x'), { phrase: bank, forceUnrecognized: true });
     expect(s.step).toBe('speak');
     expect(s.lastGrade).toBe('unrecognized');
@@ -87,7 +85,7 @@ describe('Zustandsmaschine der Sitzung', () => {
   });
 
   it('revealFor', () => {
-    const n = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next]);
+    const n = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next]);
     expect(revealFor(n)).toEqual({ hanzi: true, pinyin: false, ru: false });
     const r = run(initItem({ phraseId: 'bank-card', kind: 'review' }), [next]);
     expect(revealFor(r)).toEqual({ hanzi: false, pinyin: false, ru: true });
@@ -114,17 +112,16 @@ describe('Zustandsmaschine der Sitzung', () => {
 
   it('attempts[1] work gibt finalGrade work', () => {
     const p = withGrades('work', 'work');
-    const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, next, rec(), next, rec(), next, rec()], p);
+    const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, rec(), next, rec(), next, rec()], p);
     expect(s.step).toBe('next');
     expect(s.finalGrade).toBe('work');
   });
 
-  it('stepIndex bei final ist 5 für beide Arten', () => {
-    for (const kind of ['new', 'review'] as ItemKind[]) {
-      const s = { ...initItem({ phraseId: 'bank-card', kind }), step: 'final' as const };
-      expect(stepIndex(s)).toBe(5);
-    }
-    expect(STEPS_NEW).toHaveLength(7);
+  it('stepIndex bei final: 4 für neue Phrasen (ohne context), 5 in der Wiederholung', () => {
+    const final = (kind: ItemKind) => ({ ...initItem({ phraseId: 'bank-card', kind }), step: 'final' as const });
+    expect(stepIndex(final('new'))).toBe(4);
+    expect(stepIndex(final('review'))).toBe(5);
+    expect(STEPS_NEW).toHaveLength(6);
     expect(STEPS_REVIEW).toHaveLength(7);
   });
 
@@ -132,7 +129,7 @@ describe('Zustandsmaschine der Sitzung', () => {
     const c = initItem({ phraseId: 'bank-card', kind: 'new' });
     expect(reduce(c, rec(), ok(bank))).toBe(c);
     expect(reduce(c, { type: 'hint' }, ok(bank))).toBe(c);
-    const sp = run(c, [next, next]);
+    const sp = run(c, [next]);
     expect(reduce(sp, next, ok(bank))).toBe(sp);
     expect(reduce(sp, { type: 'hint' }, ok(bank))).toBe(sp);
     const fin = { ...sp, step: 'final' as const };
@@ -152,7 +149,7 @@ describe('Zustandsmaschine der Sitzung', () => {
   });
 
   it('restart setzt auf Schritt 1 zurück', () => {
-    const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next, rec('a')]);
+    const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, rec('a')]);
     const r = reduce(s, { type: 'restart' }, ok(bank));
     expect(r).toEqual(initItem({ phraseId: 'bank-card', kind: 'new' }));
   });
@@ -160,9 +157,9 @@ describe('Zustandsmaschine der Sitzung', () => {
     const go = (step: ItemState['step']): ItemEvent => ({ type: 'goto', step });
 
     it('geht nur zurück, nie auf den aktuellen oder einen späteren Schritt', () => {
-      const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next]);
+      const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next]);
       expect(s.step).toBe('speak');
-      expect(canGoTo(s, 'context')).toBe(true);
+      expect(canGoTo(s, 'context')).toBe(false);
       expect(canGoTo(s, 'listen')).toBe(true);
       expect(canGoTo(s, 'speak')).toBe(false);
       expect(canGoTo(s, 'analysis')).toBe(false);
@@ -173,7 +170,7 @@ describe('Zustandsmaschine der Sitzung', () => {
 
     it('übersprungene Korrektur ist kein Ziel', () => {
       const p = withGrades('good', 'good');
-      const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, next, rec(), next], p);
+      const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, rec(), next], p);
       expect(s.step).toBe('final');
       expect(canGoTo(s, 'correction')).toBe(false);
       expect(reduce(s, go('correction'), ok(p))).toBe(s);
@@ -181,7 +178,7 @@ describe('Zustandsmaschine der Sitzung', () => {
     });
 
     it('zurück vor die Aufnahme löscht Bewertungen und Korrekturen, Aufnahmen bleiben', () => {
-      const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next, rec('c1'), next, rec('c2'), next, rec('c3')]);
+      const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, rec('c1'), next, rec('c2'), next, rec('c3')]);
       expect(s.step).toBe('next');
       const r = reduce(s, go('listen'), ok(bank));
       expect(r.step).toBe('listen');
