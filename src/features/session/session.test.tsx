@@ -221,6 +221,34 @@ test('«Дальше» in «listen» only becomes active once the output has fin
   expect(btn(t.session.next)).toBeEnabled();
 });
 
+test('done segments of the step bar lead back; open ones and the current one are no buttons', async () => {
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  const goTo = (n: number, step: keyof typeof t.session.steps) => t.session.goToStep(n, t.session.steps[step]);
+  expect(screen.queryByRole('button', { name: /Вернуться к шагу/ })).toBeNull();
+  click(t.session.next);
+  await flush();
+  click(t.session.next);
+  await flush();
+  await record(); // speak → analysis
+  expect(screen.getByText(stepLabel(4, 'analysis'))).toBeInTheDocument();
+  expect(screen.getAllByRole('button', { name: /Вернуться к шагу/ })).toHaveLength(3);
+  expect(screen.getByText(phraseById('bank-card').ru)).toBeInTheDocument();
+  speech.speak.mockClear();
+  speech.cancelSpeech.mockClear();
+  click(goTo(2, 'listen'));
+  await flush();
+  expect(speech.cancelSpeech).toHaveBeenCalled();
+  expect(screen.getByText(stepLabel(2, 'listen'))).toBeInTheDocument();
+  expect(speech.speak).toHaveBeenCalledTimes(1); // «listen» spricht beim Betreten wieder
+  expect(screen.queryByText(phraseById('bank-card').ru)).toBeNull(); // Übersetzung wieder verdeckt
+  expect(btn(t.session.me)).toBeEnabled(); // die Aufnahme bleibt
+  click(goTo(1, 'context'));
+  await flush();
+  expect(screen.getByText(stepLabel(1, 'context'))).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /Вернуться к шагу/ })).toBeNull();
+});
+
 test('a new phrase played through completely lands in the review plan (practice slot only)', async () => {
   expect(useStudy.getState().review['bank-card']).toBeUndefined();
   open({ type: 'scenario', id: 'bank' });

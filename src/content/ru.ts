@@ -307,6 +307,7 @@ export const t = {
       next: 'План',
     },
     stepLabel: (n: number, name: string) => `${n} · ${name}`,
+    goToStep: (n: number, name: string) => `Вернуться к шагу ${n}: ${name}`,
     next: 'Дальше',
     contextNew: 'Сначала послушайте, как звучит фраза. Потом повторите её вслух.',
     contextReview: 'Повторение. Вспомните, как сказать это по-китайски, и произнесите вслух.',

@@ -28,7 +28,8 @@ export type ItemEvent =
   | { type: 'next' }
   | { type: 'hint' }
   | { type: 'recorded'; silent: boolean; clipId?: string }
-  | { type: 'restart' };
+  | { type: 'restart' }
+  | { type: 'goto'; step: StepId };
 
 export function initItem(q: QueueItem): ItemState {
   return { phraseId: q.phraseId, kind: q.kind, step: 'context', usedHint: false, correctionTries: 0, clipIds: [] };
@@ -44,6 +45,8 @@ const RECORDING_STEPS: StepId[] = ['speak', 'correction', 'final'];
 
 export function reduce(s: ItemState, e: ItemEvent, ctx: { phrase: Phrase; forceUnrecognized: boolean }): ItemState {
   if (e.type === 'restart') return initItem({ phraseId: s.phraseId, kind: s.kind });
+
+  if (e.type === 'goto') return goTo(s, e.step);
 
   if (e.type === 'hint') {
     return s.kind === 'review' && s.step === 'speak' ? { ...s, usedHint: true } : s;
@@ -88,8 +91,37 @@ export function reduce(s: ItemState, e: ItemEvent, ctx: { phrase: Phrase; forceU
   }
 }
 
+export const stepsOf = (s: ItemState) => (s.kind === 'new' ? STEPS_NEW : STEPS_REVIEW);
+
+/** Zurück geht es nur zu einem erledigten Schritt; die übersprungene Korrektur (erster Versuch good) zählt nicht dazu. */
+export function canGoTo(s: ItemState, step: StepId): boolean {
+  const steps = stepsOf(s);
+  const target = steps.indexOf(step);
+  if (target < 0 || target >= steps.indexOf(s.step)) return false;
+  return !(step === 'correction' && s.firstGrade === 'good');
+}
+
+/**
+ * Sprung zurück: Alles, was ab dem Zielschritt entstanden ist, wird verworfen, damit der Schritt wie beim ersten Mal läuft.
+ * Aufnahmen bleiben (zum Nachhören über `t.session.me`). Wer in der Wiederholung die Antwort schon gesehen hat, versucht es danach mit Hinweis.
+ */
+function goTo(s: ItemState, step: StepId): ItemState {
+  if (!canGoTo(s, step)) return s;
+  const steps = stepsOf(s);
+  const target = steps.indexOf(step);
+  const before = (id: StepId) => target <= steps.indexOf(id);
+  const sawAnswer = s.kind === 'review' && stepIndex(s) > steps.indexOf('reveal');
+  let next: ItemState = { ...s, step };
+  if (before('speak')) {
+    next = { ...next, firstGrade: undefined, lastGrade: undefined, usedHint: s.usedHint || sawAnswer };
+  }
+  if (before('correction')) next = { ...next, correctionTries: 0, lastGrade: next.firstGrade };
+  if (before('final')) next = { ...next, finalGrade: undefined };
+  return next;
+}
+
 export function stepIndex(s: ItemState): number {
-  return (s.kind === 'new' ? STEPS_NEW : STEPS_REVIEW).indexOf(s.step);
+  return stepsOf(s).indexOf(s.step);
 }
 
 export function revealFor(s: ItemState): { hanzi: boolean; pinyin: boolean; ru: boolean } {

@@ -14,7 +14,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/icons';
 import { StepBar } from '../../ui/StepBar';
 import { BottomBar } from './BottomBar';
-import { CORRECTION_TRIES, initItem, reduce, SKIP_AFTER_UNRECOGNIZED, stepIndex, type ItemEvent } from './machine';
+import { canGoTo, CORRECTION_TRIES, initItem, reduce, SKIP_AFTER_UNRECOGNIZED, stepIndex, stepsOf, type ItemEvent } from './machine';
 import { prepareQueue, type SessionTarget } from './queue';
 import { SessionSummary } from './SessionSummary';
 import { useSessionItem } from './sessionItem';
@@ -170,6 +170,12 @@ export function SessionFlow({ source }: { source: SessionSource }) {
     if (item.kind === 'review' && item.step === 'speak') dispatch({ type: 'hint' });
     void say(phrase.hanzi);
   };
+  // Tipp auf ein erledigtes Segment: zurück zu diesem Schritt. Während der Aufnahme bleibt die Leiste Anzeige.
+  const steps = stepsOf(item);
+  const onStep = (i: number) => {
+    cancelSpeech();
+    dispatch({ type: 'goto', step: steps[i] });
+  };
   const onMe = () => {
     const last = useClips.getState().forPhrase(item.phraseId).at(-1);
     if (last) void playClip(last.url);
@@ -178,7 +184,12 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   return (
     <>
       <Head onClose={onClose} counter={t.session.phraseOf(done + 1, total)}>
-        <StepBar index={stepIndex(item)} />
+        <StepBar
+          index={stepIndex(item)}
+          onSelect={busy ? undefined : onStep}
+          canSelect={(i) => canGoTo(item, steps[i])}
+          stepName={(i) => t.session.steps[steps[i]]}
+        />
         <span className={styles.stepLabel}>{t.session.stepLabel(stepIndex(item) + 1, t.session.steps[item.step])}</span>
       </Head>
       <div ref={scrollRef} tabIndex={-1} className={styles.scroll}>

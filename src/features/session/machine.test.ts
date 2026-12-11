@@ -6,6 +6,7 @@ import {
   STEPS_NEW,
   STEPS_REVIEW,
   initItem,
+  canGoTo,
   reduce,
   revealFor,
   stepIndex,
@@ -154,5 +155,65 @@ describe('Zustandsmaschine der Sitzung', () => {
     const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next, rec('a')]);
     const r = reduce(s, { type: 'restart' }, ok(bank));
     expect(r).toEqual(initItem({ phraseId: 'bank-card', kind: 'new' }));
+  });
+  describe('Zurück zu einem erledigten Schritt (goto)', () => {
+    const go = (step: ItemState['step']): ItemEvent => ({ type: 'goto', step });
+
+    it('geht nur zurück, nie auf den aktuellen oder einen späteren Schritt', () => {
+      const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next]);
+      expect(s.step).toBe('speak');
+      expect(canGoTo(s, 'context')).toBe(true);
+      expect(canGoTo(s, 'listen')).toBe(true);
+      expect(canGoTo(s, 'speak')).toBe(false);
+      expect(canGoTo(s, 'analysis')).toBe(false);
+      expect(reduce(s, go('speak'), ok(bank))).toBe(s);
+      expect(reduce(s, go('final'), ok(bank))).toBe(s);
+      expect(reduce(s, go('listen'), ok(bank)).step).toBe('listen');
+    });
+
+    it('übersprungene Korrektur ist kein Ziel', () => {
+      const p = withGrades('good', 'good');
+      const s = run(initItem({ phraseId: p.id, kind: 'new' }), [next, next, rec(), next], p);
+      expect(s.step).toBe('final');
+      expect(canGoTo(s, 'correction')).toBe(false);
+      expect(reduce(s, go('correction'), ok(p))).toBe(s);
+      expect(canGoTo(s, 'analysis')).toBe(true);
+    });
+
+    it('zurück vor die Aufnahme löscht Bewertungen und Korrekturen, Aufnahmen bleiben', () => {
+      const s = run(initItem({ phraseId: 'bank-card', kind: 'new' }), [next, next, rec('c1'), next, rec('c2'), next, rec('c3')]);
+      expect(s.step).toBe('next');
+      const r = reduce(s, go('listen'), ok(bank));
+      expect(r.step).toBe('listen');
+      expect(r.firstGrade).toBeUndefined();
+      expect(r.lastGrade).toBeUndefined();
+      expect(r.finalGrade).toBeUndefined();
+      expect(r.correctionTries).toBe(0);
+      expect(r.clipIds).toEqual(['c1', 'c2', 'c3']);
+      expect(revealFor(r)).toEqual({ hanzi: true, pinyin: false, ru: false });
+    });
+
+    it('zurück zur Korrektur gibt die Versuche frei und behält die erste Bewertung', () => {
+      let s: ItemState = { ...initItem({ phraseId: 'bank-card', kind: 'new' }), step: 'analysis', firstGrade: 'work', lastGrade: 'work' };
+      s = run(s, [next, rec(), rec(), rec(), next, rec()]);
+      expect(s.step).toBe('next');
+      const r = reduce(s, go('correction'), ok(bank));
+      expect(r.step).toBe('correction');
+      expect(r.correctionTries).toBe(0);
+      expect(r.firstGrade).toBe('work');
+      expect(r.lastGrade).toBe('work');
+      expect(r.finalGrade).toBeUndefined();
+    });
+
+    it('Wiederholung: wer die Antwort gesehen hat und zurückgeht, gilt als mit Hinweis', () => {
+      const s = run(initItem({ phraseId: 'bank-card', kind: 'review' }), [next, rec(), next]);
+      expect(s.step).toBe('analysis');
+      expect(s.usedHint).toBe(false);
+      const r = reduce(s, go('speak'), ok(bank));
+      expect(r.step).toBe('speak');
+      expect(r.usedHint).toBe(true);
+      const fresh = run(initItem({ phraseId: 'bank-card', kind: 'review' }), [next]);
+      expect(reduce(fresh, go('context'), ok(bank)).usedHint).toBe(false);
+    });
   });
 });

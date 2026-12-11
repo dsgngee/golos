@@ -3,10 +3,35 @@
   gap: 4px;
 }
 
-.bar i {
+.seg {
   flex: 1;
   height: 4px;
   border-radius: var(--radius-round);
+}
+
+/* Erledigtes Segment als Knopf: sichtbar bleibt der Strich, die Tippfläche reicht nach oben bis an die Kopfzeile und nach unten über die Schrittzeile. */
+.tap {
+  position: relative;
+  padding: 0;
+  border: 0;
+  appearance: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tap::after {
+  content: '';
+  position: absolute;
+  inset: -8px 0 -18px;
+}
+
+.tap:active {
+  opacity: 0.45;
+}
+
+.tap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .done {
