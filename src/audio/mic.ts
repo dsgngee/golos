@@ -37,7 +37,7 @@ export async function startMic(): Promise<MicSession> {
 
   const releaseStream = () => stream.getTracks().forEach((t) => t.stop());
 
-  // Pegelmessung; fehlt der AudioContext, bleibt level() bei 0 und peak wird auf 1 gesetzt.
+  // Pegelmessung; fehlt der AudioContext oder läuft er nicht, bleibt level() bei 0 und peak wird auf 1 gesetzt.
   const Ctor: AudioCtxCtor | undefined =
     window.AudioContext ?? (window as unknown as { webkitAudioContext?: AudioCtxCtor }).webkitAudioContext;
   let ctx: AudioContext | null = null;
@@ -83,7 +83,10 @@ export async function startMic(): Promise<MicSession> {
   };
   const startedAt = Date.now();
   let peak = 0;
+  // Lief der Kontext während der Aufnahme je, ist der Pegel gemessen (resume() kann etwas nachlaufen).
+  let ran = false;
   const poll = setInterval(() => {
+    if (ctx?.state === 'running') ran = true;
     peak = Math.max(peak, level());
   }, 100);
   try {
@@ -122,12 +125,15 @@ export async function startMic(): Promise<MicSession> {
         };
         recorder.onstop = () => {
           peak = Math.max(peak, level());
+          // Gemessen ist nur mit laufendem Kontext: Bleibt er nach resume() suspendiert (iOS außerhalb der Geste),
+          // liefert der Analyser nur Nullen. Dann gilt wie ohne AudioContext peak = 1, statt jede Aufnahme still zu werten.
+          const measured = analyser !== null && (ran || ctx?.state === 'running');
           const durationMs = Date.now() - startedAt;
           const forced = useProto.getState().recordError;
           cleanup();
           if (forced || chunks.length === 0) return reject(fail('failed'));
           const blob = new Blob(chunks, { type: recorder.mimeType || pickMime() });
-          resolve({ url: URL.createObjectURL(blob), durationMs, peak: analyser ? peak : 1 });
+          resolve({ url: URL.createObjectURL(blob), durationMs, peak: measured ? peak : 1 });
         };
         recorder.onerror = () => {
           cleanup();

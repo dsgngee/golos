@@ -80,4 +80,52 @@ describe('mic', () => {
     session.cancel();
     expect(track.stop).toHaveBeenCalled();
   });
+
+  describe('peak and the state of the AudioContext', () => {
+    /** Kontext im Zustand `state`, dessen Analyser nur Nullen liefert; Recorder mit einem Datenblock. */
+    function setup(state: AudioContextState) {
+      setMediaDevices({ getUserMedia: vi.fn().mockResolvedValue({ getTracks: () => [{ stop: vi.fn() }] }) });
+      vi.stubGlobal('AudioContext', class {
+        state = state;
+        resume = vi.fn().mockResolvedValue(undefined);
+        close = vi.fn().mockResolvedValue(undefined);
+        createAnalyser() {
+          return { fftSize: 0, getFloatTimeDomainData: (b: Float32Array) => b.fill(0) };
+        }
+        createMediaStreamSource() {
+          return { connect: () => {} };
+        }
+      });
+      vi.stubGlobal('MediaRecorder', class {
+        static isTypeSupported() {
+          return true;
+        }
+        state = 'inactive';
+        mimeType = 'audio/mp4';
+        ondataavailable: ((e: { data: Blob }) => void) | null = null;
+        onstop: ((e: Event) => void) | null = null;
+        start() {
+          this.state = 'recording';
+        }
+        stop() {
+          this.state = 'inactive';
+          this.ondataavailable?.({ data: new Blob(['x']) });
+          this.onstop?.(new Event('stop'));
+        }
+      });
+      Object.defineProperty(URL, 'createObjectURL', { value: vi.fn(() => 'blob:test'), configurable: true });
+    }
+
+    it('suspended context (iOS without gesture): the take is not graded as silent', async () => {
+      setup('suspended');
+      const session = await startMic();
+      await expect(session.stop()).resolves.toMatchObject({ peak: 1 });
+    });
+
+    it('running context with real silence: peak stays 0', async () => {
+      setup('running');
+      const session = await startMic();
+      await expect(session.stop()).resolves.toMatchObject({ peak: 0 });
+    });
+  });
 });

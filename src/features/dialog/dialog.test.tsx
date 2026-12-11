@@ -148,6 +148,31 @@ test('forceUnrecognized behaves like silence', async () => {
   expect(screen.getByText(t.dialog.header(bank.title, 1, 5))).toBeInTheDocument();
 });
 
+test('repeated «не распознано»: «Продолжить без записи» from the second miss, also with forceUnrecognized', async () => {
+  useProto.setState({ forceUnrecognized: true });
+  open();
+  await flush();
+  await answerTurn();
+  expect(screen.queryByRole('button', { name: t.session.continueWithout })).toBeNull();
+  await record();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(t.dialog.header(bank.title, 2, 5))).toBeInTheDocument();
+  // Neuer Zug: der Zähler beginnt von vorn.
+  expect(screen.queryByRole('button', { name: t.session.continueWithout })).toBeNull();
+});
+
+test('a recording error offers «Продолжить без записи» right away', async () => {
+  mic.startMic.mockImplementation(async () => ({ ...micSession(), stop: vi.fn(async () => Promise.reject(Object.assign(new Error('failed'), { name: 'failed' }))) }));
+  open();
+  await flush();
+  await answerTurn();
+  expect(screen.getByText(t.mic.error)).toBeInTheDocument();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(t.dialog.header(bank.title, 2, 5))).toBeInTheDocument();
+});
+
 test('microphone denied: explanation and «Продолжить без записи» counts as a recording', async () => {
   mic.startMic.mockImplementation(async () => {
     throw Object.assign(new Error('denied'), { name: 'denied' });

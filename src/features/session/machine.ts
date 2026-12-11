@@ -6,6 +6,11 @@ export type StepId = 'context' | 'listen' | 'speak' | 'reveal' | 'analysis' | 'c
 export const STEPS_NEW: StepId[] = ['context', 'listen', 'speak', 'analysis', 'correction', 'final', 'next'];
 export const STEPS_REVIEW: StepId[] = ['context', 'speak', 'reveal', 'analysis', 'correction', 'final', 'next'];
 export const CORRECTION_TRIES = 3;
+/**
+ * Ab so vielen nicht erkannten Aufnahmen in Folge (im selben Schritt) bietet der Prototyp `t.session.continueWithout` an.
+ * Ein Aufnahmefehler bietet den Weg sofort an. So bleibt der Ablauf auch bei falscher Stille bedienbar.
+ */
+export const SKIP_AFTER_UNRECOGNIZED = 2;
 
 export interface ItemState {
   phraseId: string;

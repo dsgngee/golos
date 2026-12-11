@@ -27,6 +27,8 @@ interface Props {
   attempt: number;
   /** Mikrofon verweigert oder nicht vorhanden: Erklärung und Prototyp-Abkürzung. */
   micBlocked: boolean;
+  /** Wiederholt nicht erkannt oder Aufnahmefehler: nur die Prototyp-Abkürzung, der Grund steht in `notices`. */
+  offerSkip: boolean;
   onNext(): void;
   onComplete(): void;
   onSkipRecording(): void;
@@ -38,7 +40,7 @@ interface Props {
 const RECORDING_STEPS: ItemState['step'][] = ['speak', 'correction', 'final'];
 
 /** Bühne: Situation, Phrase je nach Schritt verdeckt, darunter das Wechselfeld. */
-export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt, micBlocked, onNext, onComplete, onSkipRecording, onSaySlow, voice }: Props) {
+export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt, micBlocked, offerSkip, onNext, onComplete, onSkipRecording, onSaySlow, voice }: Props) {
   const reveal = revealFor(item);
   const prev = useStudy((s) => s.review[item.phraseId]);
   const showFocus = item.firstGrade === 'work' && (item.step === 'analysis' || item.step === 'correction');
@@ -124,6 +126,7 @@ export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt
   }
 
   const recordingStep = RECORDING_STEPS.includes(item.step);
+  const skip = <PrototypeHint onClick={onSkipRecording}>{t.session.continueWithout}</PrototypeHint>;
   return (
     <div className={styles.stage}>
       <p className={styles.situation}>{phrase.situation}</p>
@@ -141,11 +144,10 @@ export function Stage({ item, phrase, isLast, busy, outputDone, notices, attempt
       {micBlocked && recordingStep && (
         <div className={styles.blocked}>
           <p className={styles.lead}>{t.mic.denied}</p>
-          <div>
-            <PrototypeHint onClick={onSkipRecording}>{t.session.continueWithout}</PrototypeHint>
-          </div>
+          <div>{skip}</div>
         </div>
       )}
+      {!micBlocked && offerSkip && recordingStep && <div>{skip}</div>}
       <div role="status" aria-live="polite" className={styles.status}>
         {notices.map((n) => (
           <p key={`${attempt}:${n}`}>{n}</p>

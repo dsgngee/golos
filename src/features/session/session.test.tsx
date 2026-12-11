@@ -111,6 +111,52 @@ test('a recording with peak 0.01 shows «Не расслышали» and stays a
   expect(useClips.getState().clips).toHaveLength(0);
 });
 
+test('repeated «Не расслышали»: «Продолжить без записи» from the second miss leads on', async () => {
+  mic.startMic.mockImplementation(async () => micSession(0.01));
+  open();
+  await flush();
+  click(t.session.next);
+  await flush();
+  await record();
+  expect(screen.getByText(t.session.unrecognized)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: t.session.continueWithout })).toBeNull();
+  await record();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(stepLabel(3, 'reveal'))).toBeInTheDocument();
+});
+
+test('scenario «не распознано»: the shortcut passes the forced grade, too', async () => {
+  runScenario('forceUnrecognized');
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  click(t.session.next);
+  await flush();
+  click(t.session.next);
+  await flush();
+  await record();
+  await record();
+  expect(screen.getByText(stepLabel(3, 'speak'))).toBeInTheDocument();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(stepLabel(4, 'analysis'))).toBeInTheDocument();
+  // Im neuen Schritt ist der Zähler zurückgesetzt.
+  expect(screen.queryByRole('button', { name: t.session.continueWithout })).toBeNull();
+});
+
+test('a recording error offers «Продолжить без записи» right away', async () => {
+  mic.startMic.mockImplementation(async () => ({ ...micSession(), stop: vi.fn(async () => Promise.reject(Object.assign(new Error('failed'), { name: 'failed' }))) }));
+  open();
+  await flush();
+  click(t.session.next);
+  await flush();
+  await record();
+  expect(screen.getByText(t.mic.error)).toBeInTheDocument();
+  click(t.session.continueWithout);
+  await flush();
+  expect(screen.getByText(stepLabel(3, 'reveal'))).toBeInTheDocument();
+});
+
 test('denied microphone: the stage explains it, «Клон» stays usable and calls speak', async () => {
   mic.startMic.mockRejectedValue(denied());
   open({ type: 'scenario', id: 'bank' });

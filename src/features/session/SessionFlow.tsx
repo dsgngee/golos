@@ -14,7 +14,7 @@ import { EmptyState } from '../../ui/EmptyState';
 import { Icon } from '../../ui/icons';
 import { StepBar } from '../../ui/StepBar';
 import { BottomBar } from './BottomBar';
-import { CORRECTION_TRIES, initItem, reduce, stepIndex, type ItemEvent } from './machine';
+import { CORRECTION_TRIES, initItem, reduce, SKIP_AFTER_UNRECOGNIZED, stepIndex, type ItemEvent } from './machine';
 import { prepareQueue, type SessionTarget } from './queue';
 import { SessionSummary } from './SessionSummary';
 import { useSessionItem } from './sessionItem';
@@ -40,6 +40,8 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   const silentSeen = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [attempt, setAttempt] = useState(0);
+  // Nicht erkannte Aufnahmen in Folge im aktuellen Schritt.
+  const [misses, setMisses] = useState(0);
 
   // Queue einmal beim Öffnen vorbereiten; das Ergebnis der letzten Sitzung beginnt neu.
   useEffect(() => {
@@ -58,16 +60,19 @@ export function SessionFlow({ source }: { source: SessionSource }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [target, done]);
 
-  const dispatch = useCallback((e: ItemEvent) => {
+  // `forceUnrecognized` aus dem Prototyp-Zustand; die Abkürzung ohne Aufnahme übergeht ihn.
+  const dispatch = useCallback((e: ItemEvent, forceUnrecognized = useProto.getState().forceUnrecognized) => {
     const it = useSessionItem.getState().item;
     if (!it) return;
-    const next = reduce(it, e, { phrase: phraseById(it.phraseId), forceUnrecognized: useProto.getState().forceUnrecognized });
+    const next = reduce(it, e, { phrase: phraseById(it.phraseId), forceUnrecognized });
     if (next !== it) useSessionItem.getState().set(next);
   }, []);
 
   useEffect(() => {
     if (!rec.result) return;
     setAttempt((a) => a + 1);
+    const miss = rec.result.silent || useProto.getState().forceUnrecognized;
+    setMisses((m) => (miss ? m + 1 : 0));
     dispatch({ type: 'recorded', ...rec.result });
   }, [rec.result, dispatch]);
 
@@ -91,6 +96,7 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   const step = item?.step;
   useEffect(() => {
     setSilentNotice(false);
+    setMisses(0);
     // Neuer Schritt beginnt oben; ging der Fokus mit dem alten Knopf verloren, bleibt er im Ablauf.
     const el = scrollRef.current;
     if (el) {
@@ -185,11 +191,13 @@ export function SessionFlow({ source }: { source: SessionSource }) {
           notices={notices}
           attempt={attempt}
           micBlocked={rec.state === 'denied' || rec.state === 'unavailable'}
+          offerSkip={misses >= SKIP_AFTER_UNRECOGNIZED || rec.state === 'error'}
           onNext={() => dispatch({ type: 'next' })}
           onComplete={complete}
           onSkipRecording={() => {
             setAttempt((a) => a + 1);
-            dispatch({ type: 'recorded', silent: false });
+            setMisses(0);
+            dispatch({ type: 'recorded', silent: false }, false);
           }}
           onSaySlow={(text) => void say(text, 'slow')}
           voice={voice}

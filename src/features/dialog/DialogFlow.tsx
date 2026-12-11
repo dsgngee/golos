@@ -19,6 +19,7 @@ import { PrototypeHint } from '../../ui/PrototypeHint';
 import { Sheet } from '../../ui/Sheet';
 import { ToneCurve } from '../../ui/ToneCurve';
 import { BottomBar } from '../session/BottomBar';
+import { SKIP_AFTER_UNRECOGNIZED } from '../session/machine';
 import { useRecorder } from '../session/useRecorder';
 import styles from './dialog.module.css';
 
@@ -53,6 +54,8 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
   const [sheetTurn, setSheetTurn] = useState<number | null>(null);
   const [silentNotice, setSilentNotice] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // Nicht erkannte Antworten in Folge im aktuellen Zug.
+  const [misses, setMisses] = useState(0);
   const silentSeen = useRef(false);
   const aliveRef = useRef(true);
   const endRef = useRef<HTMLDivElement>(null);
@@ -92,6 +95,7 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
   const answer = useCallback(
     (grade: Answer) => {
       setAttempt((a) => a + 1);
+      setMisses((m) => (grade === 'unrecognized' ? m + 1 : 0));
       setAnswers((prev) => {
         const next = prev.slice(0, turn);
         next[turn] = grade;
@@ -150,6 +154,7 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
       setCloneDone(-1);
       setSheetTurn(null);
       setAttempt(0);
+      setMisses(0);
       setSilentNotice(false);
       silentSeen.current = false;
     };
@@ -182,6 +187,9 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
 
   const blocked = rec.state === 'denied' || rec.state === 'unavailable';
   const micReady = cloneDone >= turn;
+  // Wiederholt nicht erkannt oder Aufnahmefehler: derselbe Prototyp-Weg wie bei verweigertem Mikrofon.
+  const offerSkip = misses >= SKIP_AFTER_UNRECOGNIZED || rec.state === 'error';
+  const skip = <PrototypeHint onClick={() => answer(dialog.turns[turn].user.grade)}>{t.session.continueWithout}</PrototypeHint>;
   const mic = rec.state === 'recording' ? 'recording' : rec.state === 'processing' ? 'processing' : micReady ? 'idle' : 'disabled';
   const notices: string[] = [];
   if (answers[turn] === 'unrecognized') notices.push(t.session.unrecognized);
@@ -256,13 +264,10 @@ function DialogChat({ dialog }: { dialog: (typeof dialogs)[number] }) {
             <div className={styles.blocked}>
               <p className={styles.lead}>{t.mic.denied}</p>
               {/* Weiter ohne Aufnahme erst nach dem Klon, wie das Mikrofon selbst. */}
-              {micReady && (
-                <div>
-                  <PrototypeHint onClick={() => answer(dialog.turns[turn].user.grade)}>{t.session.continueWithout}</PrototypeHint>
-                </div>
-              )}
+              {micReady && <div>{skip}</div>}
             </div>
           )}
+          {!blocked && offerSkip && micReady && <div>{skip}</div>}
           <div role="status" aria-live="polite" className={styles.status}>
             {notices.map((n) => (
               <p key={`${attempt}:${n}`}>{n}</p>
