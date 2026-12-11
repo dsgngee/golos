@@ -306,7 +306,7 @@ export const t = {
       completeness: 'Полнота',
     },
     slow: 'медленно',
-    playSlow: 'Прослушать слог медленно',
+    playSlow: 'Прослушать медленно',
     pair: 'Сравните',
     triesOf: (n: number, total: number) => `Попытки: ${n} из ${total}`,
     correctionHint: 'Скажите только этот слог, 2–3 раза',

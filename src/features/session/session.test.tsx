@@ -10,6 +10,7 @@ import { useFlow, type SessionSource } from '../../store/flow';
 import { useStudy } from '../../store/study';
 import { useVoice } from '../../store/voice';
 import { TodayScreen } from '../today/TodayScreen';
+import { slowText } from './CorrectionPanel';
 import { CORRECTION_TRIES } from './machine';
 import { useSessionItem } from './sessionItem';
 
@@ -280,11 +281,23 @@ test('a pair side without hanzi (sandhi) is plain text, the other side plays', a
   click(/^ní hǎo клон$/);
   await flush();
   expect(speech.speak).toHaveBeenCalledWith('你好', { voice: 'clone', rate: 'slow' });
-  // Zielform aus zwei Zeichen: «▶ медленно» bleibt bei der Silbe der Phrase.
+  // Zielform aus zwei Zeichen: «▶ медленно» spricht sie ganz (ní hǎo), nie das isolierte 你 im Fehlerton.
   speech.speak.mockClear();
-  click(new RegExp(t.session.slow));
+  click(`${t.session.playSlow}: ní hǎo · ${t.trainer.clone}`);
   await flush();
-  expect(speech.speak).toHaveBeenCalledWith('你', { voice: 'clone', rate: 'slow' });
+  expect(speech.speak.mock.calls).toEqual([['你好', { voice: 'clone', rate: 'slow' }]]);
+});
+
+test('slowText: the whole target form when it has hanzi, otherwise the phrase syllable', () => {
+  expect(slowText(phraseById('greet-hello'))).toBe('你好');
+  expect(slowText(phraseById('greet-chinese'))).toBe('不太');
+  expect(slowText(phraseById('ask-toilet'))).toBe('哪里');
+  expect(slowText(phraseById('taxi-wechat'))).toBe('可以');
+  expect(slowText(phraseById('bank-card'))).toBe('航');
+  const p = phraseById('bank-card');
+  const focus = { ...p.attempts![0].focus!, pairHanzi: [null, null] as [null, null] };
+  const plain = { ...p, attempts: [{ ...p.attempts![0], focus }, p.attempts![1]] as typeof p.attempts };
+  expect(slowText(plain)).toBe('行');
 });
 
 test('the live region is always present and re-announces the same hint after each attempt', async () => {
