@@ -81,8 +81,10 @@ export const useStudy = create<StudyState>()(
       startToday: (extra = false) => {
         const s = get();
         const day = today();
-        if (s.session && s.session.day === day) return;
-        if (s.completedDay === day && !extra) return;
+        const current = s.session && s.session.day === day ? s.session : null;
+        // Eine laufende Tagessitzung bleibt; eine fertige wird nur durch eine Zusatzsitzung ersetzt.
+        if (current && current.done < current.queue.length) return;
+        if ((current || s.completedDay === day) && !extra) return;
         const queue = composeToday({ review: s.review, learned: s.learned, course: courses[s.goal], lessonIndex: s.lessonIndex, today: day, offline: false, extra });
         if (queue.length === 0) return;
         set({ session: { day, queue, done: 0, extra } });

@@ -124,7 +124,8 @@ export function SessionFlow({ source }: { source: SessionSource }) {
     const { results, startedAt } = useSessionItem.getState();
     return (
       <>
-        <Head onClose={close} />
+        {/* Im Abschluss ist die Sitzung vollständig: × beendet sie wie `t.summary.done`. */}
+        <Head onClose={finish} />
         <SessionSummary queue={slot.queue} results={results} startedAt={startedAt} onDone={finish} />
       </>
     );

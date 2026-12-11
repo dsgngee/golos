@@ -1,7 +1,6 @@
 import { courses } from '../../data/courses';
 import { spots } from '../../data/progress';
 import { scenarios } from '../../data/scenarios';
-import { today } from '../../store/clock';
 import type { SessionSource } from '../../store/flow';
 import { allMaterials } from '../../store/materials';
 import { useStudy } from '../../store/study';
@@ -37,7 +36,8 @@ export function practiceQueue(source: Exclude<SessionSource, { type: 'today' }>)
 export function prepareQueue(source: SessionSource): SessionTarget | null {
   const study = useStudy.getState();
   if (source.type === 'today') {
-    if (!study.session || study.session.day !== today()) study.startToday(source.extra ?? false);
+    // startToday behält eine laufende Tagessitzung und ersetzt eine fertige nur für «extra».
+    study.startToday(source.extra ?? false);
     return (useStudy.getState().session?.queue.length ?? 0) > 0 ? 'today' : null;
   }
   const queue = practiceQueue(source);

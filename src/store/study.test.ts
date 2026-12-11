@@ -101,6 +101,17 @@ test('endSession after finishing keeps done; extra allowed', () => {
   expect(status().kind).toBe('inProgress');
 });
 
+test('a finished day session without endSession: start keeps it, extra replaces it', () => {
+  useStudy.getState().seedExperienced(today());
+  finishAll();
+  const finished = useStudy.getState().session;
+  useStudy.getState().startToday();
+  expect(useStudy.getState().session).toBe(finished);
+  useStudy.getState().startToday(true);
+  expect(useStudy.getState().session).toMatchObject({ done: 0, extra: true });
+  expect(status()).toMatchObject({ kind: 'fresh', newCount: 5, reviewCount: 0 });
+});
+
 test('practice is a separate slot', () => {
   useStudy.getState().seedExperienced(today());
   useStudy.getState().startToday();

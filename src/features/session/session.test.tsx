@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { FlowHost } from '../../app/FlowHost';
 import { runScenario } from '../../app/scenarios';
@@ -9,6 +9,7 @@ import { today } from '../../store/clock';
 import { useFlow, type SessionSource } from '../../store/flow';
 import { useStudy } from '../../store/study';
 import { useVoice } from '../../store/voice';
+import { TodayScreen } from '../today/TodayScreen';
 import { CORRECTION_TRIES } from './machine';
 import { useSessionItem } from './sessionItem';
 
@@ -335,6 +336,28 @@ test('all 10 phrases with the prototype hint end in «Сессия заверш�
   expect(useStudy.getState().session).toBeNull();
   expect(useStudy.getState().completedDay).toBe(today());
   expect(useFlow.getState().flow).toBeNull();
+});
+
+test('× in the summary ends the session; «Ещё 5 фраз» then starts new phrases at «context»', async () => {
+  const st = useStudy.getState();
+  st.startToday();
+  useStudy.getState().session!.queue.forEach((q) => useStudy.getState().completeItem(q.phraseId, 'good'));
+  open();
+  await flush();
+  expect(screen.getByText(t.summary.title)).toBeInTheDocument();
+  click(t.flow.close);
+  expect(useFlow.getState().flow).toBeNull();
+  expect(useStudy.getState().session).toBeNull();
+  expect(useStudy.getState().completedDay).toBe(today());
+  cleanup();
+  render(<TodayScreen />);
+  click(t.today.extra);
+  render(<FlowHost />);
+  await flush();
+  expect(screen.queryByText(t.summary.title)).toBeNull();
+  expect(screen.getByText(t.session.phraseOf(1, 5))).toBeInTheDocument();
+  expect(useSessionItem.getState().item?.step).toBe('context');
+  expect(useSessionItem.getState().item?.kind).toBe('new');
 });
 
 test('summary shows the hardest spot with «до / после»', async () => {
