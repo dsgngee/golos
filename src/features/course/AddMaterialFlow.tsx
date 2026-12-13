@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
 import { sampleTextRu, sampleTextZh, samplePhrasesRu, samplePhrasesZh } from '../../data/materials';
@@ -13,7 +13,11 @@ import { Icon } from '../../ui/icons';
 import styles from './AddMaterialFlow.module.css';
 
 type Lang = 'zh' | 'ru';
-type Step = 'source' | 'detect' | 'review' | 'name' | 'done';
+type Step = 'source' | 'review' | 'name' | 'done';
+
+const MAX_CHARS = 2000;
+const STEP_NUMBER: Partial<Record<Step, number>> = { source: 1, review: 2, name: 3 };
+const STEP_COUNT = 3;
 
 const CJK = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g;
 const CYRILLIC = /[\u0400-\u04ff]/;
@@ -27,9 +31,14 @@ export function detectLang(text: string): Lang | null {
   return CYRILLIC.test(chars) ? 'ru' : null;
 }
 
-const PREVIOUS: Record<Step, Step | null> = { source: null, detect: 'source', review: 'detect', name: 'review', done: null };
+/** Grobe Schätzung der Phrasen: Anzahl der Sätze, mindestens eine. */
+export function countSentences(text: string): number {
+  return Math.max(1, text.split(/[。！？!?.…]+/).filter((s) => s.trim()).length);
+}
 
-/** Material hinzufügen: Text eingeben, Sprache erkennen, Phrasen prüfen, benennen. Die Phrasen sind simuliert. */
+const PREVIOUS: Record<Step, Step | null> = { source: null, review: 'source', name: 'review', done: null };
+
+/** Material hinzufügen: Text eingeben (Sprache wird dabei erkannt), Phrasen prüfen, benennen. Die Phrasen sind simuliert. */
 export function AddMaterialFlow() {
   const close = useFlow((s) => s.close);
   const add = useMaterials((s) => s.add);
@@ -39,6 +48,29 @@ export function AddMaterialFlow() {
   const [name, setName] = useState('');
   const [addedId, setAddedId] = useState<string | null>(null);
   const lang = detectLang(text);
+  const hasText = text.trim().length > 0;
+  const fieldId = useId();
+  const areaRef = useRef<HTMLTextAreaElement>(null);
+  const stepNumber = STEP_NUMBER[step];
+
+  const changeText = (v: string) => setText(v.slice(0, MAX_CHARS));
+  const clearText = () => {
+    setText('');
+    areaRef.current?.focus();
+  };
+  const paste = async () => {
+    // Echte Zwischenablage; ohne Erlaubnis oder Inhalt landet der Fokus im Feld.
+    try {
+      const clip = await navigator.clipboard.readText();
+      if (clip.trim()) {
+        changeText(clip);
+        return;
+      }
+    } catch {
+      // nichts zu tun
+    }
+    areaRef.current?.focus();
+  };
 
   const back = PREVIOUS[step];
   const goBack = () => back && setStep(back);
@@ -74,27 +106,76 @@ export function AddMaterialFlow() {
         <button className={styles.close} aria-label={t.flow.close} onClick={close}>
           <Icon name="close" size={24} />
         </button>
-        <h2 className={styles.title}>{t.material.title}</h2>
+        {stepNumber && <span className={styles.step}>{t.material.step(stepNumber, STEP_COUNT)}</span>}
       </header>
 
       <div className={styles.body}>
         {step === 'source' && (
           <>
-            <TextField label={t.material.sourceLabel} value={text} onChange={setText} placeholder={t.material.sourcePlaceholder} multiline rows={7} />
-            <div className={styles.tools}>
-              <Button variant="outline" full={false} onClick={() => setText(sampleTextZh)}>
-                {t.material.file}
-              </Button>
-              <PrototypeHint onClick={() => setText(sampleTextZh)}>{t.material.exampleZh}</PrototypeHint>
-              <PrototypeHint onClick={() => setText(sampleTextRu)}>{t.material.exampleRu}</PrototypeHint>
+            <div className={styles.intro}>
+              <h2 className={styles.pageTitle}>{t.material.heading}</h2>
+              <p className={styles.lead}>{t.material.intro}</p>
             </div>
-          </>
-        )}
 
-        {step === 'detect' && (
-          <p className={styles.notice} role="status">
-            {lang ? t.material.detected[lang] : t.material.unknown}
-          </p>
+            <div className={styles.source}>
+              <label htmlFor={fieldId} className={styles.label}>
+                {t.material.sourceLabel}
+              </label>
+              <div className={styles.box}>
+                <textarea
+                  ref={areaRef}
+                  id={fieldId}
+                  className={`${styles.area} ${hasText ? styles.areaFilled : ''} ${lang === 'zh' ? styles.cjk : ''}`}
+                  value={text}
+                  placeholder={t.material.sourcePlaceholder}
+                  maxLength={MAX_CHARS}
+                  onChange={(e) => changeText(e.target.value)}
+                />
+                {hasText ? (
+                  <>
+                    <button className={styles.clear} aria-label={t.material.clear} onClick={clearText}>
+                      <span className={styles.clearDot}>
+                        <Icon name="close" size={14} />
+                      </span>
+                    </button>
+                    <span className={styles.counter}>{t.material.counter(text.length)}</span>
+                  </>
+                ) : (
+                  <button className={styles.paste} onClick={paste}>
+                    <Icon name="paste" size={20} />
+                    {t.material.paste}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {hasText ? (
+              <p className={`${styles.detect} ${lang ? '' : styles.detectError}`} role="status">
+                {lang && <span className={styles.dot} />}
+                {lang ? t.material.detected[lang](countSentences(text)) : t.material.unknown}
+              </p>
+            ) : (
+              <p className={styles.hint}>{t.material.sourceHint}</p>
+            )}
+
+            <div className={styles.sources}>
+              <button className={styles.sourceButton} onClick={() => setText(sampleTextZh)}>
+                <Icon name="camera" size={20} />
+                {t.material.photo}
+              </button>
+              <button className={styles.sourceButton} onClick={() => setText(sampleTextZh)}>
+                <Icon name="file" size={20} />
+                {t.material.file}
+              </button>
+            </div>
+
+            {!hasText && (
+              <div className={styles.tools}>
+                <PrototypeHint onClick={() => setText(sampleTextZh)}>{t.material.exampleZh}</PrototypeHint>
+                <PrototypeHint onClick={() => setText(sampleTextRu)}>{t.material.exampleRu}</PrototypeHint>
+              </div>
+            )}
+          </>
         )}
 
         {step === 'review' && (
@@ -135,15 +216,10 @@ export function AddMaterialFlow() {
 
       <footer className={styles.foot}>
         {step === 'source' && (
-          <Button disabled={!text.trim()} onClick={() => setStep('detect')}>
-            {t.material.next}
-          </Button>
-        )}
-        {step === 'detect' && (
           <>
-            {lang && <Button onClick={toReview}>{t.material.next}</Button>}
-            <Button variant="outline" onClick={goBack}>
-              {t.material.back}
+            {!hasText && <p className={styles.needText}>{t.material.needText}</p>}
+            <Button disabled={!lang} onClick={toReview} trailing={<Icon name="arrow" size={20} />}>
+              {t.material.analyze}
             </Button>
           </>
         )}

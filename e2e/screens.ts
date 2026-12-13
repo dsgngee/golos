@@ -245,7 +245,16 @@ export const screensToCheck: ScreenCheck[] = [
     reach: async (page) => {
       await scenario('ready')(page);
       await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: русский текст' }).waitFor();
+      await page.getByRole('button', { name: 'Пример: русский' }).waitFor();
+    },
+  },
+  {
+    name: 'material-source-filled',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
+      await page.getByRole('button', { name: 'Пример: русский' }).click();
+      await page.getByRole('status').waitFor();
     },
   },
   {
@@ -253,9 +262,8 @@ export const screensToCheck: ScreenCheck[] = [
     reach: async (page) => {
       await scenario('ready')(page);
       await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: русский текст' }).click();
-      await page.getByRole('button', { name: 'Дальше' }).click();
-      await page.getByRole('button', { name: 'Дальше' }).click();
+      await page.getByRole('button', { name: 'Пример: русский' }).click();
+      await page.getByRole('button', { name: /Разобрать на фразы/ }).click();
       await page.getByText('перевод — проверьте').first().waitFor();
     },
   },
@@ -264,8 +272,9 @@ export const screensToCheck: ScreenCheck[] = [
     reach: async (page) => {
       await scenario('ready')(page);
       await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: китайский текст' }).click();
-      for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Дальше' }).click();
+      await page.getByRole('button', { name: 'Пример: 中文' }).click();
+      await page.getByRole('button', { name: /Разобрать на фразы/ }).click();
+      await page.getByRole('button', { name: 'Дальше' }).click();
       await page.getByRole('button', { name: 'Готово' }).click();
       await page.getByRole('heading', { name: 'Материал готов' }).waitFor();
     },
