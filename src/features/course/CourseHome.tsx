@@ -7,7 +7,6 @@ import { useFlow } from '../../store/flow';
 import { allMaterials, useMaterials } from '../../store/materials';
 import { useProto } from '../../store/proto';
 import { useStudy } from '../../store/study';
-import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/icons';
 import styles from './course.module.css';
 
@@ -25,7 +24,26 @@ export function CourseHome() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.titleXL}>{t.tabs.course}</h1>
+      <header className={styles.titleBar}>
+        <div className={styles.titleRow}>
+          <h1 className={styles.titleXL}>{t.tabs.course}</h1>
+          <button
+            type="button"
+            className={styles.addBtn}
+            aria-label={t.course.addMaterial}
+            disabled={offline}
+            onClick={() => open({ kind: 'addMaterial' })}
+            aria-describedby={offline ? 'add-offline' : undefined}
+          >
+            <Icon name="plus" size={26} />
+          </button>
+        </div>
+        {offline && (
+          <p id="add-offline" className={styles.addNote}>
+            {t.offline.short}
+          </p>
+        )}
+      </header>
 
       <section className={styles.group} aria-label={t.course.myCourse}>
         <h2 className={styles.heading}>{t.course.myCourse}</h2>
@@ -75,14 +93,6 @@ export function CourseHome() {
             <Icon name="chevronRight" size={18} />
           </button>
         ))}
-        <Button variant="outline" disabled={offline} onClick={() => open({ kind: 'addMaterial' })} aria-describedby={offline ? 'add-offline' : undefined}>
-          {t.course.addMaterial}
-        </Button>
-        {offline && (
-          <p id="add-offline" className={styles.note}>
-            {t.offline.short}
-          </p>
-        )}
       </section>
     </div>
   );

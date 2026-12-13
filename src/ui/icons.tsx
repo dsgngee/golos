@@ -60,12 +60,7 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M4 4v4.5h4.5" />
     </>
   ),
-  plus: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 8v8M8 12h8" />
-    </>
-  ),
+  plus: <path d="M12 5v14M5 12h14" />,
   mic: (
     <>
       <rect x="9" y="3" width="6" height="11" rx="3" />

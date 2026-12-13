@@ -26,6 +26,46 @@
   letter-spacing: var(--type-title-x-l-ls);
 }
 
+.titleBar {
+  display: flex;
+  flex-direction: column;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Plus oben rechts: öffnet «Добавить материал» */
+.addBtn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-top: 10px;
+  margin-right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+}
+
+.addBtn:active {
+  opacity: 0.6;
+}
+
+.addBtn:disabled {
+  color: var(--muted);
+}
+
+.addNote {
+  align-self: flex-end;
+  font-size: 13px;
+  color: var(--muted);
+}
+
 .titleL {
   font-size: 24px;
   font-weight: 700;

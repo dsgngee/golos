@@ -48,7 +48,18 @@ test('home: dialog row opens the dialog flow', () => {
   expect(useFlow.getState().flow).toEqual({ kind: 'dialog', id: 'bank' });
 });
 
-test('offline: dialog row and «+ Добавить материал» are disabled with a visible reason', () => {
+test('home: the plus next to the title opens «Добавить материал»; no button below the materials', () => {
+  render(<CourseHome />);
+  const title = screen.getByRole('heading', { level: 1, name: 'Курс' });
+  const plus = screen.getByRole('button', { name: 'Добавить материал' });
+  expect(title.parentElement).toContainElement(plus);
+  const mats = within(screen.getByRole('region', { name: 'Свои материалы' }));
+  expect(mats.queryByRole('button', { name: /Добавить материал/ })).toBeNull();
+  fireEvent.click(plus);
+  expect(useFlow.getState().flow).toEqual({ kind: 'addMaterial' });
+});
+
+test('offline: dialog row and the «Добавить материал» plus are disabled with a visible reason', () => {
   act(() => useProto.getState().setForced('offline', true));
   render(<CourseHome />);
   expect(screen.getByRole('button', { name: /Диалог.*В банке|В банке.*Диалог/ })).toBeDisabled();

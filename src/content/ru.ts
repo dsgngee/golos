@@ -77,7 +77,7 @@ export const t = {
     startLessonOf: (title: string) => `Начать урок: ${title}`,
     dialog: 'Диалог',
     dialogRow: 'Диалог с ИИ',
-    addMaterial: '+ Добавить материал',
+    addMaterial: 'Добавить материал',
     noMaterials: 'Своих материалов пока нет',
     locked: 'Сначала пройдите предыдущие уроки',
     status: { done: 'Выполнено', current: 'Текущий', locked: 'Закрыт' },
