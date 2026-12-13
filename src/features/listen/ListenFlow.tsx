@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { turnCue } from '../../audio/cue';
 import { cancelSpeech, estimateMs, speak } from '../../audio/speech';
 import { t } from '../../content/ru';
 import { phraseById } from '../../data/phrases';
@@ -9,6 +10,7 @@ import { useVoice, voiceLabel } from '../../store/voice';
 import { Button } from '../../ui/Button';
 import { CloneTag } from '../../ui/CloneTag';
 import { EmptyState } from '../../ui/EmptyState';
+import { PhraseText } from '../../ui/PhraseText';
 import { PlayButton } from '../../ui/PlayButton';
 import { Sheet } from '../../ui/Sheet';
 import { Icon } from '../../ui/icons';
@@ -75,6 +77,9 @@ export function ListenFlow({ initial }: { initial?: ListenSource }) {
   );
 }
 
+/** Länge des Rings um den Play-Knopf (pathLength), damit der Countdown in Prozent rechnen kann. */
+const RING = 100;
+
 function ListenPlayer({ source }: { source: ListenSource }) {
   const close = useFlow((s) => s.close);
   const clone = useVoice((s) => s.clone);
@@ -82,12 +87,15 @@ function ListenPlayer({ source }: { source: ListenSource }) {
   const offline = useProto((s) => s.offline);
   // Die Liste wird einmal beim Öffnen festgelegt, damit der Fortschritt stabil bleibt.
   const [ids] = useState(() => listenIds(source));
-  const hanzi = useMemo(() => ids.map((id) => phraseById(id).hanzi), [ids]);
+  const list = useMemo(() => ids.map((id) => phraseById(id)), [ids]);
+  const hanzi = useMemo(() => list.map((p) => p.hanzi), [list]);
   const [unpracticed] = useState(() => unpracticedCount(ids));
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [pausing, setPausing] = useState(false);
   const [done, setDone] = useState(false);
+  // Pinyin und Übersetzung auf Tipp; die Wahl gilt für alle folgenden Phrasen.
+  const [reveal, setReveal] = useState(false);
   // Erhöht sich bei jedem Sprung, damit auch ein geklemmter Sprung die Phrase neu startet.
   const [run, setRun] = useState(0);
   const voice = voiceLabel(clone);
@@ -102,6 +110,7 @@ function ListenPlayer({ source }: { source: ListenSource }) {
     void speak(text, { voice, rate }).then(() => {
       if (!live) return;
       setPausing(true);
+      turnCue();
       timer = setTimeout(() => {
         if (!live) return;
         if (index + 1 >= hanzi.length) setDone(true);
@@ -121,6 +130,8 @@ function ListenPlayer({ source }: { source: ListenSource }) {
     setDone(false);
     setRun((n) => n + 1);
   };
+  // Vorwärts auf der letzten Phrase beendet die Runde, statt sie zu wiederholen.
+  const next = () => (index + 1 >= hanzi.length ? setDone(true) : jump(index + 1));
 
   if (hanzi.length === 0) {
     const body =
@@ -133,9 +144,17 @@ function ListenPlayer({ source }: { source: ListenSource }) {
   }
 
   const ratio = done ? 1 : (index + (pausing ? 1 : 0.5)) / hanzi.length;
+  const position = done ? hanzi.length : index + 1;
+  // Restzeit ab der aktuellen Phrase; am Ende zählt nur noch der Umfang.
+  const meta = done ? t.listen.count(hanzi.length) : t.listen.meta(hanzi.length, listenMinutes(hanzi.slice(index), rate));
+  // Phase am Ring: Klon spricht (ruhiges Pulsieren), Sie sind dran (Countdown der Pause), angehalten (nur die Spur).
+  const phase = !playing ? 'idle' : pausing ? 'turn' : 'listen';
+  const turnMs = PAUSE_FACTOR * estimateMs(hanzi[index]);
+  const phrase = list[index];
+  const hintId = 'listen-reveal-hint';
   return (
     <>
-      <p className={styles.meta}>{t.listen.meta(hanzi.length, listenMinutes(hanzi, rate))}</p>
+      <p className={styles.meta}>{meta}</p>
       {unpracticed > 0 && <p className={styles.note}>{t.listen.unpracticed}</p>}
       <div className={styles.stage} aria-live="polite">
         <CloneTag kind={voice} />
@@ -143,37 +162,73 @@ function ListenPlayer({ source }: { source: ListenSource }) {
           <p className={styles.done}>{t.listen.done}</p>
         ) : (
           <>
-            <p className={styles.hanzi} lang="zh-CN">
-              {hanzi[index]}
-            </p>
+            <button
+              className={styles.phrase}
+              aria-expanded={reveal}
+              aria-describedby={reveal ? undefined : hintId}
+              onClick={() => setReveal((r) => !r)}
+            >
+              <PhraseText phrase={phrase} reveal={{ hanzi: true, pinyin: reveal, ru: reveal }} size="listen" veiledNote={false} />
+            </button>
+            {!reveal && (
+              <p id={hintId} className={styles.revealHint}>
+                {t.listen.revealHint}
+              </p>
+            )}
             <p className={styles.repeat} aria-hidden={!pausing} data-visible={pausing}>
               {t.listen.repeat}
             </p>
           </>
         )}
       </div>
-      <div
-        className={styles.progress}
-        role="progressbar"
-        aria-label={t.listen.progress(Math.min(index + 1, hanzi.length), hanzi.length)}
-        aria-valuemin={0}
-        aria-valuemax={hanzi.length}
-        aria-valuenow={done ? hanzi.length : index + 1}
-      >
-        <div className={styles.fill} style={{ width: `${ratio * 100}%` }} />
+      <div className={styles.progressRow}>
+        <div
+          className={styles.progress}
+          role="progressbar"
+          aria-label={t.listen.progress(position, hanzi.length)}
+          aria-valuemin={0}
+          aria-valuemax={hanzi.length}
+          aria-valuenow={position}
+        >
+          <div className={styles.fill} style={{ width: `${ratio * 100}%` }} />
+        </div>
+        <span className={styles.position} aria-hidden="true">
+          {t.listen.position(position, hanzi.length)}
+        </span>
       </div>
       {done ? (
         <Button onClick={close}>{t.listen.finish}</Button>
       ) : (
-        <div className={styles.controls}>
-          <button className={styles.step} onClick={() => jump(index - 1)}>
-            {t.listen.prev}
+        <>
+          <div className={styles.controls}>
+            <button className={styles.skip} aria-label={t.listen.prev} disabled={index === 0} onClick={() => jump(index - 1)}>
+              <Icon name="skipBack" size={26} />
+            </button>
+            <span className={styles.ring} data-phase={phase}>
+              <svg viewBox="0 0 80 80" width="80" height="80" aria-hidden="true">
+                <circle className={styles.ringTrack} cx="40" cy="40" r="38" />
+                <circle
+                  key={`${index}-${run}-${phase}`}
+                  className={styles.ringArc}
+                  cx="40"
+                  cy="40"
+                  r="38"
+                  pathLength={RING}
+                  strokeDasharray={`${RING} ${RING}`}
+                  style={phase === 'turn' ? { animationDuration: `${turnMs}ms` } : undefined}
+                />
+              </svg>
+              <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
+            </span>
+            <button className={styles.skip} aria-label={t.listen.next} onClick={next}>
+              <Icon name="skipForward" size={26} />
+            </button>
+          </div>
+          <button className={styles.again} onClick={() => jump(index)}>
+            <Icon name="replay" size={16} />
+            {t.listen.again}
           </button>
-          <PlayButton playing={playing} onToggle={() => setPlaying((p) => !p)} />
-          <button className={styles.step} onClick={() => jump(index + 1)}>
-            {t.listen.next}
-          </button>
-        </div>
+        </>
       )}
       <p className={styles.hint}>{t.listen.screenOff}</p>
     </>

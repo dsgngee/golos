@@ -46,7 +46,8 @@ for (const s of screensToCheck) {
     expect(covered, 'verdeckte Sheets').toEqual([]);
 
     // [data-decor] = rein dekorative Listennummern („01“), laut Spec 4.1 bewusst 3 : 1 (Token `decor`).
-    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('[data-decor]').analyze();
+    // Verdeckte Teile (data-veiled) sind absichtlich unscharf und für Screenreader verborgen: kein lesbarer Text.
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).exclude('[data-decor]').exclude('[data-veiled]').analyze();
     expect(
       axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).slice(0, 4).join(' | ')}`),
       'axe (WCAG 2 A/AA)',

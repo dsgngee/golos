@@ -10,7 +10,8 @@ interface Props {
   phrase: Pick<Phrase, 'hanzi' | 'syllables' | 'ru'>;
   reveal: Record<Part, boolean>;
   highlight?: number;
-  size: 'stage' | 'bubble' | 'row';
+  /** listen = passive Wiederholung: zentriert, große Hanzi auf dunkler Fläche. */
+  size: 'stage' | 'bubble' | 'row' | 'listen';
   /** Ohne Übersetzung. */
   showRu?: boolean;
   /**

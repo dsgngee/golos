@@ -73,23 +73,37 @@
   text-align: center;
 }
 
+/* Der Block sitzt leicht über der Mitte, damit Pinyin und Übersetzung darunter Platz haben. */
 .stage {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 14px;
   min-height: 240px;
+  padding-bottom: 40px;
   text-align: center;
 }
 
-.hanzi {
-  font-family: var(--font-cjk);
-  font-size: 44px;
-  font-weight: 500;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+/* Die ganze Phrase ist die Tippfläche für Pinyin und Übersetzung. */
+.phrase {
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
+  color: var(--ink);
+}
+
+.phrase:active {
+  background: var(--surface);
+}
+
+.revealHint {
+  margin-top: -6px;
+  max-width: 320px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
 }
 
 .repeat {
@@ -109,9 +123,16 @@
   letter-spacing: -0.02em;
 }
 
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+
 .progress {
+  flex: 1;
   height: 2px;
-  margin: 8px 0 16px;
   border-radius: 1px;
   background: var(--line);
 }
@@ -123,26 +144,106 @@
   transition: width 300ms ease-out;
 }
 
+.position {
+  flex: none;
+  min-width: 4.5ch;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .controls {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
+  justify-content: center;
+  gap: 36px;
 }
 
-.step {
-  min-width: 96px;
-  min-height: 48px;
-  padding: 10px 16px;
-  border-radius: var(--radius-round);
-  border: 1px solid var(--line);
+.skip {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
   color: var(--ink);
-  font-size: 14px;
 }
 
-.step:active {
+.skip:active {
   background: var(--surface);
+}
+
+.skip:disabled {
+  opacity: 0.3;
+}
+
+/* Ring um den Play-Knopf zeigt die Phase: Klon spricht oder Sie sind dran. */
+.ring {
+  position: relative;
+  flex: none;
+  width: 80px;
+  height: 80px;
+  display: grid;
+  place-items: center;
+}
+
+.ring > svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  /* Liegt über dem Knopf, darf aber keinen Tipp abfangen. */
+  pointer-events: none;
+}
+
+.ringTrack,
+.ringArc {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.ringTrack {
+  stroke: var(--line);
+}
+
+.ringArc {
+  stroke-linecap: round;
+  stroke-dashoffset: 0;
+  opacity: 0;
+}
+
+/* Klon spricht: ruhiges Atmen des ganzen Rings. */
+.ring[data-phase='listen'] .ringArc {
+  stroke: var(--muted);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+
+/* Sie sind dran: der Ring läuft in der Länge der Pause ab. Die Dauer setzt der Player. */
+.ring[data-phase='turn'] .ringArc {
+  stroke: var(--accent);
+  opacity: 1;
+  animation-name: countdown;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+.again {
+  align-self: center;
+  min-height: 44px;
+  margin: 4px 0 8px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-round);
+  color: var(--muted);
+  font-size: 15px;
+}
+
+.again:active {
+  background: var(--surface);
+  color: var(--ink);
 }
 
 .hint {
@@ -200,6 +301,22 @@
   color: var(--accent-text);
 }
 
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes countdown {
+  to {
+    stroke-dashoffset: 100;
+  }
+}
+
 @keyframes dim {
   from {
     opacity: 0;
@@ -214,5 +331,11 @@
   .fill,
   .repeat {
     transition: none;
+  }
+
+  /* Kein Pulsieren; der Countdown bleibt, er trägt Information. */
+  .ring[data-phase='listen'] .ringArc {
+    animation: none;
+    opacity: 0.6;
   }
 }

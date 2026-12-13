@@ -17,7 +17,9 @@ const speech = vi.hoisted(() => ({
   estimateMs: (text: string) => 400 + 300 * [...text].length,
 }));
 const mic = vi.hoisted(() => ({ startMic: vi.fn() }));
+const cue = vi.hoisted(() => ({ turnCue: vi.fn() }));
 vi.mock('../../audio/speech', () => speech);
+vi.mock('../../audio/cue', () => cue);
 vi.mock('../../audio/mic', () => ({ startMic: mic.startMic, SILENCE_PEAK: 0.04 }));
 
 const flush = () => act(async () => {});
@@ -34,6 +36,7 @@ beforeEach(() => {
   speech.speak.mockImplementation(async () => ({ silent: false }));
   speech.cancelSpeech.mockReset();
   mic.startMic.mockReset();
+  cue.turnCue.mockReset();
 });
 afterEach(() => {
   act(() => useFlow.getState().close());
@@ -89,17 +92,74 @@ test('Pause während speak: spätes Auflösen schaltet nicht weiter', async () =
   expect(speech.speak).toHaveBeenCalledTimes(1);
 });
 
-test('+1 und −1 springen und sprechen die Zielphrase', async () => {
+test('vor und zurück springen und sprechen die Zielphrase, zurück ist auf der ersten gesperrt', async () => {
   await open();
+  expect(screen.getByRole('button', { name: t.listen.prev }).hasAttribute('disabled')).toBe(true);
   click(t.listen.next);
   await flush();
   expect(spoken()[1]).not.toBe(spoken()[0]);
   click(t.listen.prev);
   await flush();
   expect(spoken()[2]).toBe(spoken()[0]);
-  click(t.listen.prev); // an der Grenze geklemmt
+});
+
+test('«Ещё раз» spielt die aktuelle Phrase noch einmal', async () => {
+  await open();
+  click(t.listen.next);
   await flush();
-  expect(spoken()[3]).toBe(spoken()[0]);
+  click(t.listen.again);
+  await flush();
+  expect(spoken()[2]).toBe(spoken()[1]);
+  expect(screen.getByText(/^2 \/ \d+$/)).toBeTruthy();
+});
+
+test('«Следующая» auf der letzten Phrase beendet die Runde', async () => {
+  await open();
+  for (let i = 0; i < 30 && !screen.queryByText(t.listen.done); i++) {
+    click(t.listen.next);
+    await flush();
+  }
+  expect(screen.getByText(t.listen.done)).toBeTruthy();
+});
+
+test('Position: Zähler n / gesamt neben dem Balken, Kopf zeigt die Restzeit', async () => {
+  await open();
+  const total = Number(screen.getByRole('progressbar').getAttribute('aria-valuemax'));
+  expect(screen.getByText(t.listen.position(1, total))).toBeTruthy();
+  expect(screen.getByText(/ · ещё \d+ мин$/)).toBeTruthy();
+  click(t.listen.next);
+  await flush();
+  expect(screen.getByText(t.listen.position(2, total))).toBeTruthy();
+});
+
+test('Ring zeigt die Phase, Wechsel zu «Sie sind dran» gibt ein Signal', async () => {
+  let release: () => void = () => {};
+  speech.speak.mockImplementationOnce(() => new Promise((r) => (release = () => r({ silent: false }))));
+  await open();
+  const ring = () => document.querySelector('[data-phase]')?.getAttribute('data-phase');
+  expect(ring()).toBe('listen');
+  expect(cue.turnCue).not.toHaveBeenCalled();
+  release();
+  await flush();
+  expect(ring()).toBe('turn');
+  expect(cue.turnCue).toHaveBeenCalledTimes(1);
+  click(t.player.pause);
+  expect(ring()).toBe('idle');
+});
+
+test('Tipp auf die Phrase zeigt Pinyin und Übersetzung, die Wahl bleibt für die nächste Phrase', async () => {
+  await open();
+  const phrase = () => screen.getByRole('button', { expanded: false });
+  expect(screen.getByText(t.listen.revealHint)).toBeTruthy();
+  expect(document.querySelectorAll('[data-veiled]').length).toBe(2);
+  fireEvent.click(phrase());
+  expect(screen.queryByText(t.listen.revealHint)).toBeNull();
+  expect(document.querySelectorAll('[data-veiled]').length).toBe(0);
+  click(t.listen.next);
+  await flush();
+  expect(document.querySelectorAll('[data-veiled]').length).toBe(0);
+  fireEvent.click(screen.getByRole('button', { expanded: true }));
+  expect(document.querySelectorAll('[data-veiled]').length).toBe(2);
 });
 
 test('Ende: Abschlusstext und «Готово» schließt', async () => {
@@ -167,7 +227,7 @@ async function playToEnd() {
 test('Standard: Quellenzeile zeigt die Auswahl des Tages, Meta mit Anzahl und Minuten', async () => {
   await open();
   expect(screen.getByRole('button', { name: t.listen.source(t.listen.today) })).toBeTruthy();
-  expect(screen.getByText(/фраз.* · \d+ мин/)).toBeTruthy();
+  expect(screen.getByText(/фраз.* · ещё \d+ мин/)).toBeTruthy();
 });
 
 test('Quelle Material: alle Phrasen in ihrer Reihenfolge, ohne Obergrenze', async () => {

@@ -26,6 +26,8 @@ export type IconName =
   | 'tag'
   | 'play'
   | 'pause'
+  | 'skipBack'
+  | 'skipForward'
   | 'speed'
   | 'file'
   | 'link'
@@ -116,6 +118,18 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <rect x="6" y="4.5" width="4" height="15" rx="1" {...filled} />
       <rect x="14" y="4.5" width="4" height="15" rx="1" {...filled} />
+    </>
+  ),
+  skipBack: (
+    <>
+      <path d="M6 5.5v13" />
+      <path d="M18.5 5.5v13L8.5 12z" {...filled} />
+    </>
+  ),
+  skipForward: (
+    <>
+      <path d="M18 5.5v13" />
+      <path d="M5.5 5.5v13l10-6.5z" {...filled} />
     </>
   ),
   speed: (
