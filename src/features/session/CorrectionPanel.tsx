@@ -2,9 +2,8 @@ import { t } from '../../content/ru';
 import type { Grade, Phrase } from '../../data/types';
 import { isCjk } from '../../i18n/pinyin';
 import { CloneTag } from '../../ui/CloneTag';
-import { GradeChip } from '../../ui/GradeChip';
+import { GradeResult } from '../../ui/GradeResult';
 import { Icon } from '../../ui/icons';
-import { CORRECTION_TRIES } from './machine';
 import styles from './session.module.css';
 
 interface Props {
@@ -29,7 +28,7 @@ function slowTarget(phrase: Phrase): string | undefined {
 }
 
 /**
- * Text für den Knopf `t.session.slow`: immer die Zielform des Minimalpaars, wenn sie Hanzi hat. Ein einzelnes Zeichen ist
+ * Text für die Zielseite des Minimalpaars: immer die Zielform des Minimalpaars, wenn sie Hanzi hat. Ein einzelnes Zeichen ist
  * ein Homophon im richtigen Ton (z. B. 航 statt 行, das die TTS oft als xíng liest). Mehrere Zeichen (你好, 不太) spricht
  * die TTS ganz, damit Tonsandhi und die Regel für 不 hörbar sind; das isolierte Zeichen klänge im Fehlerton.
  * Ohne Zielform in Hanzi das Zeichen der Fehlersilbe aus der Phrase.
@@ -40,65 +39,54 @@ export function slowText(phrase: Phrase): string {
   return [...phrase.hanzi].filter(isCjk)[focusSyllable(phrase)] ?? phrase.hanzi;
 }
 
-/** Schritt `correction`: nur die Fehlerstelle, langsam vorsprechen, Minimalpaar, 2–3 Versuche. */
+/** Schritt `correction`: nur die Fehlerstelle, Minimalpaar mit Rollen (Ziel · eigener Fehler), 2–3 Versuche. */
 export function CorrectionPanel({ phrase, tries, lastGrade, voice, onSay }: Props) {
   const idx = focusSyllable(phrase);
   const syl = phrase.syllables[idx];
   const hanzi = [...phrase.hanzi].filter(isCjk)[idx] ?? phrase.hanzi;
   const focus = phrase.attempts?.[0].focus;
   const pair = focus?.pair;
-  // Der Name nennt, was erklingt: die Zielform des Paars oder die Silbe der Phrase.
-  const slowLabel = slowTarget(phrase) && pair ? pair[0] : syl.py;
+  const voiceName = t.trainer[voice];
+  // Die Zielseite spielt immer, was richtig klingt: die Zielform in Hanzi oder das Zeichen der Phrase (`slowText`).
+  const target = pair ? pair[0] : syl.py;
+  // Mehrsilbige Zielform ohne Hanzi ließe sich nur im Fehlerton vorsprechen: dann nur Text.
+  const targetPlayable = !pair || slowTarget(phrase) !== undefined || pair[0] === syl.py;
+  const errorHanzi = focus?.pairHanzi?.[1];
+  const side = (py: string, role: string, extra: string, onPlay?: () => void) => {
+    const body = (
+      <span className={styles.pairBody}>
+        <span className={styles.pairPy}>{py}</span>
+        <span className={styles.pairRole}>{role}</span>
+      </span>
+    );
+    return onPlay ? (
+      <button type="button" className={`${styles.pairBtn} ${extra}`} onClick={onPlay} aria-label={t.session.pairPlay(py, role, voiceName)}>
+        <Icon name="play" size={14} />
+        {body}
+      </button>
+    ) : (
+      // Ohne Hanzi lässt sich die Seite nicht vorsprechen (z. B. Sandhi): nur Text, kein Knopf.
+      <span className={`${styles.pairBtn} ${extra} ${styles.pairStatic}`}>{body}</span>
+    );
+  };
   return (
     <div className={styles.panel}>
-      <div className={styles.panelTop}>
-        <span className={styles.monoMuted}>{t.session.triesOf(tries, CORRECTION_TRIES)}</span>
-        <span className={styles.monoMuted}>{t.session.duration}</span>
-      </div>
-      <div className={styles.syllableRow}>
-        <span className={styles.syllable}>
-          <span className={styles.syllablePy}>{syl.py}</span>
-          <span className={styles.syllableHz} lang="zh-Hans">
-            {hanzi}
-          </span>
+      <div className={styles.syllable}>
+        <span className={styles.syllablePy}>{syl.py}</span>
+        <span className={styles.syllableHz} lang="zh-Hans">
+          {hanzi}
         </span>
-        <button
-          type="button"
-          className={styles.pill}
-          onClick={() => onSay(slowText(phrase))}
-          aria-label={`${t.session.playSlow}: ${slowLabel} · ${t.trainer[voice]}`}
-        >
-          <Icon name="play" size={14} />
-          {t.session.slow}
-          <CloneTag kind={voice} />
-        </button>
       </div>
-      {pair && (
-        <div className={styles.pairRow}>
-          <span className={styles.monoMuted}>{t.session.pair}</span>
-          {pair.map((p, i) => {
-            // Die TTS bekommt immer Hanzi im passenden Ton, nie Pinyin. Ohne Hanzi ist die Seite nur Text.
-            const h = focus?.pairHanzi?.[i];
-            return h ? (
-              <button key={p} type="button" className={styles.pill} onClick={() => onSay(h)}>
-                <Icon name="play" size={14} />
-                {/* Leerzeichen vor dem Label: Silbe und Label bleiben im Namen getrennte Wörter. */}
-                {p} <CloneTag kind={voice} />
-              </button>
-            ) : (
-              <span key={p} className={styles.pairText}>
-                {p}
-              </span>
-            );
-          })}
-        </div>
-      )}
+      <div className={styles.pairHead}>
+        <span className={styles.monoMuted}>{pair ? t.session.pairHeading : t.session.targetHeading}</span>
+        <CloneTag kind={voice} />
+      </div>
+      <div className={styles.pairGrid}>
+        {side(target, t.session.pairTarget, '', targetPlayable ? () => onSay(slowText(phrase)) : undefined)}
+        {pair && side(pair[1], t.session.pairYours, styles.pairYours, errorHanzi ? () => onSay(errorHanzi) : undefined)}
+      </div>
       <p className={styles.note}>{t.session.correctionHint}</p>
-      {tries > 0 && lastGrade && lastGrade !== 'unrecognized' && (
-        <div>
-          <GradeChip grade={lastGrade} />
-        </div>
-      )}
+      {tries > 0 && lastGrade && lastGrade !== 'unrecognized' && <GradeResult grade={lastGrade} />}
     </div>
   );
 }

@@ -288,7 +288,7 @@ test('a new phrase played through completely lands in the review plan (practice 
   await tap(t.session.next); // → correction
   expect(screen.getByText(stepLabel(4, 'correction'))).toBeInTheDocument();
   speech.speak.mockClear();
-  click(new RegExp(t.session.slow));
+  click(t.session.pairPlay('háng', t.session.pairTarget, t.trainer.clone));
   await flush();
   expect(speech.speak).toHaveBeenCalledWith(expect.any(String), { voice: 'clone', rate: 'slow' });
   // Vor dem ersten Versuch ist der Mittelknopf das Mikrofon, die Anweisung unter der Karte nennt die Aufgabe.
@@ -323,38 +323,34 @@ test('after the try limit «correction» offers only «Дальше»', async ()
   expect(btn(t.session.next)).toBeEnabled();
 });
 
-test('minimal pair pills speak hanzi in the right tone, never pinyin', async () => {
+const target = (py: string, voice: string = t.trainer.clone) => t.session.pairPlay(py, t.session.pairTarget, voice);
+const yours = (py: string, voice: string = t.trainer.clone) => t.session.pairPlay(py, t.session.pairYours, voice);
+
+test('the minimal pair speaks hanzi in the right tone, never pinyin: target, then own mistake', async () => {
   open({ type: 'scenario', id: 'bank' });
   await flush();
   act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
   speech.speak.mockClear();
-  // Jede Pille trägt das Label «клон» im Namen.
-  click(/^háng клон$/);
+  click(target('háng'));
   await flush();
-  click(/^hàng клон$/);
+  click(yours('hàng'));
   await flush();
+  // Ziel als Homophon 航 (nicht 行, das die TTS oft als xíng liest), Fehler als 沆.
   expect(speech.speak.mock.calls).toEqual([
     ['航', { voice: 'clone', rate: 'slow' }],
     ['沆', { voice: 'clone', rate: 'slow' }],
   ]);
 });
 
-test('correction audio is labelled «клон»: «▶ медленно» and both pair pills', async () => {
+test('correction has no separate «медленно»: two role buttons, the voice is named once', async () => {
   open({ type: 'scenario', id: 'bank' });
   await flush();
   act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
-  expect(btn(`${t.session.playSlow}: háng · ${t.trainer.clone}`)).toBeInTheDocument();
-  expect(screen.getAllByText(t.trainer.clone).length).toBe(4); // Leiste + медленно + zwei Pillen des Paars
-});
-
-test('«▶ медленно» speaks the single-hanzi target form (航), not 行 that TTS often reads as xíng', async () => {
-  open({ type: 'scenario', id: 'bank' });
-  await flush();
-  act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
-  speech.speak.mockClear();
-  click(new RegExp(t.session.slow));
-  await flush();
-  expect(speech.speak.mock.calls).toEqual([['航', { voice: 'clone', rate: 'slow' }]]);
+  expect(screen.getByText(t.session.pairHeading)).toBeInTheDocument();
+  expect(screen.getByText(t.session.pairTarget)).toBeInTheDocument();
+  expect(screen.getByText(t.session.pairYours)).toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: /медленно/ })).toBeNull();
+  expect(screen.getAllByText(t.trainer.clone).length).toBe(2); // Leiste + Überschrift des Paars
 });
 
 test('without a clone the correction audio is labelled «образец»', async () => {
@@ -362,12 +358,12 @@ test('without a clone the correction audio is labelled «образец»', asyn
   open({ type: 'scenario', id: 'bank' });
   await flush();
   act(() => useSessionItem.getState().setItem({ step: 'correction', firstGrade: 'work', lastGrade: 'work' }));
-  expect(btn(`${t.session.playSlow}: háng · ${t.trainer.sample}`)).toBeInTheDocument();
-  expect(btn(`háng ${t.trainer.sample}`)).toBeInTheDocument();
+  expect(btn(target('háng', t.trainer.sample))).toBeInTheDocument();
+  expect(btn(yours('hàng', t.trainer.sample))).toBeInTheDocument();
   expect(screen.queryByText(t.trainer.clone)).toBeNull();
 });
 
-test('a pair side without hanzi (sandhi) is plain text, the other side plays', async () => {
+test('a pair side without hanzi (sandhi) is plain text, the target plays the whole form', async () => {
   open({ type: 'lesson', index: 0 });
   await flush();
   expect(useSessionItem.getState().item?.phraseId).toBe('greet-hello');
@@ -375,14 +371,27 @@ test('a pair side without hanzi (sandhi) is plain text, the other side plays', a
   expect(screen.getByText('nǐ hǎo')).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: /^nǐ hǎo/ })).toBeNull();
   speech.speak.mockClear();
-  click(/^ní hǎo клон$/);
+  click(target('ní hǎo'));
   await flush();
-  expect(speech.speak).toHaveBeenCalledWith('你好', { voice: 'clone', rate: 'slow' });
-  // Zielform aus zwei Zeichen: «▶ медленно» spricht sie ganz (ní hǎo), nie das isolierte 你 im Fehlerton.
-  speech.speak.mockClear();
-  click(`${t.session.playSlow}: ní hǎo · ${t.trainer.clone}`);
-  await flush();
+  // Zielform aus zwei Zeichen: ganz gesprochen (ní hǎo), nie das isolierte 你 im Fehlerton.
   expect(speech.speak.mock.calls).toEqual([['你好', { voice: 'clone', rate: 'slow' }]]);
+});
+
+test('from «Разбор» on the phrase is a syllable strip; the analysis sits on the same card', async () => {
+  open({ type: 'scenario', id: 'bank' });
+  await flush();
+  act(() => useSessionItem.getState().setItem({ step: 'analysis', firstGrade: 'work' }));
+  const p = phraseById('bank-card');
+  expect(screen.getByTestId('strip-full')).toBeInTheDocument();
+  expect(screen.queryByText(p.situation)).toBeNull();
+  const card = screen.getByRole('region', { name: t.session.phrase });
+  expect(card).toContainElement(screen.getByText(t.grade.work));
+  expect(card).toContainElement(screen.getByText(p.ru));
+  // Ohne Scrollen (und ohne IntersectionObserver) kein haftender Kopf.
+  expect(screen.queryByTestId('strip-compact')).toBeNull();
+  act(() => useSessionItem.getState().setItem({ step: 'correction' }));
+  expect(screen.getByTestId('strip-compact')).toBeInTheDocument();
+  expect(screen.queryByTestId('strip-full')).toBeNull();
 });
 
 test('slowText: the whole target form when it has hanzi, otherwise the phrase syllable', () => {

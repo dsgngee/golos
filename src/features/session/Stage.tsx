@@ -1,15 +1,16 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { t } from '../../content/ru';
 import type { Phrase } from '../../data/types';
 import { formatDue } from '../../i18n/format';
 import { diffDays, today } from '../../store/clock';
 import { useStudy } from '../../store/study';
-import { GradeChip } from '../../ui/GradeChip';
+import { GradeResult } from '../../ui/GradeResult';
 import { PhraseText } from '../../ui/PhraseText';
 import { PrototypeHint } from '../../ui/PrototypeHint';
+import { SyllableStrip } from '../../ui/SyllableStrip';
 import { AnalysisPanel } from './AnalysisPanel';
 import { CorrectionPanel } from './CorrectionPanel';
-import { revealFor, type ItemState } from './machine';
+import { CORRECTION_TRIES, revealFor, type ItemState } from './machine';
 import { nextReview } from './schedule';
 import styles from './session.module.css';
 
@@ -35,10 +36,37 @@ interface Props {
 
 const RECORDING_STEPS: ItemState['step'][] = ['speak', 'correction', 'final'];
 
+/** Schritte, in denen die Phrase als große Karte steht (bis zur Auflösung). Danach wird sie zur Silbenleiste. */
+const CARD_STEPS: ItemState['step'][] = ['context', 'listen', 'speak', 'reveal'];
+
+/** So weit darf die große Leiste oben unter den Rand rutschen, bevor der Kopf erscheint: etwa ein halbes Zeichen. */
+const STICKY_SLACK = 16;
+
 /**
- * Bühne als feste Karte: Oben steht die Situation, darunter die Phrase auf ihrer Karte. Beides bleibt in allen Schritten
- * an derselben Stelle und in derselben Form, nur verdeckte Teile werden scharf. Was sich je Schritt ändert (Szene,
- * Anweisung, Analyse, Korrektur), steht unter der Linie im Wechselfeld. Alle Aktionen liegen in der Leiste.
+ * Silbenleiste im Schritt `analysis` beobachten: Sobald ihre oberste Reihe Zeichen oben aus dem Bild rutscht, erscheint
+ * die kompakte Leiste als haftender Kopf. So wird die Phrase nie angeschnitten, auch wenn der Inhalt kaum scrollt.
+ */
+function useScrolledPast(active: boolean, key: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    setPast(false);
+    const el = ref.current;
+    const root = el?.closest(`.${styles.scroll}`);
+    if (!active || !el || !root) return;
+    const check = () => setPast(el.getBoundingClientRect().top < root.getBoundingClientRect().top - STICKY_SLACK);
+    root.addEventListener('scroll', check, { passive: true });
+    check();
+    return () => root.removeEventListener('scroll', check);
+  }, [active, key]);
+  return { ref, past };
+}
+
+/**
+ * Bühne. Bis zur Auflösung (Schritte 1–3) steht oben die Situation und die Phrase als große Karte; was sich je Schritt
+ * ändert, steht unter der Linie im Wechselfeld. Ab der Analyse wird die Phrase zur Silbenleiste: in der Analyse groß und eins
+ * mit der Analyse (beim Scrollen haftet oben die kompakte Leiste), danach kompakt mit der Tonkurve als Marker hinter
+ * den Zeichen. Alle Aktionen liegen in der Leiste.
  */
 export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offerSkip, onSkipRecording, onSaySlow, voice, instructionId }: Props) {
   const reveal = revealFor(item);
@@ -46,6 +74,8 @@ export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offer
   const showFocus = item.firstGrade === 'work' && (item.step === 'analysis' || item.step === 'correction');
   const veiled = (['ru', 'hanzi', 'pinyin'] as const).filter((p) => !reveal[p]);
   const review = item.kind === 'review';
+  const highlight = showFocus ? phrase.attempts?.[0].focus?.syllable : undefined;
+  const sticky = useScrolledPast(item.step === 'analysis', `${item.phraseId}:${item.step}`);
 
   // Anweisung: was jetzt zu tun ist, als Satz über dem Rest des Wechselfelds.
   const instruction = (text: string) => (
@@ -89,12 +119,15 @@ export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offer
       swap = <p className={styles.lead}>{t.session.revealHint}</p>;
       break;
     case 'analysis':
-      swap = <AnalysisPanel phrase={phrase} grade={item.firstGrade ?? 'good'} usedHint={item.usedHint} />;
+      // Steht mit auf der Karte, siehe unten.
       break;
     case 'correction':
       swap = (
         <>
-          {instruction(t.session.saySyllable)}
+          <div className={styles.taskHead}>
+            {instruction(t.session.saySyllable)}
+            <span className={styles.monoMuted}>{t.session.triesOf(item.correctionTries, CORRECTION_TRIES)}</span>
+          </div>
           <CorrectionPanel phrase={phrase} tries={item.correctionTries} lastGrade={item.lastGrade} voice={voice} onSay={onSaySlow} />
         </>
       );
@@ -107,9 +140,7 @@ export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offer
       const due = nextReview(prev, grade, today()).due;
       swap = (
         <>
-          <div className={styles.panelTop}>
-            <GradeChip grade={grade} />
-          </div>
+          <GradeResult grade={grade} />
           {grade === 'work' && <p className={styles.lead}>{t.session.backTomorrow}</p>}
           <p className={styles.monoMuted}>{t.session.nextReview(formatDue(diffDays(due, today())))}</p>
         </>
@@ -120,26 +151,58 @@ export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offer
 
   const recordingStep = RECORDING_STEPS.includes(item.step);
   const skip = <PrototypeHint onClick={onSkipRecording}>{t.session.continueWithout}</PrototypeHint>;
+  let phraseView: ReactNode;
+  if (CARD_STEPS.includes(item.step)) {
+    phraseView = (
+      <>
+        <p className={styles.situation}>{phrase.situation}</p>
+        <section className={styles.card} aria-label={t.session.phrase}>
+          <span className={styles.cardLabel} aria-hidden="true">
+            {t.session.phrase}
+          </span>
+          <PhraseText phrase={phrase} reveal={reveal} size="stage" ruFirst veiledNote={false} />
+        </section>
+        <hr className={styles.divider} />
+        <div key={`${item.phraseId}:${item.step}`} className={styles.swap}>
+          {swap}
+        </div>
+      </>
+    );
+  } else if (item.step === 'analysis') {
+    phraseView = (
+      <>
+        <div className={styles.stickyHost}>
+          {sticky.past && (
+            <div className={styles.stickyBar}>
+              <SyllableStrip phrase={phrase} variant="compact" highlight={highlight} decorative />
+            </div>
+          )}
+        </div>
+        <section key={`${item.phraseId}:${item.step}`} className={`${styles.card} ${styles.swap}`} aria-label={t.session.phrase}>
+          <p className={styles.cardRu}>{phrase.ru}</p>
+          <div ref={sticky.ref}>
+            <SyllableStrip phrase={phrase} variant="full" highlight={highlight} userTones={phrase.attempts?.[0].userTones} />
+          </div>
+          <AnalysisPanel phrase={phrase} grade={item.firstGrade ?? 'good'} usedHint={item.usedHint} />
+        </section>
+      </>
+    );
+  } else {
+    phraseView = (
+      <>
+        <section aria-label={t.session.phrase}>
+          <SyllableStrip phrase={phrase} variant="compact" highlight={highlight} />
+        </section>
+        <div key={`${item.phraseId}:${item.step}`} className={styles.swap}>
+          {swap}
+        </div>
+      </>
+    );
+  }
+
   return (
     <div className={styles.stage}>
-      <p className={styles.situation}>{phrase.situation}</p>
-      <section className={styles.card} aria-label={t.session.phrase}>
-        <span className={styles.cardLabel} aria-hidden="true">
-          {t.session.phrase}
-        </span>
-        <PhraseText
-          phrase={phrase}
-          reveal={reveal}
-          highlight={showFocus ? phrase.attempts?.[0].focus?.syllable : undefined}
-          size="stage"
-          ruFirst
-          veiledNote={false}
-        />
-      </section>
-      <hr className={styles.divider} />
-      <div key={`${item.phraseId}:${item.step}`} className={styles.swap}>
-        {swap}
-      </div>
+      {phraseView}
       {micBlocked && recordingStep && (
         <div className={styles.blocked}>
           <p className={styles.lead}>{t.mic.denied}</p>

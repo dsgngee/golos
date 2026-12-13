@@ -23,6 +23,8 @@ test('documents every reusable component and state', () => {
     'Icons',
     'Sprechtrainer: ToneCurve (normal · kompakt · ohne Hervorhebung)',
     'GradeChip: gut · üben · nicht erkannt',
+    'GradeResult (Sitzung): gut · üben · nicht erkannt',
+    'SyllableStrip: groß (Analyse) · kompakt mit Tonkurve als Marker',
     'LevelMark: ok · mid · hard (mit und ohne Text)',
     'CloneTag: Klon · Muster · Partner',
     'StepBar (Schritt 1, 4, 7) · ProgressRing (auf Hintergrund, invertiert)',
@@ -34,7 +36,8 @@ test('documents every reusable component and state', () => {
   ])
     expect(screen.getAllByText(label).length).toBeGreaterThan(0);
   expect(screen.queryAllByRole('dialog')).toHaveLength(0);
-});
+  // Großes DOM, viele Textsuchen: im vollen Lauf unter Last länger als die üblichen 5 s.
+}, 20_000);
 
 test('has a heading and component sections in light and dark', () => {
   render(<Styleguide />);

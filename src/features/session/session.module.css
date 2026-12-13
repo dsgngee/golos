@@ -96,6 +96,64 @@
   color: var(--muted);
 }
 
+/* Ab der Analyse: Übersetzung als leise erste Zeile über der Silbenleiste. */
+.cardRu {
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--muted);
+  overflow-wrap: break-word;
+}
+
+/* Analyse auf derselben Karte, durch eine Linie von der Silbenleiste getrennt. */
+.cardSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  min-width: 0;
+}
+
+/*
+ * Haftender Kopf in der Analyse: Höhe 0 im Fluss (der negative Rand gleicht den Abstand der Bühne aus), die kompakte Leiste
+ * liegt darüber, sobald die große Leiste aus dem Bild gescrollt ist.
+ */
+.stickyHost {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+  margin-bottom: -16px;
+}
+
+.stickyBar {
+  position: absolute;
+  top: 0;
+  left: -20px;
+  right: -20px;
+  padding: 8px 20px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  animation: stickyIn 180ms ease-out;
+}
+
+@keyframes stickyIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stickyBar {
+    animation: none;
+  }
+}
+
 /* Linie zwischen der festen Phrase und dem Wechselfeld. */
 .divider {
   height: 0;
@@ -249,14 +307,6 @@
   font-size: 14px;
 }
 
-.syllableRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 .syllable {
   display: inline-flex;
   align-items: baseline;
@@ -297,19 +347,71 @@
   color: var(--ink);
 }
 
-.pairText {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 4px;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
 .pill:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* Aufgabe der Korrektur mit Zähler der Versuche in einer Zeile. */
+.taskHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pairHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Minimalpaar: links das Ziel (dunkler Rahmen), rechts der eigene Fehler (grau). */
+.pairGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pairBtn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 60px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-control);
+  color: var(--ink);
+  text-align: left;
+  min-width: 0;
+}
+
+.pairYours {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+.pairStatic {
+  border-style: dashed;
+}
+
+.pairBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pairPy {
+  font-size: 16px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.pairRole {
+  font-size: 12px;
+  color: var(--muted);
 }
 
 /* ── Feste Leiste ──────────────────────────────────────── */

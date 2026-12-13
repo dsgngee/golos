@@ -21,9 +21,11 @@ import { Sheet } from '../../ui/Sheet';
 import { Bubble } from '../../ui/Bubble';
 import { CloneTag } from '../../ui/CloneTag';
 import { GradeChip } from '../../ui/GradeChip';
+import { GradeResult } from '../../ui/GradeResult';
 import { LevelMark } from '../../ui/LevelMark';
 import { MicButton } from '../../ui/MicButton';
 import { PhraseText } from '../../ui/PhraseText';
+import { SyllableStrip } from '../../ui/SyllableStrip';
 import { ProgressRing } from '../../ui/ProgressRing';
 import { StepBar } from '../../ui/StepBar';
 import { ToneCurve } from '../../ui/ToneCurve';
@@ -191,6 +193,19 @@ function Board({ theme }: { theme: 'light' | 'dark' }) {
           <GradeChip grade="good" />
           <GradeChip grade="work" />
           <GradeChip grade="unrecognized" />
+        </div>
+      </Item>
+      <Item label="GradeResult (Sitzung): gut · üben · nicht erkannt">
+        <div className={styles.row}>
+          <GradeResult grade="good" />
+          <GradeResult grade="work" />
+          <GradeResult grade="unrecognized" />
+        </div>
+      </Item>
+      <Item label="SyllableStrip: groß (Analyse) · kompakt mit Tonkurve als Marker">
+        <div className={styles.stack}>
+          <SyllableStrip phrase={bank} variant="full" userTones={bankUser} highlight={6} />
+          <SyllableStrip phrase={bank} variant="compact" highlight={6} />
         </div>
       </Item>
       <Item label="LevelMark: ok · mid · hard (mit und ohne Text)">

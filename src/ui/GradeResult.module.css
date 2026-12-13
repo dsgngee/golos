@@ -1,0 +1,30 @@
+.result {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--type-title-size, 20px);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.good {
+  background: var(--ink);
+}
+
+.work {
+  border: 2px solid var(--accent);
+}
+
+.unrecognized {
+  border: 2px solid var(--muted);
+}

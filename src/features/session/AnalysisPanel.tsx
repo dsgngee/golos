@@ -1,10 +1,9 @@
 import { useId, useState } from 'react';
 import { t } from '../../content/ru';
 import type { Attempt, Grade, Phrase } from '../../data/types';
-import { GradeChip } from '../../ui/GradeChip';
+import { GradeResult } from '../../ui/GradeResult';
 import { Icon } from '../../ui/icons';
 import { LevelMark } from '../../ui/LevelMark';
-import { ToneCurve } from '../../ui/ToneCurve';
 import styles from './session.module.css';
 
 const DIMENSIONS: (keyof Attempt['details'])[] = ['rhythm', 'sound', 'intonation', 'fluency', 'completeness'];
@@ -20,19 +19,18 @@ export function FocusText({ text, py }: { text: string; py: string }) {
   );
 }
 
-/** Schritt `analysis`: Bewertung, Tonkurve Vorbild gegen Versuch 1, nur der größte Fehler, Details auf Wunsch. */
+/**
+ * Schritt `analysis`, unter der Silbenleiste auf derselben Karte: Bewertung als Ergebnis, nur der größte Fehler, Details
+ * auf Wunsch. Die Tonkurven (Vorbild gegen Versuch 1) stehen in der Silbenleiste darüber.
+ */
 export function AnalysisPanel({ phrase, grade, usedHint }: { phrase: Phrase; grade: Grade; usedHint: boolean }) {
   const [open, setOpen] = useState(false);
   const detailsId = useId();
   const attempt = phrase.attempts?.[0];
   const focus = grade === 'work' ? attempt?.focus : undefined;
   return (
-    <div className={styles.panel}>
-      <div className={styles.panelTop}>
-        <GradeChip grade={grade} />
-        {focus && <span className={styles.monoMuted}>{t.session.main}</span>}
-      </div>
-      <ToneCurve syllables={phrase.syllables} userTones={attempt?.userTones} highlight={focus?.syllable} />
+    <div className={styles.cardSection}>
+      <GradeResult grade={grade} />
       {focus && <FocusText text={focus.text} py={phrase.syllables[focus.syllable].py} />}
       {!focus && usedHint && grade === 'work' && <p className={styles.focusText}>{t.session.hintUsed}</p>}
       {attempt && (
