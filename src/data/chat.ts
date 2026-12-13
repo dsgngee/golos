@@ -41,6 +41,16 @@ export const chatGreeting: ChatLine = {
   ru: 'Привет! Я Сяо Линь. О чём сегодня поговорим?',
 };
 
+/** Neuer Dialog im selben Chat: Der Partner fragt wieder nach dem Thema. */
+export const chatAgain: ChatLine = {
+  hanzi: '好啊！我们聊点儿别的吧。你想聊什么？',
+  pinyin: 'Hǎo a! Wǒmen liáo diǎnr bié de ba. Nǐ xiǎng liáo shénme?',
+  ru: 'Давайте! Поговорим о другом. О чём хотите поговорить?',
+};
+
+/** Sprachnachricht nach dem Ende: Der Prototyp «hört» den Wunsch nach einem neuen Gespräch. */
+export const chatRestartSaid: ChatLine = { hanzi: '我们聊点儿别的吧。', pinyin: 'Wǒmen liáo diǎnr bié de ba.', ru: 'Давайте поговорим о другом.' };
+
 /** Sprachnachricht vor der Themenwahl: Der Prototyp «hört» ein allgemeines «einfach plaudern». */
 export const chatAnyTopic: ChatLine = { hanzi: '随便聊聊。', pinyin: 'Suíbiàn liáoliao.', ru: 'Давай просто поболтаем.' };
 
@@ -210,6 +220,13 @@ export function topicById(id: string): ChatTopic {
 export function detectTopic(text: string): ChatTopic | null {
   const s = text.toLowerCase();
   return chatTopics.find((x) => x.keys.some((k) => s.includes(k))) ?? null;
+}
+
+/** Wunsch nach einem neuen Gespräch, getippt auf Russisch oder Chinesisch. */
+export function isRestart(text: string): boolean {
+  return /нов(ый|ую|ое|ая)\s+(диалог|разговор|тем)|друг(ая|ую|ой)\s+тем|смен(ить|им)\s+тем|(начать|начнём|начнем)\s+(заново|сначала)|^заново|换个话题|新的对话|重新开始|聊点儿?别的/i.test(
+    text.trim(),
+  );
 }
 
 /** Text enthält kyrillische Buchstaben, ist also (auch) russisch geschrieben. */

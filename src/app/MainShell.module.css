@@ -9,6 +9,10 @@
   color: var(--ink);
 }
 
+.noDock {
+  --dock-space: env(safe-area-inset-bottom);
+}
+
 .withMini {
   --dock-space: calc(160px + env(safe-area-inset-bottom));
 }

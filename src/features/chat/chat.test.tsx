@@ -33,6 +33,17 @@ test('the dock has «Разговор» instead of «Профиль»', () => {
   expect(tabs).toEqual(['Сегодня', 'Курс', 'Разговор', 'Прогресс']);
 });
 
+test('inside the chat the dock is gone; the cross returns to where you came from', () => {
+  useNav.getState().switchTab('course');
+  render(<MainShell />);
+  fireEvent.click(screen.getByRole('tab', { name: 'Разговор' }));
+  expect(screen.queryByRole('tablist')).toBeNull();
+  expect(screen.queryByRole('button', { name: /Новый разговор/ })).toBeNull();
+  click('Закрыть разговор');
+  expect(useNav.getState().tab).toBe('course');
+  expect(screen.getByRole('tablist')).toBeInTheDocument();
+});
+
 test('the gear on «Сегодня» opens the profile with a way back', () => {
   render(<MainShell />);
   expect(screen.queryByText(/дек|янв|ноя/)).toBeNull();
@@ -76,9 +87,29 @@ test('tapping a topic starts the conversation; hint, slower and finish work', ()
   click('Закончить');
   const summary = within(screen.getByRole('region', { name: 'Разговор окончен' }));
   expect(summary.getByText('押金')).toBeTruthy();
-  expect(screen.queryByLabelText('Сообщение')).toBeNull();
-  fireEvent.click(summary.getByRole('button', { name: 'Новый разговор' }));
-  expect(useChat.getState().messages).toHaveLength(1);
+  expect(screen.getByLabelText('Сообщение')).toHaveAttribute('placeholder', 'Например: новый разговор');
+  fireEvent.click(summary.getByRole('button', { name: 'Начать новый разговор' }));
+  expect(log().getByText('Новый разговор')).toBeInTheDocument();
+  act(() => vi.advanceTimersByTime(REPLY_MS + 10));
+  // Neues Gespräch im selben Verlauf: alte Zusammenfassung bleibt, Themen erscheinen wieder.
+  expect(screen.getByRole('region', { name: 'Разговор окончен' })).toBeInTheDocument();
+  expect(log().getByText('好啊！我们聊点儿别的吧。你想聊什么？')).toBeInTheDocument();
+  expect(screen.getAllByRole('group', { name: 'Темы для разговора' })).toHaveLength(1);
+  expect(screen.queryByRole('button', { name: 'Начать новый разговор' })).toBeNull();
+});
+
+test('typing «новый разговор» mid-conversation starts over in the same chat', () => {
+  vi.useFakeTimers();
+  openChat();
+  click('Такси');
+  act(() => vi.advanceTimersByTime(REPLY_MS + 10));
+  fireEvent.change(screen.getByLabelText('Сообщение'), { target: { value: 'Хочу новый разговор' } });
+  click('Отправить');
+  act(() => vi.advanceTimersByTime(REPLY_MS + 10));
+  expect(useChat.getState()).toMatchObject({ topicId: null, turn: -1 });
+  click('В кафе');
+  act(() => vi.advanceTimersByTime(REPLY_MS + 10));
+  expect(log().getByText(topicById('cafe').turns[0].partner.hanzi)).toBeInTheDocument();
 });
 
 test('typing russian text sends a text message with «По-китайски»', () => {

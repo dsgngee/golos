@@ -1,4 +1,4 @@
-import { chatTopics, detectTopic, topicById } from '../data/chat';
+import { chatTopics, detectTopic, isRestart, topicById } from '../data/chat';
 import { chatFixes, currentAnswer, REPLY_MS, useChat } from './chat';
 
 beforeEach(() => {
@@ -57,6 +57,29 @@ test('russian text gets the chinese answer as a hint, chinese text does not', ()
   expect(zh?.from === 'user' && zh.fix).toBeUndefined();
 });
 
+test('restart: by command at any time, by naming a topic or speaking after the end; summaries stay', () => {
+  expect(isRestart('Давай новый разговор')).toBe(true);
+  expect(isRestart('сменить тему')).toBe(true);
+  expect(isRestart('换个话题')).toBe(true);
+  expect(isRestart('Небольшую квартиру')).toBe(false);
+
+  useChat.getState().chooseTopic('taxi');
+  reply();
+  useChat.getState().end();
+  const summary = useChat.getState().messages.at(-1);
+  expect(summary).toMatchObject({ kind: 'summary', topicId: 'taxi', replies: 0 });
+  // Nach dem Ende ein Thema nennen: Gespräch beginnt sofort.
+  useChat.getState().sendText('давай про кафе');
+  reply();
+  expect(useChat.getState()).toMatchObject({ topicId: 'cafe', turn: 0, ended: false });
+  useChat.getState().end();
+  // Sprachnachricht nach dem Ende: neues Gespräch mit Themenfrage.
+  useChat.getState().sendVoice({ durationMs: 1500 });
+  reply();
+  expect(lines().at(-1)).toMatchObject({ topics: true });
+  expect(useChat.getState().messages.filter((m) => m.kind === 'summary')).toHaveLength(2);
+});
+
 test('after the last answer the partner says goodbye and the summary follows', () => {
   const topic = chatTopics[0];
   useChat.getState().chooseTopic(topic.id);
@@ -70,6 +93,7 @@ test('after the last answer the partner says goodbye and the summary follows', (
   expect(s.messages.at(-2)).toMatchObject({ kind: 'line', line: topic.closing });
   expect(s.messages.at(-1)).toMatchObject({ kind: 'summary' });
   expect(chatFixes(s.messages)).toHaveLength(1);
+  expect(s.messages.at(-1)).toMatchObject({ replies: topic.turns.length, fixes: chatFixes(s.messages) });
 });
 
 test('nothing is accepted while the partner is typing; end and reset', () => {

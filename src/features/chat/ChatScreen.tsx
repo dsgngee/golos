@@ -5,7 +5,7 @@ import { cancelSpeech, speak } from '../../audio/speech';
 import { useNav } from '../../app/navigation';
 import { t } from '../../content/ru';
 import { CHAT_PARTNER, chatTopics, topicById, type ChatLine } from '../../data/chat';
-import { chatFixes, currentAnswer, useChat, type ChatFix, type ChatMsg } from '../../store/chat';
+import { currentAnswer, useChat, type ChatFix, type ChatMsg } from '../../store/chat';
 import { useClips } from '../../store/clips';
 import { useProto } from '../../store/proto';
 import { useSettings } from '../../store/settings';
@@ -109,20 +109,19 @@ export function ChatScreen() {
     setNotice(null);
   };
 
+  // Neues Gespräch im selben Chat: als eigene Nachricht, wie wenn man es tippt.
   const newChat = () => {
-    cancelSpeech();
-    spoken.current.clear();
-    setShownRu(new Set());
     setNotice(null);
-    setText('');
-    chat.reset();
+    chat.sendText(t.chat.newChatSays);
   };
 
   const openFix = (fix: ChatFix) =>
     setSheet({ title: fix.kind === 'slip' ? t.chat.slipTitle : t.chat.translateTitle, line: fix.better, note: fix.note });
   const hint = currentAnswer(chat);
   const topic = chat.topicId ? topicById(chat.topicId) : null;
-  const canAnswer = !chat.typing && !chat.ended;
+  const canAnswer = !chat.typing;
+  // Themen-Chips nur unter der jüngsten Frage nach dem Thema.
+  const topicsAt = chat.topicId ? -1 : ([...chat.messages].reverse().find((m) => m.kind === 'line' && m.topics)?.id ?? -1);
   const offerSkip = blocked || rec.state === 'error';
 
   return (
@@ -137,16 +136,24 @@ export function ChatScreen() {
             {t.chat.partnerRole} · {topic ? topic.title.toLowerCase() : t.chat.noTopic}
           </span>
         </div>
-        {chat.messages.length > 1 && (
-          <button type="button" className={styles.iconBtn} aria-label={t.chat.newChat} onClick={newChat}>
-            <Icon name="plus" size={22} />
-          </button>
-        )}
+        <button type="button" className={styles.iconBtn} aria-label={t.chat.close} onClick={() => useNav.getState().back()}>
+          <Icon name="close" size={24} />
+        </button>
       </header>
 
       <div className={styles.scroll} role="log" aria-label={t.tabs.chat}>
         <div className={styles.feed}>
-          {chat.messages.map((m) => (
+          {chat.messages.map((m) =>
+            m.kind === 'summary' ? (
+              <Summary
+                key={m.id}
+                m={m}
+                voice={voice}
+                onListen={(line) => say(line, voice)}
+                // Neu starten nur von der jüngsten Zusammenfassung aus, solange kein neues Gespräch läuft.
+                onNew={chat.ended && m.id === chat.messages.at(-1)?.id && canAnswer ? newChat : undefined}
+              />
+            ) : (
             <Message
               key={m.id}
               m={m}
@@ -154,17 +161,10 @@ export function ChatScreen() {
               onToggleRu={() => toggleRu(m.id)}
               onPlay={(line) => say(line, 'partner')}
               onFix={openFix}
-              topicOpen={!chat.topicId && canAnswer}
+              topicOpen={m.id === topicsAt && canAnswer}
               onTopic={(id) => chat.chooseTopic(id)}
             />
-          ))}
-          {chat.ended && (
-            <Summary
-              messages={chat.messages}
-              onListen={(line) => say(line, voice)}
-              voice={voice}
-              onNew={newChat}
-            />
+            ),
           )}
           {chat.typing && (
             <div className={styles.typing} role="status" aria-label={t.chat.typing(CHAT_PARTNER.name)}>
@@ -186,9 +186,8 @@ export function ChatScreen() {
         </div>
       </div>
 
-      {!chat.ended && (
-        <div className={styles.bar}>
-          {chat.topicId && (
+      <div className={styles.bar}>
+          {chat.topicId && !chat.ended && (
             <div className={styles.chips}>
               <button type="button" className={styles.chip} disabled={!hint || !canAnswer} onClick={() => hint && setSheet({ title: t.chat.hintTitle, line: hint })}>
                 <Icon name="hint" size={16} />
@@ -221,7 +220,7 @@ export function ChatScreen() {
                 <input
                   id="chat-input"
                   className={styles.input}
-                  placeholder={t.chat.placeholder}
+                  placeholder={chat.ended ? t.chat.placeholderEnded : t.chat.placeholder}
                   autoComplete="off"
                   enterKeyHint="send"
                   value={text}
@@ -268,7 +267,6 @@ export function ChatScreen() {
             )}
           </form>
         </div>
-      )}
 
       <Sheet open={sheet !== null} onClose={() => setSheet(null)} title={sheet?.title}>
         {sheet && (
@@ -300,7 +298,7 @@ function Wave({ bars }: { bars: number }) {
 }
 
 interface MessageProps {
-  m: ChatMsg;
+  m: Exclude<ChatMsg, { kind: 'summary' }>;
   ruShown: boolean;
   onToggleRu(): void;
   onPlay(hanzi: string): void;
@@ -311,8 +309,6 @@ interface MessageProps {
 
 function Message({ m, ruShown, onToggleRu, onPlay, onFix, topicOpen, onTopic }: MessageProps) {
   const clipUrl = useClips((s) => (m.kind === 'voice' && m.clipId ? s.clips.find((c) => c.id === m.clipId)?.url : undefined));
-
-  if (m.kind === 'summary') return null;
 
   if (m.from === 'partner') {
     return (
@@ -395,30 +391,28 @@ function Message({ m, ruShown, onToggleRu, onPlay, onFix, topicOpen, onTopic }: 
 }
 
 function Summary({
-  messages,
+  m,
   onListen,
   voice,
   onNew,
 }: {
-  messages: ChatMsg[];
+  m: Extract<ChatMsg, { kind: 'summary' }>;
   onListen(hanzi: string): void;
   voice: 'clone' | 'sample';
-  onNew(): void;
+  /** Fehlt bei älteren Zusammenfassungen im Verlauf. */
+  onNew?(): void;
 }) {
-  const topicId = useChat((s) => s.topicId);
-  const topic = topicId ? topicById(topicId) : null;
-  // Die Themenwahl zählt nicht als Replik.
-  const replies = messages.filter((m) => m.from === 'user').length - 1;
-  const fixes = chatFixes(messages);
+  const topic = topicById(m.topicId);
+  const { replies, fixes } = m;
   return (
     <section className={styles.summary} aria-label={t.chat.summaryTitle}>
       <h2 className={styles.summaryTitle}>{t.chat.summaryTitle}</h2>
       <p className={styles.summaryMeta}>
-        {topic?.title} · {t.chat.summaryMeta(Math.max(0, replies))}
+        {topic.title} · {t.chat.summaryMeta(replies)}
       </p>
 
-      <h3 className={styles.label}>{t.chat.practice}</h3>
-      {fixes.length === 0 ? (
+      {replies > 0 && <h3 className={styles.label}>{t.chat.practice}</h3>}
+      {replies === 0 ? null : fixes.length === 0 ? (
         <p className={styles.note}>{t.chat.allGood}</p>
       ) : (
         fixes.map((f) => (
@@ -437,9 +431,7 @@ function Summary({
         ))
       )}
 
-      {topic && (
-        <>
-          <h3 className={styles.label}>{t.chat.words}</h3>
+      <h3 className={styles.label}>{t.chat.words}</h3>
           <ul className={styles.words}>
             {topic.words.map((w) => (
               <li key={w.hanzi} className={styles.word}>
@@ -452,10 +444,13 @@ function Summary({
               </li>
             ))}
           </ul>
+
+      {onNew && (
+        <>
+          <Button onClick={onNew}>{t.chat.newChat}</Button>
+          <p className={styles.note}>{t.chat.restartHint}</p>
         </>
       )}
-
-      <Button onClick={onNew}>{t.chat.newChat}</Button>
     </section>
   );
 }

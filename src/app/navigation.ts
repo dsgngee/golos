@@ -38,8 +38,12 @@ const initialStacks = (): Record<TabId, Screen[]> => ({
 
 interface NavState {
   tab: TabId;
+  /** Tab vor dem letzten Wechsel: Dorthin führt das Kreuz im Chat zurück. */
+  prevTab: TabId;
   stacks: Record<TabId, Screen[]>;
   switchTab(t: TabId): void;
+  /** Zurück zum Tab, von dem man gekommen ist (nie der aktuelle selbst). */
+  back(): void;
   push(s: Screen): void;
   pop(): void;
   popToRoot(tab?: TabId): void;
@@ -48,8 +52,13 @@ interface NavState {
 
 export const useNav = create<NavState>()((set, get) => ({
   tab: 'today',
+  prevTab: 'today',
   stacks: initialStacks(),
-  switchTab: (t) => (get().tab === t ? get().popToRoot(t) : set({ tab: t })),
+  switchTab: (t) => (get().tab === t ? get().popToRoot(t) : set({ tab: t, prevTab: get().tab })),
+  back: () => {
+    const { tab, prevTab } = get();
+    set({ tab: prevTab === tab ? 'today' : prevTab, prevTab: tab });
+  },
   push: (s) => {
     const { tab, stacks } = get();
     set({ stacks: { ...stacks, [tab]: [...stacks[tab], s] } });
@@ -63,5 +72,5 @@ export const useNav = create<NavState>()((set, get) => ({
     const tab = t ?? get().tab;
     set({ stacks: { ...get().stacks, [tab]: [roots[tab]] } });
   },
-  reset: () => set({ tab: 'today', stacks: initialStacks() }),
+  reset: () => set({ tab: 'today', prevTab: 'today', stacks: initialStacks() }),
 }));

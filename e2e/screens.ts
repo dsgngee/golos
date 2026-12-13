@@ -351,6 +351,16 @@ export const screensToCheck: ScreenCheck[] = [
       await page.getByText('你想租什么样的房子').waitFor();
     },
   },
+  {
+    name: 'chat-ended',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.nav.getState().switchTab('chat'));
+      await page.getByRole('button', { name: 'В кафе' }).click();
+      await page.getByRole('button', { name: 'Закончить' }).click();
+      await page.getByRole('button', { name: 'Начать новый разговор' }).waitFor();
+    },
+  },
   { name: 'profile', reach: profile() },
   { name: 'profile-voice', reach: profile({ screen: 'profile.voice' }) },
   { name: 'profile-voice-none', reach: profile({ scenario: 'cloneNone', screen: 'profile.voice' }) },

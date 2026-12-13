@@ -42,6 +42,14 @@ test('push goes to the active tab and popToRoot targets a given tab', () => {
   expect(top('course')).toBe('course.home');
 });
 
+test('back returns to the previous tab', () => {
+  const n = useNav.getState();
+  n.switchTab('progress');
+  n.switchTab('chat');
+  useNav.getState().back();
+  expect(useNav.getState().tab).toBe('progress');
+});
+
 test('reset restores all roots and the start tab', () => {
   const n = useNav.getState();
   n.push({ name: 'course.lessons' });

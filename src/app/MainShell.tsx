@@ -12,6 +12,7 @@ export function MainShell() {
   const stacks = useNav((s) => s.stacks);
   const depth = stacks[tab].length;
   const flowOpen = useFlow((s) => s.flow !== null);
+  const dockHidden = tab === 'chat';
 
   // Richtung der Animation: tiefer = Push von rechts, flacher = Pop von links.
   const prev = useRef({ tab, depth });
@@ -22,7 +23,8 @@ export function MainShell() {
   });
 
   return (
-    <div className={styles.shell}>
+    // Im Chat gibt es nur das Chatfenster: Das Dock verschwindet, zurück geht es über das Kreuz.
+    <div className={`${styles.shell} ${dockHidden ? styles.noDock : ''}`}>
       {/* Offener Ablauf: Tabs und Dock bleiben im DOM, sind aber inert und für Screenreader verborgen. */}
       <div className={styles.underlay} inert={flowOpen} aria-hidden={flowOpen ? 'true' : undefined}>
       {/* Alle Screens aller Tab-Stacks bleiben montiert (iOS: Zustand bleibt beim Zurückgehen und Tab-Wechsel). */}
@@ -41,7 +43,7 @@ export function MainShell() {
           );
         }),
       )}
-      <TabBar />
+      {!dockHidden && <TabBar />}
       </div>
       <FlowHost />
       <Banner />
