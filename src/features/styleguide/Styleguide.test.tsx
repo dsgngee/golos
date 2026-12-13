@@ -3,13 +3,13 @@ import { Styleguide } from './Styleguide';
 
 test('lists every color token for all three themes', () => {
   render(<Styleguide />);
-  expect(screen.getAllByTestId('swatch')).toHaveLength(42);
+  expect(screen.getAllByTestId('swatch')).toHaveLength(45);
 });
 
 test('shows every contrast rule per theme with comma decimals', () => {
   render(<Styleguide />);
   const rows = screen.getAllByTestId('contrast-row');
-  expect(rows).toHaveLength(33);
+  expect(rows).toHaveLength(42);
   expect(rows[0].textContent).toMatch(/\d+,\d{2}/);
 });
 

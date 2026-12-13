@@ -18,6 +18,7 @@ export const colorTokenNames = [
   'accentTextOnInverse',
   'onAccent',
   'surfaceMuted',
+  'surfaceCard',
 ] as const;
 
 export type ColorToken = (typeof colorTokenNames)[number];
@@ -38,6 +39,7 @@ export const colors: Record<ThemeName, Record<ColorToken, string>> = {
     accentTextOnInverse: '#E2461F',
     onAccent: '#FFFFFF',
     surfaceMuted: '#E4E1DA',
+    surfaceCard: '#FBFAF6',
   },
   dark: {
     bg: '#131313',
@@ -54,6 +56,7 @@ export const colors: Record<ThemeName, Record<ColorToken, string>> = {
     accentTextOnInverse: '#BF360E',
     onAccent: '#FFFFFF',
     surfaceMuted: '#262624',
+    surfaceCard: '#191918',
   },
   night: {
     bg: '#0B0B0B',
@@ -70,12 +73,17 @@ export const colors: Record<ThemeName, Record<ColorToken, string>> = {
     accentTextOnInverse: '#D9592F',
     onAccent: '#F1EFEA',
     surfaceMuted: '#1A1A1A',
+    surfaceCard: '#141414',
   },
 };
 
 export const contrastRules: ReadonlyArray<{ fg: ColorToken; bg: ColorToken; min: 4.5 | 3 }> = [
   { fg: 'ink', bg: 'bg', min: 4.5 },
   { fg: 'ink', bg: 'surfaceMuted', min: 4.5 },
+  // Karte der Phrase in der Sitzung: Text, Etikett und markierte Silbe stehen darauf.
+  { fg: 'ink', bg: 'surfaceCard', min: 4.5 },
+  { fg: 'muted', bg: 'surfaceCard', min: 4.5 },
+  { fg: 'accentText', bg: 'surfaceCard', min: 4.5 },
   { fg: 'muted', bg: 'bg', min: 4.5 },
   { fg: 'onInverse', bg: 'surfaceInverse', min: 4.5 },
   { fg: 'mutedOnInverse', bg: 'surfaceInverse', min: 4.5 },

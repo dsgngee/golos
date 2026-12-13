@@ -48,7 +48,7 @@ export function BottomBar({ voice, onClone, mic, onMic, level, onMe, meEnabled, 
         </span>
         {/* Unter dem Knopf nur das Etikett der Stimme; der Name steht in der Ansage. Als Hinweis bleibt das Wort. */}
         <span className={styles.sideLabel} aria-hidden="true">
-          {cloneHint && t.session.hint} <CloneTag kind={voice} />
+          {cloneHint && t.session.hint} <CloneTag kind={voice} filled />
         </span>
       </button>
       {center ? (

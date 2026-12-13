@@ -60,8 +60,8 @@
 .stage {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  /* Unten Platz für die Sprechblase, die über der Leiste schwebt. */
+  gap: 16px;
+  /* Unten Platz für die Sprechblase, die während der Aufnahme über der Leiste schwebt. */
   padding: 10px 20px 64px;
   min-width: 0;
 }
@@ -75,33 +75,49 @@
   color: var(--muted);
 }
 
-.cue {
+/* Karte der Phrase: das eine Objekt, das durch alle Schritte bleibt. Form und Platz ändern sich nie. */
+.card {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
   gap: 10px;
+  padding: 16px 18px 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  min-width: 0;
 }
 
-.cueText {
-  font-size: 22px;
+.cardLabel {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  letter-spacing: var(--type-label-ls);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Linie zwischen der festen Phrase und dem Wechselfeld. */
+.divider {
+  height: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+/* Szene im ersten Schritt: der Anlass der Phrase, im Wechselfeld. */
+.sceneText {
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   overflow-wrap: break-word;
 }
 
-.scene {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-/* Erster Schritt: die Situation als Satz, damit die Phrase einen Anlass hat. */
-.sceneText {
-  font-size: 20px;
+/* Anweisung: was jetzt zu tun ist. Das Mikrofon verweist darauf. */
+.instruction {
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
   overflow-wrap: break-word;
 }
 

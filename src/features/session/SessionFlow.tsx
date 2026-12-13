@@ -47,6 +47,7 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   // Sperre gegen Doppeltippen: Der Mittelknopf wechselt seine Funktion, ein zweiter Tipp soll nicht die neue auslösen.
   const lastPress = useRef(-Infinity);
   const promptId = useId();
+  const instructionId = useId();
   const [silentNotice, setSilentNotice] = useState(false);
   const silentSeen = useRef(false);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -218,10 +219,9 @@ export function SessionFlow({ source }: { source: SessionSource }) {
       </span>
     ),
   });
-  const micPrompt = (text: string) => (mic === 'idle' ? { id: promptId, text } : undefined);
   let bar: { center: ReactNode; under?: ReactNode; prompt?: { id: string; text: string; live?: boolean } };
   if (busy || ['speak', 'final'].includes(item.step) || (item.step === 'correction' && item.correctionTries === 0)) {
-    const text = item.step === 'final' ? t.session.finalHint : item.step === 'correction' ? t.session.saySyllable : t.session.sayAloud;
+    // Was zu tun ist, steht als Anweisung unter der Karte; die Blase erscheint nur während der Aufnahme.
     bar = {
       center: (
         <MicButton
@@ -230,10 +230,10 @@ export function SessionFlow({ source }: { source: SessionSource }) {
           onPress={guard(() => (rec.state === 'recording' ? rec.stop() : rec.start()))}
           level={rec.level}
           pulse
-          describedBy={mic === 'idle' || mic === 'recording' ? promptId : undefined}
+          describedBy={mic === 'recording' ? promptId : mic === 'idle' ? instructionId : undefined}
         />
       ),
-      prompt: mic === 'recording' ? { id: promptId, text: t.session.speakNow, live: true } : micPrompt(text),
+      prompt: mic === 'recording' ? { id: promptId, text: t.session.speakNow, live: true } : undefined,
     };
   } else if (item.step === 'listen') {
     bar = heard
@@ -259,7 +259,7 @@ export function SessionFlow({ source }: { source: SessionSource }) {
 
   return (
     <>
-      <Head onClose={onClose} counter={t.session.phraseOf(done + 1, total)}>
+      <Head onClose={onClose} counter={t.session.phraseOf(done + 1, total)} mode={item.kind === 'review' ? t.session.reviewMode : undefined}>
         <StepBar
           index={stepIndex(item)}
           total={steps.length}
@@ -285,6 +285,7 @@ export function SessionFlow({ source }: { source: SessionSource }) {
           }}
           onSaySlow={(text) => void say(text, 'slow')}
           voice={voice}
+          instructionId={instructionId}
         />
       </div>
       <BottomBar
@@ -315,14 +316,20 @@ export function SessionFlow({ source }: { source: SessionSource }) {
   );
 }
 
-function Head({ onClose, counter, children }: { onClose(): void; counter?: string; children?: ReactNode }) {
+function Head({ onClose, counter, mode, children }: { onClose(): void; counter?: string; mode?: string; children?: ReactNode }) {
   return (
     <header className={styles.head}>
       <div className={styles.headRow}>
         <button type="button" className={styles.close} aria-label={t.flow.close} onClick={onClose}>
           <Icon name="close" size={24} />
         </button>
-        {counter && <span className={styles.counter}>{counter}</span>}
+        {counter && (
+          <span className={styles.counter}>
+            {/* Modus und Zähler als eigene Teile (Wiederholung · Phrase 1 / 10). */}
+            {mode && <span>{mode} · </span>}
+            <span>{counter}</span>
+          </span>
+        )}
       </div>
       {children}
     </header>

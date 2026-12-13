@@ -11,3 +11,9 @@
   text-transform: uppercase;
   color: inherit;
 }
+
+.filled {
+  border-color: transparent;
+  background: var(--surface-muted);
+  color: var(--ink);
+}

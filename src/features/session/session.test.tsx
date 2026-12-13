@@ -101,14 +101,18 @@ test('review at «speak»: no pinyin or hanzi in the DOM, the Russian cue is vis
   const p = phraseById(item.phraseId);
   await tap(t.session.next);
   expect(screen.getByText(stepLabel(2, 'speak'))).toBeInTheDocument();
-  expect(screen.getByText(t.session.sayFromMemory(p.ru))).toBeInTheDocument();
+  // Der russische Satz steht offen als erste Zeile der Karte; die Situation bleibt darüber.
+  expect(screen.getByText(p.ru).closest('[data-veiled]')).toBeNull();
+  expect(screen.getByText(p.situation)).toBeInTheDocument();
   // Hanzi und Pinyin stehen nur unscharf und für Screenreader verborgen da.
   const text = readableText();
   for (const s of p.syllables) expect(text).not.toContain(s.py);
   expect(text).not.toContain(p.hanzi);
   expect(screen.getByText(t.session.veiled(['hanzi', 'pinyin']))).toBeInTheDocument();
-  // Die Sprechblase über dem Mikrofon sagt, was zu tun ist.
-  expect(screen.getByText(t.session.sayAloud)).toBeInTheDocument();
+  // Die Anweisung steht unter der Karte, das Mikrofon verweist darauf; eine Sprechblase gibt es erst bei der Aufnahme.
+  expect(screen.getByText(t.session.sayInChinese)).toBeInTheDocument();
+  expect(btn(t.session.record)).toHaveAccessibleDescription(t.session.sayInChinese);
+  expect(screen.queryByText(t.session.sayAloud)).toBeNull();
   // In der Wiederholung heißt «Клон» hier «Подсказка», das Mikrofon ist aktiv.
   expect(btn(new RegExp(t.session.hint))).toBeEnabled();
   expect(btn(t.session.record)).toBeEnabled();
@@ -219,7 +223,7 @@ test('«listen» does not play by itself: «Послушать» plays, then the
   let finish: (r: { silent: boolean }) => void = () => {};
   open({ type: 'scenario', id: 'bank' });
   await flush();
-  // Die Situation steht im ersten Schritt groß als Satz.
+  // Die Szene steht im ersten Schritt als Satz unter der Karte.
   expect(screen.getByText(phraseById('bank-card').scene)).toBeInTheDocument();
   expect(speech.speak).not.toHaveBeenCalled();
   expect(screen.queryByRole('button', { name: t.session.next })).toBeNull();
@@ -287,7 +291,7 @@ test('a new phrase played through completely lands in the review plan (practice 
   click(new RegExp(t.session.slow));
   await flush();
   expect(speech.speak).toHaveBeenCalledWith(expect.any(String), { voice: 'clone', rate: 'slow' });
-  // Vor dem ersten Versuch ist der Mittelknopf das Mikrofon, die Blase nennt die Aufgabe.
+  // Vor dem ersten Versuch ist der Mittelknopf das Mikrofon, die Anweisung unter der Karte nennt die Aufgabe.
   expect(screen.queryByRole('button', { name: t.session.next })).toBeNull();
   expect(screen.getByText(t.session.saySyllable)).toBeInTheDocument();
   await record();

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { Phrase } from '../data/types';
 import { t } from '../content/ru';
+import { isCjk } from '../i18n/pinyin';
 import styles from './PhraseText.module.css';
 
 type Part = 'hanzi' | 'pinyin' | 'ru';
@@ -10,43 +11,72 @@ interface Props {
   reveal: Record<Part, boolean>;
   highlight?: number;
   size: 'stage' | 'bubble' | 'row';
-  /** Ohne Übersetzung, z. B. wenn das russische Stichwort schon darüber steht (Wiederholung). */
+  /** Ohne Übersetzung. */
   showRu?: boolean;
+  /**
+   * Übersetzung als erste Zeile und als Satz gesetzt (Karte der Sitzung): Sie ist in der Wiederholung die Aufgabe und
+   * wird zuerst gelesen, darunter erscheinen Hanzi und Pinyin.
+   */
+  ruFirst?: boolean;
+  /** Zeile `t.session.veiled` unter verdeckten Teilen. Die Sitzung setzt sie selbst unter die Karte. */
+  veiledNote?: boolean;
+}
+
+/** Hanzi mit markiertem Zeichen: Die n-te Silbe ist das n-te Schriftzeichen, Satzzeichen zählen nicht mit. */
+function markHanzi(hanzi: string, syllable: number): ReactNode {
+  let n = -1;
+  return [...hanzi].map((ch, i) => {
+    if (isCjk(ch)) n++;
+    return isCjk(ch) && n === syllable ? (
+      <span key={i} className={styles.hl}>
+        {ch}
+      </span>
+    ) : (
+      ch
+    );
+  });
 }
 
 /**
  * Hanzi, Pinyin und Übersetzung einer Phrase. Verdeckte Teile stehen unscharf an ihrem Platz (nicht lesbar, für
- * Screenreader verborgen), darunter einmal eine Zeile, was nach dem Versuch erscheint. So springt beim Aufdecken nichts.
+ * Screenreader verborgen). Beim Aufdecken bleibt jedes Element stehen und wird nur scharf, so springt nichts.
  */
-export function PhraseText({ phrase, reveal, highlight, size, showRu = true }: Props) {
-  const parts: Part[] = showRu ? ['hanzi', 'pinyin', 'ru'] : ['hanzi', 'pinyin'];
+export function PhraseText({ phrase, reveal, highlight, size, showRu = true, ruFirst = false, veiledNote = true }: Props) {
+  const parts: Part[] = showRu ? (ruFirst ? ['ru', 'hanzi', 'pinyin'] : ['hanzi', 'pinyin', 'ru']) : ['hanzi', 'pinyin'];
   const veiled = parts.filter((p) => !reveal[p]);
-  // Eigener Schlüssel je Zustand: Beim Aufdecken wird der Teil neu eingesetzt und blendet ein.
-  const part = (p: Part, className: string, content: ReactNode, lang?: string) =>
-    reveal[p] ? (
-      <div key={`${p}-shown`} className={`${className} ${size === 'stage' ? styles.appear : ''}`} lang={lang}>
-        {content}
-      </div>
-    ) : (
-      <div key={`${p}-veiled`} className={`${className} ${styles.veiled}`} lang={lang} aria-hidden="true" data-veiled="">
+  const part = (p: Part, className: string, content: ReactNode, lang?: string) => {
+    const hidden = !reveal[p];
+    return (
+      <div
+        key={p}
+        className={`${className} ${styles.part} ${hidden ? styles.veiled : ''}`}
+        lang={lang}
+        aria-hidden={hidden || undefined}
+        data-veiled={hidden ? '' : undefined}
+      >
         {content}
       </div>
     );
-  return (
-    <div className={`${styles.text} ${styles[size]}`}>
-      {part('hanzi', styles.hanzi, phrase.hanzi, 'zh-Hans')}
-      {part(
+  };
+  const render: Record<Part, () => ReactNode> = {
+    hanzi: () => part('hanzi', styles.hanzi, highlight === undefined ? phrase.hanzi : markHanzi(phrase.hanzi, highlight), 'zh-Hans'),
+    // Jede Silbe ist ein unteilbarer Block, Umbruch gibt es nur zwischen den Silben.
+    pinyin: () =>
+      part(
         'pinyin',
         styles.pinyin,
-        // Jede Silbe ist ein unteilbarer Block, Umbruch gibt es nur zwischen den Silben.
         phrase.syllables.map((s, i) => (
           <span key={i} className={`${styles.syl} ${i === highlight ? styles.hl : ''}`}>
             {s.py}
           </span>
         )),
-      )}
-      {showRu && part('ru', styles.ru, phrase.ru)}
-      {veiled.length > 0 && <p className={styles.veiledNote}>{t.session.veiled(veiled)}</p>}
+      ),
+    ru: () => part('ru', `${styles.ru} ${ruFirst ? styles.ruLead : ''}`, phrase.ru),
+  };
+  return (
+    <div className={`${styles.text} ${styles[size]}`}>
+      {parts.map((p) => render[p]())}
+      {veiledNote && veiled.length > 0 && <p className={styles.veiledNote}>{t.session.veiled(veiled)}</p>}
     </div>
   );
 }

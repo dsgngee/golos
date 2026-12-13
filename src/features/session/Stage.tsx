@@ -9,7 +9,7 @@ import { PhraseText } from '../../ui/PhraseText';
 import { PrototypeHint } from '../../ui/PrototypeHint';
 import { AnalysisPanel } from './AnalysisPanel';
 import { CorrectionPanel } from './CorrectionPanel';
-import { revealFor, stepsOf, type ItemState } from './machine';
+import { revealFor, type ItemState } from './machine';
 import { nextReview } from './schedule';
 import styles from './session.module.css';
 
@@ -29,28 +29,61 @@ interface Props {
   onSaySlow(text: string): void;
   /** Stimme der Korrektur-Audios: Klon oder Muster (Label über `CloneTag`). */
   voice: 'clone' | 'sample';
+  /** Id der Anweisung im Wechselfeld; das Mikrofon verweist darauf (`aria-describedby`). */
+  instructionId: string;
 }
 
 const RECORDING_STEPS: ItemState['step'][] = ['speak', 'correction', 'final'];
 
 /**
- * Bühne: Situation, Phrase je nach Schritt verdeckt, darunter das Wechselfeld. Alle Aktionen (Hören, Aufnehmen, Weiter)
- * liegen in der Leiste; die Bühne erklärt nur.
+ * Bühne als feste Karte: Oben steht die Situation, darunter die Phrase auf ihrer Karte. Beides bleibt in allen Schritten
+ * an derselben Stelle und in derselben Form, nur verdeckte Teile werden scharf. Was sich je Schritt ändert (Szene,
+ * Anweisung, Analyse, Korrektur), steht unter der Linie im Wechselfeld. Alle Aktionen liegen in der Leiste.
  */
-export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offerSkip, onSkipRecording, onSaySlow, voice }: Props) {
+export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offerSkip, onSkipRecording, onSaySlow, voice, instructionId }: Props) {
   const reveal = revealFor(item);
   const prev = useStudy((s) => s.review[item.phraseId]);
   const showFocus = item.firstGrade === 'work' && (item.step === 'analysis' || item.step === 'correction');
-  // Im ersten Schritt steht die Situation groß als Satz, danach nur noch als Etikett.
-  const firstStep = stepsOf(item)[0] === item.step;
+  const veiled = (['ru', 'hanzi', 'pinyin'] as const).filter((p) => !reveal[p]);
+  const review = item.kind === 'review';
+
+  // Anweisung: was jetzt zu tun ist, als Satz über dem Rest des Wechselfelds.
+  const instruction = (text: string) => (
+    <p id={instructionId} className={styles.instruction}>
+      {text}
+    </p>
+  );
+  const veiledNote = veiled.length > 0 && <p className={styles.note}>{t.session.veiled(veiled)}</p>;
 
   let swap: ReactNode = null;
   switch (item.step) {
     case 'context':
-      swap = <p className={styles.lead}>{t.session.contextReview}</p>;
+      swap = (
+        <>
+          <p className={styles.sceneText}>{phrase.scene}</p>
+          <p className={styles.lead}>{t.session.contextReview}</p>
+          {veiledNote}
+        </>
+      );
       break;
     case 'listen':
-      swap = <p className={styles.lead}>{heard ? t.session.listenAgain : t.session.listenHint}</p>;
+      swap = (
+        <>
+          <p className={styles.sceneText}>{phrase.scene}</p>
+          <p className={styles.lead}>{heard ? t.session.listenAgain : t.session.listenHint}</p>
+          {veiledNote}
+        </>
+      );
+      break;
+    case 'speak':
+      swap = (
+        <>
+          {instruction(review ? t.session.sayInChinese : t.session.sayAloud)}
+          <p className={styles.lead}>{t.session.micHow}</p>
+          {review && <p className={styles.note}>{t.session.hintCost}</p>}
+          {veiledNote}
+        </>
+      );
       break;
     case 'reveal':
       swap = <p className={styles.lead}>{t.session.revealHint}</p>;
@@ -59,7 +92,15 @@ export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offer
       swap = <AnalysisPanel phrase={phrase} grade={item.firstGrade ?? 'good'} usedHint={item.usedHint} />;
       break;
     case 'correction':
-      swap = <CorrectionPanel phrase={phrase} tries={item.correctionTries} lastGrade={item.lastGrade} voice={voice} onSay={onSaySlow} />;
+      swap = (
+        <>
+          {instruction(t.session.saySyllable)}
+          <CorrectionPanel phrase={phrase} tries={item.correctionTries} lastGrade={item.lastGrade} voice={voice} onSay={onSaySlow} />
+        </>
+      );
+      break;
+    case 'final':
+      swap = instruction(t.session.finalHint);
       break;
     case 'next': {
       const grade = item.finalGrade ?? 'work';
@@ -81,27 +122,24 @@ export function Stage({ item, phrase, heard, notices, attempt, micBlocked, offer
   const skip = <PrototypeHint onClick={onSkipRecording}>{t.session.continueWithout}</PrototypeHint>;
   return (
     <div className={styles.stage}>
-      {firstStep ? (
-        <div className={styles.scene}>
-          <p className={styles.situation}>{phrase.situation.split(' · ')[0]}</p>
-          <p className={styles.sceneText}>{phrase.scene}</p>
-        </div>
-      ) : (
-        <p className={styles.situation}>{phrase.situation}</p>
-      )}
-      {item.kind === 'review' && !reveal.hanzi ? (
-        <div className={styles.cue}>
-          <p className={styles.cueText}>{t.session.sayFromMemory(phrase.ru)}</p>
-          <PhraseText phrase={phrase} reveal={reveal} showRu={false} size="stage" />
-        </div>
-      ) : (
-        <PhraseText phrase={phrase} reveal={reveal} highlight={showFocus ? phrase.attempts?.[0].focus?.syllable : undefined} size="stage" />
-      )}
-      {swap && (
-        <div key={`${item.phraseId}:${item.step}`} className={styles.swap}>
-          {swap}
-        </div>
-      )}
+      <p className={styles.situation}>{phrase.situation}</p>
+      <section className={styles.card} aria-label={t.session.phrase}>
+        <span className={styles.cardLabel} aria-hidden="true">
+          {t.session.phrase}
+        </span>
+        <PhraseText
+          phrase={phrase}
+          reveal={reveal}
+          highlight={showFocus ? phrase.attempts?.[0].focus?.syllable : undefined}
+          size="stage"
+          ruFirst
+          veiledNote={false}
+        />
+      </section>
+      <hr className={styles.divider} />
+      <div key={`${item.phraseId}:${item.step}`} className={styles.swap}>
+        {swap}
+      </div>
       {micBlocked && recordingStep && (
         <div className={styles.blocked}>
           <p className={styles.lead}>{t.mic.denied}</p>
