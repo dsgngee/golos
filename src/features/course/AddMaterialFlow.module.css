@@ -41,7 +41,7 @@
   padding: 12px 20px;
 }
 
-/* Quelle: Überschrift, Feld, Erkennung, weitere Quellen */
+/* Quelle: Überschrift, Feld, Erkennung, Upload */
 
 .intro {
   display: flex;
@@ -116,22 +116,6 @@
   line-height: 1.6;
 }
 
-.paste {
-  position: absolute;
-  left: 12px;
-  bottom: 12px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px 0 12px;
-  border-radius: 12px;
-  background: var(--surface-inverse);
-  color: var(--on-inverse);
-  font-size: 15px;
-  font-weight: 600;
-}
-
 .clear {
   position: absolute;
   top: 6px;
@@ -198,28 +182,162 @@
   background: var(--accent);
 }
 
-.sources {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.reading {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  display: flex;
+  align-items: center;
   gap: 10px;
+  font-size: 15px;
+  color: var(--muted);
+  pointer-events: none;
 }
 
-.sourceButton {
-  min-height: 48px;
+.pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  animation: pulse 1s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse {
+    animation: none;
+  }
+}
+
+/* Sichtbar versteckt statt display:none, damit der Klick per Script überall das native Menü öffnet. */
+.fileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.uploadBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.uploadButton {
+  width: 100%;
+  min-height: 50px;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 1.5px solid var(--line);
+  gap: 10px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
   border-radius: var(--radius-control);
   font-size: 15px;
   font-weight: 600;
   color: var(--ink);
 }
 
-.sourceButton:active {
-  border-color: var(--ink);
+.uploadButton:active {
+  transform: scale(0.98);
+}
+
+.uploadFormats {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.fileCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px 8px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface-card);
+}
+
+.thumb,
+.thumbDoc {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+}
+
+.thumb {
+  object-fit: cover;
+  background: var(--surface-muted);
+}
+
+.thumbDoc {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.thumbExt {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}
+
+.fileText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.fileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fileMeta {
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.fileRemove {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+}
+
+/* Nur für Screenreader: die sichtbare Anzeige steht im Feld. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .needText {
@@ -227,13 +345,6 @@
   font-size: 12px;
   line-height: 1.35;
   color: var(--muted);
-}
-
-.tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
 }
 
 .notice {

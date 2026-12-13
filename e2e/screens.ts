@@ -25,6 +25,18 @@ const scenario = (id: string) => async (page: Page) => {
   await page.getByRole('heading', { name: 'Сегодня', level: 1 }).waitFor();
 };
 
+const MATERIAL_SOURCE = 'Текст на китайском или русском';
+const MATERIAL_RU = 'У меня болит голова. Кажется, у меня температура. Есть лекарство от простуды?';
+const MATERIAL_ZH = '我想寄一个包裹。寄到俄罗斯要多少钱？';
+/** 1×1-PNG als Foto für den Upload. */
+const TINY_PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+
+async function openAddMaterial(page: Page) {
+  await scenario('ready')(page);
+  await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
+  await page.getByRole('button', { name: 'Загрузить фото или файл' }).waitFor();
+}
+
 /** Öffnet die Sitzung (heute oder Übung «В банке») und setzt optional einen Zwischenzustand des Items. */
 const session =
   (opts: { scenario?: string; source?: unknown; item?: Record<string, unknown>; after?: (page: Page) => Promise<void> } = {}) =>
@@ -243,26 +255,30 @@ export const screensToCheck: ScreenCheck[] = [
   {
     name: 'material-source',
     reach: async (page) => {
-      await scenario('ready')(page);
-      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: русский' }).waitFor();
+      await openAddMaterial(page);
     },
   },
   {
     name: 'material-source-filled',
     reach: async (page) => {
-      await scenario('ready')(page);
-      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: русский' }).click();
+      await openAddMaterial(page);
+      await page.getByLabel(MATERIAL_SOURCE).fill(MATERIAL_RU);
       await page.getByRole('status').waitFor();
+    },
+  },
+  {
+    name: 'material-source-photo',
+    reach: async (page) => {
+      await openAddMaterial(page);
+      await page.getByTestId('material-file').setInputFiles({ name: 'IMG_2041.png', mimeType: 'image/png', buffer: Buffer.from(TINY_PNG, 'base64') });
+      await page.getByText(/текст распознан/).waitFor();
     },
   },
   {
     name: 'material-review-ru',
     reach: async (page) => {
-      await scenario('ready')(page);
-      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: русский' }).click();
+      await openAddMaterial(page);
+      await page.getByLabel(MATERIAL_SOURCE).fill(MATERIAL_RU);
       await page.getByRole('button', { name: /Разобрать на фразы/ }).click();
       await page.getByText('перевод — проверьте').first().waitFor();
     },
@@ -270,9 +286,8 @@ export const screensToCheck: ScreenCheck[] = [
   {
     name: 'material-done',
     reach: async (page) => {
-      await scenario('ready')(page);
-      await page.evaluate(() => window.__golos!.stores.flow.getState().open({ kind: 'addMaterial' }));
-      await page.getByRole('button', { name: 'Пример: 中文' }).click();
+      await openAddMaterial(page);
+      await page.getByLabel(MATERIAL_SOURCE).fill(MATERIAL_ZH);
       await page.getByRole('button', { name: /Разобрать на фразы/ }).click();
       await page.getByRole('button', { name: 'Дальше' }).click();
       await page.getByRole('button', { name: 'Готово' }).click();

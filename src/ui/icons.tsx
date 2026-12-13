@@ -32,7 +32,7 @@ export type IconName =
   | 'file'
   | 'link'
   | 'paste'
-  | 'camera'
+  | 'upload'
   | 'sort'
   | 'headphones'
   | 'target'
@@ -147,12 +147,7 @@ const paths: Record<IconName, ReactNode> = {
       <path d="M9 4V3h6v1M9 10h6M9 14h6" />
     </>
   ),
-  camera: (
-    <>
-      <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-      <circle cx="12" cy="13" r="3.5" />
-    </>
-  ),
+  upload: <path d="M12 15V4M7 9l5-5 5 5M5 15v4a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-4" />,
   headphones: <path d="M4 17v-4a8 8 0 0 1 16 0v4M4 15.5h2.5a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM20 15.5h-2.5a1 1 0 0 0-1 1V20a1 1 0 0 0 1 1H19a1 1 0 0 0 1-1z" />,
   sort: <path d="M7 4v16M4 17l3 3 3-3M17 20V4M14 7l3-3 3 3" />,
   target: (
