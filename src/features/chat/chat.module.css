@@ -1,0 +1,600 @@
+/* Freier Chat (Variante A «Мессенджер»): Kopf und Eingabe fest, nur der Verlauf scrollt. Das Dock liegt darunter. */
+
+.page {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 10px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--surface-muted);
+  font-family: var(--font-cjk);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sub,
+.label,
+.dur,
+.durInverse,
+.fixLabel {
+  font-family: var(--font-mono);
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  letter-spacing: var(--type-label-ls);
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sub {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.iconBtn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  color: var(--ink);
+}
+
+.iconBtn:active {
+  background: var(--line);
+}
+
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.feed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 16px 20px;
+}
+
+/* Partner: graue Blase links, Ecke unten links spitz wie im Messenger */
+.partnerRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.partner {
+  max-width: 86%;
+  min-width: 0;
+  padding: 10px 14px 0;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.audio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.audio {
+  margin-left: -6px;
+}
+
+/* Tippfläche 44 pt, sichtbar ein Kreis von 32 */
+.play,
+.playInverse {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  margin: -6px 0;
+}
+
+.playDot {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.playInverse .playDot {
+  background: var(--on-inverse);
+  color: var(--surface-inverse);
+}
+
+.playInverse:disabled {
+  opacity: 0.45;
+}
+
+.wave {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+}
+
+.wave i {
+  width: 2.5px;
+  height: 8px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.wave i:nth-child(2n) {
+  height: 16px;
+}
+
+.wave i:nth-child(3n) {
+  height: 5px;
+}
+
+.wave i:nth-child(5n) {
+  height: 20px;
+}
+
+.durInverse {
+  color: var(--muted-on-inverse);
+}
+
+/* Auf surfaceMuted ist nur ink sicher lesbar (Kontrast): Pinyin und Dauer bleiben ink, kleiner gesetzt. */
+.partner .dur,
+.partner .pinyin {
+  color: var(--ink);
+}
+
+.hanzi {
+  margin-top: 6px;
+  font-family: var(--font-cjk);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.pinyin {
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.ru {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.link {
+  min-height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Themenwahl direkt unter der Begrüßung */
+.topics {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.topicChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.topic {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-round);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.topic:active {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+.topicsHint {
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Eigene Nachricht: schwarze Blase rechts */
+.userRow {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.user {
+  max-width: 86%;
+  min-width: 0;
+  padding: 10px 14px;
+  border-radius: 20px 20px 6px 20px;
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.userHanzi {
+  margin-top: 6px;
+  font-family: var(--font-cjk);
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.userText {
+  font-size: 15px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.fix {
+  min-height: 44px;
+  max-width: 86%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-round);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.fixLabel {
+  flex: none;
+  white-space: nowrap;
+  color: var(--accent-text);
+}
+
+.fixHanzi {
+  font-family: var(--font-cjk);
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.typing {
+  align-self: flex-start;
+  display: flex;
+  gap: 5px;
+  padding: 14px 16px;
+  border-radius: 20px 20px 20px 6px;
+  background: var(--surface-muted);
+}
+
+.typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: var(--radius-round);
+  background: var(--muted);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.typing i:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.typing i:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+  }
+  40% {
+    opacity: 1;
+  }
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+/* Итог im Verlauf */
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 18px 16px 16px;
+  border-radius: var(--radius-card);
+  background: var(--surface-card);
+  color: var(--ink);
+}
+
+.summaryTitle {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.summaryMeta {
+  margin-top: -6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.label {
+  margin-top: 8px;
+}
+
+.practice {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.note {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.listen {
+  min-height: 44px;
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.words {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 6px;
+}
+
+.word {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wordHanzi {
+  width: 64px;
+  flex: none;
+  font-family: var(--font-cjk);
+  font-size: 19px;
+}
+
+.wordText {
+  font-size: 14px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* Eingabe: Hilfen, Textfeld, Mikrofon bzw. Senden */
+.bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.chips {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 11px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-round);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+}
+
+.inputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-round);
+  background: var(--surface-card);
+  color: var(--ink);
+  font: inherit;
+  /* ≥ 16 px, sonst zoomt iOS beim Fokus */
+  font-size: 16px;
+}
+
+.input::placeholder {
+  color: var(--muted);
+}
+
+.recording {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px;
+  border-radius: var(--radius-round);
+  background: var(--surface-card);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.micWrap {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-round);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  border: 1.5px solid var(--accent);
+  transition: transform 90ms linear;
+}
+
+.round {
+  position: relative;
+  width: 52px;
+  height: 52px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.round:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.round:disabled {
+  opacity: 0.45;
+}
+
+.round[aria-busy='true'] {
+  opacity: 0.7;
+}
+
+/* Sheet: Подсказка, Поправка, По-китайски */
+.sheetBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.sheetHanzi {
+  font-family: var(--font-cjk);
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.sheetRu {
+  margin: 4px 0 8px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .typing i,
+  .dot {
+    animation: none;
+    opacity: 1;
+  }
+  .ring {
+    transition: none;
+  }
+}

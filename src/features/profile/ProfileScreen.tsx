@@ -3,6 +3,7 @@ import { t } from '../../content/ru';
 import { useSettings } from '../../store/settings';
 import { useVoice } from '../../store/voice';
 import { Icon } from '../../ui/icons';
+import { NavBar } from '../../ui/NavBar';
 import { SegmentedControl } from '../../ui/SegmentedControl';
 import { Toggle } from '../../ui/Toggle';
 import styles from './ProfileScreen.module.css';
@@ -13,6 +14,7 @@ const RATES = ['slow', 'normal'] as const;
 
 export function ProfileScreen() {
   const push = useNav((s) => s.push);
+  const pop = useNav((s) => s.pop);
   const clone = useVoice((s) => s.clone);
   const theme = useSettings((s) => s.theme);
   const sampleRate = useSettings((s) => s.sampleRate);
@@ -21,7 +23,9 @@ export function ProfileScreen() {
   const set = useSettings((s) => s.set);
 
   return (
-    <div className={styles.page}>
+    <div className={styles.screen}>
+      <NavBar onBack={pop} />
+      <div className={styles.page}>
       <h1 className={styles.titleXL}>{t.profile.title}</h1>
 
       <section className={styles.group} aria-label={t.profile.voiceRow}>
@@ -81,6 +85,7 @@ export function ProfileScreen() {
       </section>
 
       <PrototypeMenu />
+      </div>
     </div>
   );
 }

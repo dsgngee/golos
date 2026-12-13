@@ -36,11 +36,20 @@ export type IconName =
   | 'sort'
   | 'headphones'
   | 'target'
-  | 'wave';
+  | 'wave'
+  | 'chat'
+  | 'settings';
 
 const filled = { fill: 'currentColor', stroke: 'none' } as const;
 
 const paths: Record<IconName, ReactNode> = {
+  chat: <path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z" />,
+  settings: (
+    <>
+      <path d="M18.89 9.91L20.99 10.03L20.99 13.97L18.89 14.09L18.35 15.39L19.75 16.96L16.96 19.75L15.39 18.35L14.09 18.89L13.97 20.99L10.03 20.99L9.91 18.89L8.61 18.35L7.04 19.75L4.25 16.96L5.65 15.39L5.11 14.09L3.01 13.97L3.01 10.03L5.11 9.91L5.65 8.61L4.25 7.04L7.04 4.25L8.61 5.65L9.91 5.11L10.03 3.01L13.97 3.01L14.09 5.11L15.39 5.65L16.96 4.25L19.75 7.04L18.35 8.61z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
   today: (
     <>
       <rect x="4" y="5" width="16" height="15" rx="2" />

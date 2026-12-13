@@ -6,8 +6,8 @@ import { phraseById } from '../../data/phrases';
 import { diarySeed, hardSpots as listHardSpots } from '../../data/progress';
 import { useClips } from '../../store/clips';
 import { diaryEntries, diaryLookback } from '../progress/Diary';
-import { formatDue, formatWeekdayDate } from '../../i18n/format';
-import { diffDays, today, todayDate, useClock } from '../../store/clock';
+import { formatDue } from '../../i18n/format';
+import { diffDays, today, useClock } from '../../store/clock';
 import { useFlow } from '../../store/flow';
 import { useProto } from '../../store/proto';
 import { isMissedDay, todayStatus, useStudy } from '../../store/study';
@@ -74,7 +74,9 @@ export function TodayScreen() {
     <div className={styles.page}>
       <header className={styles.head}>
         <h1 className={styles.title}>{t.tabs.today}</h1>
-        <span className={styles.date}>{formatWeekdayDate(todayDate())}</span>
+        <button className={styles.settings} aria-label={t.today.settings} onClick={() => useNav.getState().push({ name: 'profile.home' })}>
+          <Icon name="settings" size={24} />
+        </button>
       </header>
 
       <section className={styles.card}>

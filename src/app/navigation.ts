@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
-export type TabId = 'today' | 'course' | 'progress' | 'profile';
+/** Das Profil ist kein Tab mehr: Es liegt im Stack von `today` (Zahnrad oben rechts). */
+export type TabId = 'today' | 'course' | 'chat' | 'progress';
 
 export type ScreenName =
   | 'today.home'
@@ -8,6 +9,7 @@ export type ScreenName =
   | 'course.lessons'
   | 'course.scenario'
   | 'course.material'
+  | 'chat.home'
   | 'progress.home'
   | 'profile.home'
   | 'profile.voice'
@@ -18,20 +20,20 @@ export interface Screen {
   params?: Record<string, string>;
 }
 
-export const TABS: readonly TabId[] = ['today', 'course', 'progress', 'profile'];
+export const TABS: readonly TabId[] = ['today', 'course', 'chat', 'progress'];
 
 const roots: Record<TabId, Screen> = {
   today: { name: 'today.home' },
   course: { name: 'course.home' },
+  chat: { name: 'chat.home' },
   progress: { name: 'progress.home' },
-  profile: { name: 'profile.home' },
 };
 
 const initialStacks = (): Record<TabId, Screen[]> => ({
   today: [roots.today],
   course: [roots.course],
+  chat: [roots.chat],
   progress: [roots.progress],
-  profile: [roots.profile],
 });
 
 interface NavState {

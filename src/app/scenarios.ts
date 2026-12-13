@@ -1,4 +1,5 @@
 import { t } from '../content/ru';
+import { useChat } from '../store/chat';
 import { useClips } from '../store/clips';
 import { useClock, today, todayDate } from '../store/clock';
 import { useFlow } from '../store/flow';
@@ -46,6 +47,7 @@ function ready() {
   useUi.getState().hideBanner();
   useFlow.getState().close();
   useClips.getState().clearAll();
+  useChat.getState().reset();
   useMaterials.getState().reset();
   useProto.getState().clearForced();
   useVoice.getState().reset();
@@ -66,6 +68,7 @@ export function runScenario(id: ScenarioId): void {
       useUi.getState().hideBanner();
       useFlow.getState().close();
       useClips.getState().clearAll();
+      useChat.getState().reset();
       useMaterials.getState().reset();
       useProto.getState().clearForced();
       useProto.getState().resetVariants();
@@ -105,6 +108,7 @@ export function runScenario(id: ScenarioId): void {
       ready();
       useVoice.getState().deleteVoice();
       useClips.getState().clearAll();
+      useChat.getState().reset();
       useStudy.getState().clearDiarySeed();
       return;
     case 'sessionDone': {

@@ -11,10 +11,10 @@ test('TabBar renders four Russian tabs and switches', async () => {
   expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual([
     t.tabs.today,
     t.tabs.course,
+    t.tabs.chat,
     t.tabs.progress,
-    t.tabs.profile,
   ]);
-  expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual(['Сегодня', 'Курс', 'Прогресс', 'Профиль']);
+  expect(screen.getAllByRole('tab').map((el) => el.textContent)).toEqual(['Сегодня', 'Курс', 'Разговор', 'Прогресс']);
   await userEvent.click(screen.getByRole('tab', { name: 'Курс' }));
   expect(screen.getByRole('tab', { name: 'Курс' })).toHaveAttribute('aria-selected', 'true');
   expect(useNav.getState().tab).toBe('course');

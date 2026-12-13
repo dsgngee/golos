@@ -3,8 +3,8 @@ import { TABS, useNav } from './navigation';
 
 beforeEach(() => useNav.getState().reset());
 
-test('tabs are today, course, progress, profile', () => {
-  expect(TABS).toEqual(['today', 'course', 'progress', 'profile']);
+test('tabs are today, course, chat, progress (profile is reached from «Сегодня»)', () => {
+  expect(TABS).toEqual(['today', 'course', 'chat', 'progress']);
 });
 
 test('push/pop and pop at root is no-op', () => {
@@ -45,7 +45,7 @@ test('push goes to the active tab and popToRoot targets a given tab', () => {
 test('reset restores all roots and the start tab', () => {
   const n = useNav.getState();
   n.push({ name: 'course.lessons' });
-  n.switchTab('profile');
+  n.switchTab('chat');
   n.reset();
   expect(useNav.getState().tab).toBe('today');
   expect(useNav.getState().stacks.today[0].name).toBe('today.home');

@@ -19,14 +19,14 @@ test('menu lists all scenarios and the variant row', () => {
 });
 
 test('menu button runs its scenario', async () => {
-  useNav.getState().switchTab('profile');
+  useNav.getState().push({ name: 'profile.home' });
   render(<PrototypeMenu />);
   await userEvent.click(screen.getByRole('button', { name: 'Сбросить всё' }));
   expect(useNav.getState().tab).toBe('today');
 });
 
 test('next day advances the clock and shows «Сегодня»', async () => {
-  useNav.getState().switchTab('profile');
+  useNav.getState().push({ name: 'profile.home' });
   render(<PrototypeMenu />);
   await userEvent.click(screen.getByRole('button', { name: 'Следующий день' }));
   expect(useClock.getState().offsetDays).toBe(1);

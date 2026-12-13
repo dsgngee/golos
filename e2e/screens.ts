@@ -120,14 +120,15 @@ const progressMap =
     if (after) await after(page);
   };
 
-/** Öffnet den Tab «Профиль» im gewählten Szenario, optional direkt einen Unterscreen. */
+/** Öffnet «Профиль» über das Zahnrad auf «Сегодня» im gewählten Szenario, optional direkt einen Unterscreen. */
 const profile =
   (opts: { scenario?: string; screen?: string; after?: (page: Page) => Promise<void> } = {}) =>
   async (page: Page) => {
     await scenario(opts.scenario ?? 'ready')(page);
     await page.evaluate((sc) => {
       const nav = window.__golos!.stores.nav.getState();
-      nav.switchTab('profile');
+      nav.switchTab('today');
+      nav.push({ name: 'profile.home' });
       if (sc) nav.push({ name: sc } as never);
     }, opts.screen);
     await page.locator('main:not([hidden]) h1').first().waitFor();
@@ -330,6 +331,24 @@ export const screensToCheck: ScreenCheck[] = [
         window.__golos!.stores.nav.getState().switchTab('progress');
       });
       await page.getByRole('heading', { name: 'Дневник пуст' }).waitFor();
+    },
+  },
+  {
+    name: 'chat',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.nav.getState().switchTab('chat'));
+      await page.getByRole('group', { name: 'Темы для разговора' }).waitFor();
+    },
+  },
+  {
+    name: 'chat-topic',
+    reach: async (page) => {
+      await scenario('ready')(page);
+      await page.evaluate(() => window.__golos!.stores.nav.getState().switchTab('chat'));
+      await page.getByRole('button', { name: 'Аренда квартиры' }).click();
+      await page.getByRole('button', { name: 'Подсказка' }).waitFor();
+      await page.getByText('你想租什么样的房子').waitFor();
     },
   },
   { name: 'profile', reach: profile() },

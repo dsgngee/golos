@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { ChatScreen } from '../features/chat/ChatScreen';
 import { CourseHome } from '../features/course/CourseHome';
 import { LessonsScreen } from '../features/course/LessonsScreen';
 import { MaterialScreen } from '../features/course/MaterialScreen';
@@ -23,6 +24,7 @@ const implemented: Partial<Record<ScreenName, ComponentType<ScreenProps>>> = {
   'course.lessons': LessonsScreen,
   'course.scenario': ScenarioScreen,
   'course.material': MaterialScreen,
+  'chat.home': ChatScreen,
   'progress.home': ProgressScreen,
   'profile.home': ProfileScreen,
   'profile.voice': VoicePrivacyScreen,

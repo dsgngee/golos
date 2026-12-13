@@ -7,7 +7,7 @@
 
 .head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-top: 10px;
@@ -21,11 +21,20 @@
   letter-spacing: var(--type-title-x-l-ls);
 }
 
-.date {
-  font-family: var(--font-mono);
-  font-size: var(--type-label-size);
-  color: var(--muted);
-  white-space: nowrap;
+/* Zahnrad oben rechts: Профиль und Einstellungen (statt eigenem Tab) */
+.settings {
+  width: 44px;
+  height: 44px;
+  margin-right: -10px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-round);
+  color: var(--ink);
+}
+
+.settings:active {
+  background: var(--line);
 }
 
 .card {

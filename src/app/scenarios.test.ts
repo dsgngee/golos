@@ -19,7 +19,7 @@ test('scenario order', () => {
 });
 
 test('reset returns everything to first start', () => {
-  useNav.getState().switchTab('profile');
+  useNav.getState().push({ name: 'profile.home' });
   useUi.getState().showBanner({ title: 'x' });
   useVoice.getState().completeOnboarding();
   useSettings.getState().set('theme', 'dark');
@@ -48,7 +48,7 @@ test('ready seeds an experienced learner', () => {
 test('nextDay moves the clock by one day and switches to «Сегодня», keeping the learner state', () => {
   runScenario('ready');
   const learned = useStudy.getState().learned;
-  useNav.getState().switchTab('profile');
+  useNav.getState().push({ name: 'profile.home' });
   const before = useClock.getState().offsetDays;
   runScenario('nextDay');
   expect(useClock.getState().offsetDays).toBe(before + 1);

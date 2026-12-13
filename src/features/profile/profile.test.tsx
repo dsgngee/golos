@@ -28,7 +28,7 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('butto
 const main = () => within(screen.getByRole('main'));
 const confirmIn = (name: string) => fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 const openProfile = (sub?: 'profile.voice' | 'profile.goal') => {
-  useNav.getState().switchTab('profile');
+  useNav.getState().push({ name: 'profile.home' });
   if (sub) useNav.getState().push({ name: sub });
   return render(<MainShell />);
 };
@@ -61,7 +61,7 @@ test('settings write to the settings store', () => {
 test('rows open the voice and goal screens', () => {
   openProfile();
   click(/Голос и приватность/);
-  expect(useNav.getState().stacks.profile.at(-1)?.name).toBe('profile.voice');
+  expect(useNav.getState().stacks.today.at(-1)?.name).toBe('profile.voice');
 });
 
 test('voice: status, creation date on the prototype clock and the watermark sentence', () => {
@@ -135,7 +135,7 @@ test('level HSK 3 shows «Готовность к HSK 3» at 30 %', () => {
 
 test('rerecord shows the record step and returns to the profile with a ready clone', async () => {
   vi.useFakeTimers();
-  useNav.getState().switchTab('profile');
+  useNav.getState().push({ name: 'profile.home' });
   useNav.getState().push({ name: 'profile.voice' });
   render(<App />);
   click('Перезаписать голос');
