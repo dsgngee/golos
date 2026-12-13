@@ -35,18 +35,21 @@ export const scenarios: Scenario[] = [
   {
     id: 'hsk1',
     title: 'HSK 1',
+    level: 1,
     description: 'Простые фразы уровня HSK 1: знакомство, вопросы в городе, такси.',
     phraseIds: byHsk(1),
   },
   {
     id: 'hsk2',
     title: 'HSK 2',
+    level: 2,
     description: 'Фразы уровня HSK 2: просьбы, такси, банк и аренда жилья.',
     phraseIds: byHsk(2),
   },
   {
     id: 'hsk3',
     title: 'HSK 3',
+    level: 3,
     description: 'Фразы посложнее для уверенного разговора.',
     phraseIds: [],
   },

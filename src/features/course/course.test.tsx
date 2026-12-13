@@ -19,11 +19,38 @@ beforeEach(() => {
 
 const click = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }));
 
-test('home shows «Урок 4 из 12» and 7 scenarios', () => {
+test('home shows «Урок 4 из 12» with the current lesson title', () => {
   render(<CourseHome />);
   expect(screen.getByText('Урок 4 из 12')).toBeInTheDocument();
-  const list = screen.getByRole('region', { name: 'Сценарии' });
-  expect(list.querySelectorAll('button')).toHaveLength(7);
+  expect(screen.getByText('Деньги и банк')).toBeInTheDocument();
+});
+
+test('home: situations and HSK levels are separate sections with counts', () => {
+  render(<CourseHome />);
+  const sit = within(screen.getByRole('region', { name: 'Сценарии' }));
+  expect(sit.getByRole('heading', { name: 'Сценарии · 4' })).toBeInTheDocument();
+  expect(sit.queryByText(/HSK/)).toBeNull();
+  const lvl = within(screen.getByRole('region', { name: 'Уровни HSK' }));
+  expect(lvl.getByRole('heading', { name: 'Уровни HSK · 3' })).toBeInTheDocument();
+  expect(lvl.getAllByRole('button')).toHaveLength(2);
+});
+
+test('home: scenarios without phrases are not tappable and carry «Скоро» instead of a long sentence', () => {
+  render(<CourseHome />);
+  const sit = within(screen.getByRole('region', { name: 'Сценарии' }));
+  expect(sit.getAllByRole('button')).toHaveLength(2);
+  expect(sit.queryByRole('button', { name: /У врача/ })).toBeNull();
+  expect(sit.getByText('У врача')).toBeInTheDocument();
+  expect(sit.getAllByText('Скоро')).toHaveLength(2);
+  expect(screen.queryByText('Фразы для этого сценария готовятся')).toBeNull();
+});
+
+test('home: rows show learned of total, read out as «выучено n из m»', () => {
+  act(() => useStudy.setState({ learned: ['bank-card', 'bank-account'] }));
+  render(<CourseHome />);
+  const bank = within(screen.getByRole('region', { name: 'Сценарии' })).getByRole('button', { name: /В банке/ });
+  expect(bank).toHaveTextContent('2/6');
+  expect(bank).toHaveAccessibleName(/выучено 2 из 6/);
 });
 
 test('home: tapping a scenario pushes course.scenario with the id', () => {
@@ -48,22 +75,23 @@ test('home: dialog row opens the dialog flow', () => {
   expect(useFlow.getState().flow).toEqual({ kind: 'dialog', id: 'bank' });
 });
 
-test('home: the plus next to the title opens «Добавить материал»; no button below the materials', () => {
+test('home: the «Свой текст» pill next to the title opens «Добавить материал»; no button below the materials', () => {
   render(<CourseHome />);
   const title = screen.getByRole('heading', { level: 1, name: 'Курс' });
-  const plus = screen.getByRole('button', { name: 'Добавить материал' });
+  const plus = screen.getByRole('button', { name: 'Добавить свой текст' });
+  expect(plus).toHaveTextContent('Свой текст');
   expect(title.parentElement).toContainElement(plus);
   const mats = within(screen.getByRole('region', { name: 'Свои материалы' }));
-  expect(mats.queryByRole('button', { name: /Добавить материал/ })).toBeNull();
+  expect(mats.queryByRole('button', { name: /Добавить/ })).toBeNull();
   fireEvent.click(plus);
   expect(useFlow.getState().flow).toEqual({ kind: 'addMaterial' });
 });
 
-test('offline: dialog row and the «Добавить материал» plus are disabled with a visible reason', () => {
+test('offline: dialog row and the «Свой текст» pill are disabled with a visible reason', () => {
   act(() => useProto.getState().setForced('offline', true));
   render(<CourseHome />);
   expect(screen.getByRole('button', { name: /Диалог.*В банке|В банке.*Диалог/ })).toBeDisabled();
-  expect(screen.getByRole('button', { name: /Добавить материал/ })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Добавить свой текст' })).toBeDisabled();
   expect(screen.getByText('Диалог · Нет сети')).toBeInTheDocument();
   expect(screen.getByText('Нет сети')).toBeInTheDocument();
 });

@@ -63,6 +63,8 @@ export interface Scenario {
   description: string;
   phraseIds: string[];
   dialogId?: string;
+  /** Gesetzt bei HSK-Stufen: Sie stehen auf «Курс» unter «Уровни HSK», nicht unter «Сценарии». */
+  level?: 1 | 2 | 3;
 }
 
 export interface Line {
